@@ -23,7 +23,7 @@
 		<google-java-format.version>1.36.1</google-java-format.version>
 		<jacoco.version>0.8.15</jacoco.version>
 		<bucket4j.version>8.20.0</bucket4j.version>
-		<bouncycastle.version>1.86</bouncycastle.version>
+		<bouncycastle.version>1.87</bouncycastle.version>
 		<!-- Test campaign (tests/README.md): testability additions only, test scope -->
 		<rest-assured.version>6.0.1</rest-assured.version>
 		<allure.version>2.35.5</allure.version>
