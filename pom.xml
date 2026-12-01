@@ -27,7 +27,7 @@
 		<!-- Test campaign (tests/README.md): testability additions only, test scope -->
 		<rest-assured.version>6.0.1</rest-assured.version>
 		<allure.version>2.35.5</allure.version>
-		<allure-maven.version>3.1.0</allure-maven.version>
+		<allure-maven.version>3.2.0</allure-maven.version>
 		<!-- Tests tagged "deployed" call the running stack; the default build skips them -->
 		<campaign.excludedGroups>deployed</campaign.excludedGroups>
 		<campaign.groups></campaign.groups>
