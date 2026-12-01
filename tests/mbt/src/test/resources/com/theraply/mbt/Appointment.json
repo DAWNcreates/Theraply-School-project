@@ -1,0 +1,36 @@
+{
+  "name": "Theraply appointment lifecycle",
+  "models": [
+    {
+      "id": "appointment",
+      "name": "Appointment",
+      "generator": "random(edge_coverage(100))",
+      "startElementId": "e_init",
+      "vertices": [
+        { "id": "v0", "name": "v_NoAppointment", "properties": { "x": 0, "y": 200, "description": "Patient en relation active, aucun rendez-vous en cours" } },
+        { "id": "v1", "name": "v_Requested", "properties": { "x": 250, "y": 60, "description": "REQUESTED (thérapeute en confirmation manuelle)" } },
+        { "id": "v2", "name": "v_Confirmed", "properties": { "x": 250, "y": 340, "description": "CONFIRMED" } },
+        { "id": "v3", "name": "v_Cancelled", "properties": { "x": 550, "y": 0, "description": "CANCELLED (final)" } },
+        { "id": "v4", "name": "v_Rescheduled", "properties": { "x": 550, "y": 200, "description": "RESCHEDULED (final ; un nouveau rendez-vous existe)" } },
+        { "id": "v5", "name": "v_Completed", "properties": { "x": 550, "y": 360, "description": "COMPLETED (final)" } },
+        { "id": "v6", "name": "v_NoShow", "properties": { "x": 550, "y": 480, "description": "NO_SHOW (final)" } }
+      ],
+      "edges": [
+        { "id": "e_init", "name": "e_Init", "targetVertexId": "v0" },
+        { "id": "e1", "name": "e_BookManual", "sourceVertexId": "v0", "targetVertexId": "v1" },
+        { "id": "e2", "name": "e_BookAuto", "sourceVertexId": "v0", "targetVertexId": "v2" },
+        { "id": "e3", "name": "e_Confirm", "sourceVertexId": "v1", "targetVertexId": "v2" },
+        { "id": "e4", "name": "e_CancelRequested", "sourceVertexId": "v1", "targetVertexId": "v3" },
+        { "id": "e5", "name": "e_CancelConfirmed", "sourceVertexId": "v2", "targetVertexId": "v3" },
+        { "id": "e6", "name": "e_RescheduleRequested", "sourceVertexId": "v1", "targetVertexId": "v4" },
+        { "id": "e7", "name": "e_RescheduleConfirmed", "sourceVertexId": "v2", "targetVertexId": "v4" },
+        { "id": "e8", "name": "e_Complete", "sourceVertexId": "v2", "targetVertexId": "v5" },
+        { "id": "e9", "name": "e_MarkNoShow", "sourceVertexId": "v2", "targetVertexId": "v6" },
+        { "id": "e10", "name": "e_Restart", "sourceVertexId": "v3", "targetVertexId": "v0" },
+        { "id": "e11", "name": "e_Restart", "sourceVertexId": "v4", "targetVertexId": "v0" },
+        { "id": "e12", "name": "e_Restart", "sourceVertexId": "v5", "targetVertexId": "v0" },
+        { "id": "e13", "name": "e_Restart", "sourceVertexId": "v6", "targetVertexId": "v0" }
+      ]
+    }
+  ]
+}

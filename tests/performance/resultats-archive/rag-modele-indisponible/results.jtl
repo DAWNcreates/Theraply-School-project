@@ -1,0 +1,19 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1792339498371,115,POST /auth/login,200,,rag 1-1,text,true,,1429,306,3,3,http://host.docker.internal:18080/api/v1/auth/login,115,0,44
+1792339499075,124,POST /auth/login,200,,rag 1-2,text,true,,1429,306,3,3,http://host.docker.internal:18080/api/v1/auth/login,124,0,12
+1792339500072,67,POST /auth/login,200,,rag 1-3,text,true,,1429,306,3,3,http://host.docker.internal:18080/api/v1/auth/login,67,0,5
+1792339508555,1090,POST /ai/ask,200,,rag 1-1,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,1090,0,0
+1792339509197,602,POST /ai/ask,200,,rag 1-2,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,602,0,0
+1792339510142,74,POST /ai/ask,200,,rag 1-3,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,73,0,0
+1792339519663,74,POST /ai/ask,200,,rag 1-1,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,74,0,0
+1792339519806,26,POST /ai/ask,200,,rag 1-2,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,26,0,0
+1792339520220,70,POST /ai/ask,200,,rag 1-3,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,70,0,0
+1792339529750,80,POST /ai/ask,200,,rag 1-1,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,80,0,0
+1792339529833,30,POST /ai/ask,200,,rag 1-2,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,30,0,0
+1792339530291,83,POST /ai/ask,200,,rag 1-3,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,83,0,0
+1792339539842,75,POST /ai/ask,200,,rag 1-1,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,75,0,0
+1792339539865,53,POST /ai/ask,200,,rag 1-2,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,52,0,0
+1792339540380,77,POST /ai/ask,200,,rag 1-3,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,77,0,0
+1792339549929,71,POST /ai/ask,200,,rag 1-2,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,71,0,0
+1792339549929,73,POST /ai/ask,200,,rag 1-1,text,true,,1167,951,3,3,http://host.docker.internal:18080/api/v1/ai/ask,73,0,0
+1792339550459,82,POST /ai/ask,200,,rag 1-3,text,true,,1167,951,1,1,http://host.docker.internal:18080/api/v1/ai/ask,82,0,0

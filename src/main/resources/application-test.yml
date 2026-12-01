@@ -1,0 +1,21 @@
+# Tests: dev key, fakes, no seeding, deterministic behaviour.
+theraply:
+  audit:
+    ip-hash-salt: test-only-salt
+  rate-limit:
+    # High enough not to interfere; the limiter's own tests set their own values.
+    buckets:
+      auth: { capacity: 10000, window: 5m }
+      otp: { capacity: 10000, window: 15m }
+      otp-verify: { capacity: 10000, window: 15m }
+      matching: { capacity: 10000, window: 5m }
+      booking: { capacity: 10000, window: 5m }
+      calendar-feed: { capacity: 10000, window: 5m }
+      messaging: { capacity: 10000, window: 1m }
+      messaging-search: { capacity: 10000, window: 1m }
+      attachment-upload: { capacity: 10000, window: 5m }
+      billing: { capacity: 10000, window: 5m }
+      ai: { capacity: 10000, window: 1m }
+      export: { capacity: 10000, window: 1h }
+      reports: { capacity: 10000, window: 1h }
+      billing-webhook: { capacity: 10000, window: 1m }

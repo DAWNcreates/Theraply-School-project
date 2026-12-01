@@ -1,0 +1,156 @@
+# Test infrastructure for Theraply (TEST_STRATEGY.md §2). One profile per role, started one at a
+# time: the Docker VM has ~6.7 GB and SonarQube alone wants ~2 GB.
+#
+# Run from the repository root (the .env there holds the keys):
+#   docker compose -f tests/infra/docker-compose.test.yml --env-file .env --profile app up -d --build
+#   docker compose -f tests/infra/docker-compose.test.yml --env-file .env --profile quality up -d
+#   docker compose -f tests/infra/docker-compose.test.yml --env-file .env --profile ci up -d --build
+#   docker compose -f tests/infra/docker-compose.test.yml --env-file .env --profile tcms up -d
+# Stop a profile with the same command and `down` (add `-v` to wipe its data).
+#
+# Ports avoid what this machine already uses: 8080 (demo API), 4200 (demo front), 5432/5433
+# (Postgres), 8081/8444 (Kiwi in C:\kiwitcms), 9000 (another project's MinIO), 80/443 (XAMPP).
+name: theraply-test
+
+services:
+  # --- profile app: Theraply in test mode, isolated from the demo stack (own database volume) ---
+  db:
+    profiles: [app]
+    extends: { file: ../../docker-compose.yml, service: db }
+    ports: !override
+      - "127.0.0.1:15433:5432"
+
+  app:
+    profiles: [app]
+    extends: { file: ../../docker-compose.yml, service: app }
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Overridable for real fault injection (tests/infra/fault.sh embeddings-down).
+      THERAPLY_EMBEDDINGS_URL: ${THERAPLY_EMBEDDINGS_URL:-http://host.docker.internal:11434/v1/embeddings}
+      # The test front end is served on 14200; the browser's Origin must be on the allowlist
+      # (host.docker.internal: the Playwright container of the Jenkins pipeline).
+      SPRING_APPLICATION_JSON: >-
+        {"theraply":{"security":{"cors":{"allowed-origins":
+        ["http://localhost:14200","http://localhost:4200","http://host.docker.internal:14200"]}}}}
+    ports: !override
+      - "18080:8080"
+
+  web:
+    profiles: [app]
+    extends: { file: ../../docker-compose.yml, service: web }
+    depends_on:
+      - app
+    ports: !override
+      - "14200:80"
+
+  # --- profile tcms: Kiwi TCMS, same images as the instance in C:\kiwitcms (pinned by digest) ---
+  # On this machine the existing instance (https://localhost:8444) holds the campaign; this profile
+  # rebuilds an identical, empty one elsewhere.
+  kiwi-db:
+    profiles: [tcms]
+    image: mariadb@sha256:d4fdec0510ad498e4f3127da30a99df3745bd6d5e611ae6ac5f76403d9284a8d
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${KIWI_DB_ROOT_PASSWORD:-kiwi-test-root}
+      MYSQL_DATABASE: kiwi
+      MYSQL_USER: kiwi
+      MYSQL_PASSWORD: ${KIWI_DB_PASSWORD:-kiwi-test}
+    volumes:
+      - kiwi_db:/var/lib/mysql
+
+  kiwi-web:
+    profiles: [tcms]
+    image: pub.kiwitcms.eu/kiwitcms/kiwi@sha256:d65d1d95129b3edfc7ceca3e0724b6364b0c2a76c1d59cfe71f1711340008bf4
+    depends_on:
+      - kiwi-db
+    environment:
+      KIWI_DB_HOST: kiwi-db
+      KIWI_DB_PORT: 3306
+      KIWI_DB_NAME: kiwi
+      KIWI_DB_USER: kiwi
+      KIWI_DB_PASSWORD: ${KIWI_DB_PASSWORD:-kiwi-test}
+    ports:
+      - "8445:8443"
+    volumes:
+      - kiwi_uploads:/Kiwi/uploads
+    cap_drop:
+      - ALL
+
+  # --- profile quality: SonarQube Community + its database ---
+  sonar-db:
+    profiles: [quality]
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_DB: sonar
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${SONAR_DB_PASSWORD:-sonar-test}
+    volumes:
+      - sonar_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar -d sonar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  sonarqube:
+    profiles: [quality]
+    image: sonarqube:26.9.0.129388-community
+    depends_on:
+      sonar-db:
+        condition: service_healthy
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonar-db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD:-sonar-test}
+      # Docker Desktop's VM keeps vm.max_map_count low; Elasticsearch runs without mmap instead.
+      SONAR_SEARCH_JAVAADDITIONALOPTS: "-Dnode.store.allow_mmap=false"
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+      # Bounded heaps (~1.3 GB in all): the Docker VM is shared with the test stack and Jenkins,
+      # and an unbounded SonarQube plus a scan once exhausted it and froze the daemon.
+      SONAR_SEARCH_JAVAOPTS: "-Xms384m -Xmx384m -XX:MaxDirectMemorySize=128m"
+      SONAR_WEB_JAVAOPTS: "-Xmx384m -Xms128m"
+      SONAR_CE_JAVAOPTS: "-Xmx512m -Xms128m"
+    ports:
+      - "9002:9000"
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_extensions:/opt/sonarqube/extensions
+      - sonar_logs:/opt/sonarqube/logs
+
+  # --- profile ci: Jenkins (JDK 25, Docker CLI, plugins and admin user from code) ---
+  jenkins:
+    profiles: [ci]
+    build: ./jenkins
+    # Root only to reach the host's Docker socket (Testcontainers, compose deployments).
+    # Local test machine only; never expose this Jenkins.
+    user: root
+    # Bounded: builds (Maven, Surefire forks) run inside this container. If they run out, the
+    # build fails; an unbounded Jenkins once took the whole Docker VM down with it.
+    mem_limit: 2g
+    environment:
+      # Local checkout of the mounted repository is refused by default since Git plugin 4.x.
+      JAVA_OPTS: "-Xmx768m -Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true"
+      CASC_JENKINS_CONFIG: /usr/share/jenkins/ref/casc.yaml
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?set JENKINS_ADMIN_PASSWORD in .env}
+    ports:
+      - "8090:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      # The repository, read-only: the pipeline job checks it out from file:///repo.
+      - ../..:/repo:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  # Named like the demo stack's volume, but in project theraply-test: a separate, clean database.
+  theraply-db:
+  kiwi_db:
+  kiwi_uploads:
+  sonar_db:
+  sonar_data:
+  sonar_extensions:
+  sonar_logs:
+  jenkins_home:

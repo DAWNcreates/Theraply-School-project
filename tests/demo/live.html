@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theraply — Démo en direct</title>
+<style>
+:root {
+  --bg: #f6f7fb; --paper: #fff; --ink: #18202f; --ink2: #3b4558; --muted: #6b7486; --line: #e5e8f0;
+  --unit: #4263eb; --integration: #0c8fa6; --system: #7048e8; --acceptance: #f06f0a; --reporting: #0ca678;
+  --tooling: #64748b; --verdict: #e8a400; --danger: #e03147; --ok: #12b886;
+  --shadow: 0 1px 2px rgba(24,32,47,.04), 0 8px 28px rgba(24,32,47,.07);
+  --font: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.blobs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.blobs i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
+.blobs i:nth-child(1) { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: #dbe4ff; }
+.blobs i:nth-child(2) { width: 38vw; height: 38vw; right: -10vw; top: 10vh; background: #e5dbff; }
+.blobs i:nth-child(3) { width: 40vw; height: 40vw; left: 30vw; bottom: -22vw; background: #d3f9f0; }
+
+/* the same 1600×900 canvas as the presentation, scaled to the window */
+#viewport { position: fixed; inset: 0; overflow: hidden; z-index: 1; }
+#deck { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center center; padding: 40px 56px 40px; display: flex; flex-direction: column; }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.kicker { font-size: 18px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--danger); display: flex; align-items: center; gap: 12px; }
+.kicker .rec { width: 14px; height: 14px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 0 rgba(224,49,71,.5); animation: rec 1.6s infinite; }
+@keyframes rec { 70% { box-shadow: 0 0 0 12px rgba(224,49,71,0); } 100% { box-shadow: 0 0 0 0 rgba(224,49,71,0); } }
+h1 { font-size: 50px; letter-spacing: -1.4px; margin: 10px 0 0; font-weight: 750; line-height: 1.05; }
+.top .right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.status { display: flex; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; color: var(--muted); padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #c3c9d6; } .dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(18,184,134,.18); } .dot.off { background: var(--danger); }
+.actions { display: flex; gap: 10px; }
+.btn2 { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 15px; font-size: 16px; font-weight: 600; color: var(--ink2); text-decoration: none; box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 8px; }
+.btn2:hover { background: #f1f4fa; }
+kbd { font-family: var(--mono); font-size: 12.5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; color: var(--muted); background: #fafbfd; }
+
+.body { flex: 1; min-height: 0; display: grid; grid-template-columns: 400px 1fr; gap: 22px; margin-top: 24px; }
+
+/* rail of tests */
+.rail { display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 11px; }
+.tile { text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 18px; padding: 12px 16px; box-shadow: var(--shadow); display: grid;
+  grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; transition: transform .2s, border-color .2s, background .2s; }
+.tile:hover { transform: translateX(3px); }
+.tile.sel { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, #fff); box-shadow: 0 10px 28px color-mix(in srgb, var(--c) 18%, transparent); }
+.tile .no { width: 52px; height: 52px; border-radius: 15px; background: var(--c); color: #fff; font-weight: 800; font-size: 22px; display: grid; place-items: center; }
+.tile b { display: block; font-size: 19.5px; letter-spacing: -.2px; }
+.tile span { display: block; font-size: 15px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+.tile .st { font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #eef1f8; color: var(--muted); white-space: nowrap; }
+.st.run { background: #fff4e0; color: #b35c00; } .st.ok { background: #e6fcf5; color: #087f5b; } .st.ko { background: #fff1f3; color: #c92a2a; } .st.na { background: #fff8e6; color: #9a6700; }
+
+/* main panel */
+.main { background: #fff; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 26px 30px; border-top: 7px solid var(--c); display: flex; flex-direction: column; min-height: 0; }
+.mh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tag { display: inline-block; font-size: 15px; font-weight: 700; padding: 5px 12px; border-radius: 9px; color: #fff; background: var(--c); }
+.chip { display: inline-flex; font-size: 15.5px; padding: 5px 12px; border-radius: 999px; background: #eef1f8; color: var(--ink2); }
+.mh code { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--c); margin-left: 6px; }
+.mh .ano { font-size: 14.5px; font-weight: 700; color: var(--danger); background: #fff1f3; padding: 5px 10px; border-radius: 999px; }
+.main h2 { font-size: 31px; letter-spacing: -.8px; margin: 14px 0 0; line-height: 1.12; }
+.mb { flex: 1; min-height: 0; display: grid; grid-template-columns: 450px 1fr; gap: 26px; margin-top: 18px; }
+.ml { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.mls { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; padding-right: 4px; display: flex; flex-direction: column; gap: 14px; }
+.what { font-size: 18.5px; line-height: 1.45; color: var(--ink2); margin: 0; }
+.lab { font-size: 13.5px; font-weight: 750; letter-spacing: 2.2px; text-transform: uppercase; color: var(--muted); }
+.checks { list-style: none; margin: -4px 0 0; padding: 0; display: grid; gap: 7px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 17.5px; line-height: 1.35; color: var(--ink2); }
+.checks li::before { content: "✓"; color: var(--c); font-weight: 800; }
+.expect { background: color-mix(in srgb, var(--c) 8%, #fff); border-radius: 14px; padding: 12px 16px; font-size: 17.5px; line-height: 1.4; color: var(--ink2); }
+.expect b { display: block; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--c); margin-bottom: 3px; }
+.seg { display: inline-flex; background: #eef1f8; border-radius: 12px; padding: 4px; gap: 4px; align-self: flex-start; }
+.seg button { border: 0; background: transparent; border-radius: 9px; padding: 8px 14px; font-size: 15.5px; font-weight: 600; color: var(--muted); }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: var(--shadow); }
+.btns { display: flex; gap: 10px; flex: none; }
+.run { border: 0; border-radius: 14px; padding: 15px 26px; font-size: 20px; font-weight: 750; color: #fff; background: var(--c); box-shadow: 0 12px 28px color-mix(in srgb, var(--c) 35%, transparent); display: inline-flex; align-items: center; gap: 10px; }
+.run:hover { filter: brightness(1.06); }
+.run:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.stop { border: 1px solid var(--line); border-radius: 14px; padding: 15px 20px; font-size: 18px; font-weight: 650; background: #fff; color: var(--ink2); }
+.stop:disabled { opacity: .4; cursor: not-allowed; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { text-decoration: none; font-size: 15.5px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 9%, #fff); padding: 8px 13px; border-radius: 10px; }
+
+/* terminal */
+.term { background: #161b27; border-radius: 18px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; box-shadow: inset 0 0 0 1px #262d3d; }
+.th { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #1e2433; color: #a6b0c3; font-size: 15px; }
+.th i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.th .state { margin-left: 6px; font-weight: 700; color: #e2e8f0; }
+.th .time { margin-left: auto; font-family: var(--mono); font-size: 15px; color: #e2e8f0; }
+.spin { width: 15px; height: 15px; border: 2.5px solid #4a5468; border-top-color: #fcd34d; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.verdict { display: none; align-items: center; gap: 14px; padding: 14px 18px; font-size: 19px; font-weight: 700; }
+.verdict.on { display: flex; }
+.verdict.ok { background: #0f3d2e; color: #8ce99a; } .verdict.ko { background: #47141d; color: #ffa8b4; } .verdict.na { background: #3d3214; color: #ffd8a8; }
+.verdict small { display: block; font-size: 15.5px; font-weight: 500; opacity: .9; margin-top: 2px; }
+.verdict .vi { font-size: 30px; line-height: 1; }
+.out { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 14px 18px; font-family: var(--mono); font-size: 14.5px; line-height: 1.55; color: #cbd5e1; white-space: pre-wrap; word-break: break-all; scrollbar-width: thin; scrollbar-color: #3b4558 transparent; }
+.out .cmd { color: #7dd3fc; } .out .dim { color: #64748b; } .out .ok { color: #8ce99a; } .out .ko { color: #ff8fa3; } .out .warn { color: #ffc078; } .out .hi { color: #fff; font-weight: 700; }
+.out .empty { color: #64748b; font-family: var(--font); font-size: 17px; }
+.cmdline { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid #262d3d; }
+.cmdline code { flex: 1; font-family: var(--mono); font-size: 13px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* notepad: the full command, explained part by part, on its own sheet */
+.pad { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(24,32,47,.35); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.pad.on { opacity: 1; pointer-events: auto; }
+.pad .sheet { position: relative; width: min(1120px, 92vw); max-height: 90vh; overflow: auto; padding: 28px 44px 36px 96px; border-radius: 8px; color: #1f2937; box-shadow: 0 30px 80px rgba(0,0,0,.3);
+  background: linear-gradient(90deg, transparent 66px, #f1a7a7 66px, #f1a7a7 68px, transparent 68px), repeating-linear-gradient(#fffdf2 0 39px, #dfe7f4 39px 40px); }
+.pad .x { position: absolute; top: 18px; right: 18px; }
+.pad h3 { margin: 0; font-size: 28px; } .pad .sub { color: #6b7486; font-size: 17px; margin: 2px 0 18px; }
+.pad .lab2 { font-size: 13.5px; font-weight: 750; letter-spacing: 2px; text-transform: uppercase; color: #6b7486; margin: 18px 0 8px; }
+.pad .cmd { font-family: var(--mono); font-size: 21px; line-height: 1.6; color: #1e3a8a; background: #fff; border: 1.5px dashed #c3cde0; border-radius: 10px; padding: 14px 18px; overflow-wrap: anywhere; }
+.pad table { width: 100%; border-collapse: collapse; font-size: 19.5px; line-height: 1.45; }
+.pad td { padding: 10px 14px 10px 0; vertical-align: top; border-top: 1px dashed #cfd7e6; }
+.pad td:first-child { width: 38%; }
+.pad td code { font-family: var(--mono); font-size: 17.5px; color: #b45309; overflow-wrap: anywhere; }
+.cmdline button { border: 1px solid #3b4558; background: transparent; color: #cbd5e1; border-radius: 8px; padding: 4px 10px; font-size: 13.5px; }
+
+/* manual test checklist */
+.manual { background: #f6f7fb; border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow: auto; }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; cursor: pointer; transition: border-color .2s, background .2s; }
+.step .box { width: 36px; height: 36px; border-radius: 11px; border: 2px solid #c3c9d6; display: grid; place-items: center; font-weight: 800; color: var(--muted); font-size: 17px; }
+.step b { display: block; font-size: 17.5px; }
+.step span { display: block; font-size: 15px; color: var(--muted); margin-top: 2px; line-height: 1.32; }
+.step a { color: var(--c); font-weight: 650; }
+.step.done { border-color: var(--ok); background: #f1fcf7; }
+.step.done .box { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+/* presenter notes */
+.notes { position: fixed; top: 0; right: 0; bottom: 0; width: 520px; z-index: 20; background: #fff; box-shadow: -30px 0 80px rgba(24,32,47,.18); padding: 28px 30px; overflow: auto;
+  transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.9,.2,1); }
+.notes.on { transform: none; }
+.notes h3 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.4px; }
+.notes .sub { color: var(--muted); font-size: 16px; margin-bottom: 18px; }
+.notes .sec { font-size: 13.5px; font-weight: 750; letter-spacing: 2px; text-transform: uppercase; color: var(--c, var(--unit)); margin: 18px 0 8px; }
+.notes ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.notes li { font-size: 18px; line-height: 1.45; color: var(--ink2); }
+.notes code { font-family: var(--mono); font-size: 14px; background: #eef1f8; padding: 1px 6px; border-radius: 6px; }
+.notes .bar { display: flex; gap: 8px; margin-bottom: 16px; }
+body.notes-mode #viewport, body.notes-mode .blobs { display: none; }
+body.notes-mode { overflow: auto; background: #fff; }
+body.notes-mode .notes { position: static; transform: none; width: auto; box-shadow: none; max-width: 760px; margin: 0 auto; }
+body.notes-mode .notes li { font-size: 21px; }
+.runline { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 650; padding: 10px 14px; border-radius: 12px; background: #f6f7fb; }
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<div id="viewport"><div id="deck">
+  <header class="top">
+    <div><div class="kicker"><span class="rec"></span>Démo en direct</div><h1>Tester Theraply, devant vous</h1></div>
+    <div class="right">
+      <div class="status" id="status"></div>
+      <div class="actions">
+        <button class="btn2" id="padBtn">Commande <kbd>C</kbd></button>
+        <button class="btn2" id="notesBtn">Notes <kbd>N</kbd></button>
+        <a class="btn2" href="index.html#14">← Présentation</a>
+      </div>
+    </div>
+  </header>
+  <div class="body">
+    <nav class="rail" id="rail"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</div></div>
+<aside class="notes" id="notes"></aside>
+<div class="pad" id="pad"></div>
+
+<script>
+const C = { unit: '#4263eb', integration: '#0c8fa6', system: '#7048e8', acceptance: '#f06f0a', reporting: '#0ca678', danger: '#e03147', ok: '#12b886', tooling: '#64748b' };
+const KIWI = 'https://localhost:8444';
+
+// The tests, in the order they are shown. A test with variants runs one of them; the tile shows
+// the selected one. `run` is the id the server knows; `cmd` is the same thing typed by hand.
+const TESTS = [
+  { id: 'unit', no: 1, c: C.unit, tool: 'JUnit 5 · Mockito', short: 'Une règle métier, isolée',
+    chips: ['Unitaire', 'Fonctionnel', 'Valeurs limites'],
+    variants: [{ run: 'unit', case: 'TC-UNIT-PAT-005', title: 'La politique de réservation, testée à ses bornes',
+      what: "La règle seule, sans base ni réseau : l'heure est figée au 2 novembre, 10 h 00, et tout ce qui l'entoure est simulé par Mockito. On teste juste avant, sur, et juste après chaque borne.",
+      checks: ['Réserver 11 h 59 avant le début : refusé · 12 h 00 : accepté', 'Annuler 23 h 59 avant : refusé · 24 h 00 : accepté', '3e report accepté · 4e refusé', 'Le thérapeute peut toujours annuler'],
+      expect: '4 tests passés, BUILD SUCCESS — environ 15 secondes.',
+      cmd: './mvnw -B -ntp test -Dtest=BookingPolicyBoundariesTest',
+        parts: [["./mvnw", "le Maven Wrapper : lance la version de Maven fournie avec le projet, rien à installer"], ["-B", "mode batch : aucune question, sortie sans couleurs, lisible dans un journal"], ["-ntp", "<i>no transfer progress</i> : cache la progression des téléchargements"], ["test", "la phase Maven : compile le code et les tests, puis les exécute avec JUnit 5"], ["-Dtest=BookingPolicyBoundariesTest", "ne lance que cette classe : les valeurs limites de la politique de réservation (TC-UNIT-PAT-005)"]] }],
+    links: [['Couverture JaCoCo (campagne)', '/jacoco/']], needs: [],
+    notes: {
+      say: ["Un test unitaire vérifie une règle isolée : pas de base, pas de réseau, et le temps est figé pour que le résultat soit toujours le même.",
+        "Technique des valeurs limites : les erreurs se cachent aux bords. On teste donc 11 h 59 et 12 h 00, 23 h 59 et 24 h 00, le 3e et le 4e report.",
+        "Le test porte l'identifiant TC-UNIT-PAT-005 : son résultat remonte dans Kiwi, au bon cas, sans saisie."],
+      show: ['Les quatre lignes de test dans la console, puis « Tests run: 4, Failures: 0 » et BUILD SUCCESS.'],
+      fallback: ['Dans Git Bash : <code>export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot"</code> puis la commande affichée.',
+        'Sinon, montrer le run Kiwi du plan Unitaire : 28 cas sur 28 passés.'] } },
+
+  { id: 'api', no: 2, c: C.integration, tool: 'REST Assured', short: "L'API déployée, comme un client",
+    chips: ['Intégration / API', 'Lié aux changements', 'Sécurité'], ano: 'ANO-01 corrigée',
+    variants: [{ run: 'api', case: 'TC-API-PAT-033', title: "Après effacement du compte, l'ancien jeton ne marche plus",
+      what: "Le test parle à la vraie API, comme l'application : il crée un patient fictif, écrit dans son journal, exporte ses données, efface son compte, puis réutilise l'ancien jeton.",
+      checks: ['Export des données : 200', 'Effacement du compte : 200', 'Ancien jeton sur /me : 401', 'Ancien jeton pour écrire au journal : 401'],
+      expect: "1 test passé — environ 20 secondes. Avant la correction d'ANO-01, l'ancien jeton marchait encore 15 minutes.",
+      cmd: './mvnw -B -ntp -Pcampaign test -Dtest=ConfirmationTest',
+        parts: [["./mvnw", "le Maven Wrapper : lance la version de Maven fournie avec le projet, rien à installer"], ["-B", "mode batch : aucune question, sortie sans couleurs, lisible dans un journal"], ["-ntp", "<i>no transfer progress</i> : cache la progression des téléchargements"], ["-Pcampaign", "active le profil Maven « campaign » : les tests qui visent l'API déployée de la stack de test (port 18080)"], ["test", "compile, puis exécute les tests"], ["-Dtest=ConfirmationTest", "ne lance que le test de confirmation : REST Assured rejoue la correction d'ANO-01 (TC-API-PAT-033)"]] }],
+    links: [['API — Swagger', 'http://localhost:18080/swagger-ui/index.html'], ['Run Kiwi Intégration', `${KIWI}/runs/27/`]], needs: ['api'],
+    notes: {
+      say: ["C'est un test lié aux changements : ANO-01 a été trouvée, corrigée, et ce test de confirmation la rejoue à chaque build pour qu'elle ne revienne pas.",
+        "Il touche à la loi : le droit à l'effacement. Un compte effacé ne doit plus rien pouvoir lire ni écrire.",
+        "REST Assured appelle l'API déployée, avec sa vraie base : ce n'est pas un mock."],
+      show: ['Dans la console : « TC-API-PAT-033 … ANO-01 », puis Tests run: 1, Failures: 0.', "Option : dans Swagger, l'opération DELETE /api/v1/me/account."],
+      fallback: ['Pastille API rouge : démarrer la stack de test (DEMO-LIVE.md, étape 1).', 'Montrer TC-API-PAT-033 dans le run Kiwi 27.'] } },
+
+  { id: 'e2e', no: 3, c: C.system, tool: 'Playwright', short: 'Un vrai navigateur, sous vos yeux',
+    chips: ['Système', 'Fonctionnel', 'Parcours utilisateur'],
+    variants: [
+      { run: 'e2e', label: 'Admin — réussit', case: 'TC-E2E-ADM-001', title: "L'administrateur approuve un thérapeute, qui apparaît ensuite dans la recherche",
+        what: "Un thérapeute fictif s'inscrit et attend sa vérification. Playwright ouvre Chromium, se connecte en administrateur, prend le dossier et l'approuve — puis vérifie qu'un patient le trouve.",
+        checks: ['Connexion administrateur dans le navigateur', 'Le dossier du thérapeute est pris puis approuvé', '« Approved » s\'affiche', 'Le thérapeute apparaît dans la recherche des patients'],
+        expect: '1 test passé — environ 15 secondes. Le navigateur s\'ouvre à l\'écran.',
+        cmd: 'cd tests/e2e && THERAPLY_WEB_URL=http://localhost:14200 npx playwright test --grep "TC-E2E-ADM-001" --headed',
+        parts: [["cd tests/e2e", "se place dans le projet Playwright"], ["&&", "n'enchaîne la suite que si la commande précédente a réussi"], ["THERAPLY_WEB_URL=http://localhost:14200", "variable d'environnement : l'adresse du front de la stack de test"], ["npx playwright test", "lance le lanceur de tests Playwright installé dans le projet"], ["--grep \"TC-E2E-ADM-001\"", "ne garde que le scénario dont le titre contient cet identifiant : le parcours administrateur, qui réussit"], ["--headed", "ouvre une vraie fenêtre de navigateur, visible à l'écran (sinon il reste invisible)"]] },
+      { run: 'e2e-bug', label: 'Patient — révèle ANO-10', case: 'TC-E2E-PAT-001', ano: 'ANO-10', expectFail: true,
+        title: 'Le parcours patient : inscription, onboarding, choix du thérapeute',
+        what: "Un visiteur crée son compte, répond au questionnaire, demande des recommandations et choisit le premier thérapeute… et l'application refuse : le consentement nécessaire n'est jamais demandé.",
+        checks: ['Inscription et onboarding dans le navigateur', 'Les recommandations s\'affichent, avec « Why this match? »', 'Choisir le premier thérapeute → refusé (ANO-10)'],
+        expect: 'Échec attendu — le défaut ANO-10 se reproduit. Trace et vidéo dans le rapport.',
+        cmd: 'cd tests/e2e && THERAPLY_WEB_URL=http://localhost:14200 npx playwright test --grep "TC-E2E-PAT-001" --headed',
+        parts: [["cd tests/e2e", "se place dans le projet Playwright"], ["&&", "n'enchaîne la suite que si la commande précédente a réussi"], ["THERAPLY_WEB_URL=http://localhost:14200", "variable d'environnement : l'adresse du front de la stack de test"], ["npx playwright test", "lance le lanceur de tests Playwright installé dans le projet"], ["--grep \"TC-E2E-PAT-001\"", "ne garde que le scénario dont le titre contient cet identifiant : le parcours patient, qui échoue exprès sur ANO-10"], ["--headed", "ouvre une vraie fenêtre de navigateur, visible à l'écran (sinon il reste invisible)"]] },
+    ],
+    links: [['Rapport de cette exécution', '/live-results/playwright/'], ["L'application", 'http://localhost:14200/']], needs: ['api', 'front'],
+    notes: {
+      say: ["Test système : l'application entière, dans un vrai navigateur, comme un utilisateur. Playwright clique, remplit et vérifie ce qui s'affiche.",
+        "Variante patient : le test échoue sur un vrai défaut, ANO-10. Chaque API marche seule, c'est l'enchaînement du parcours qui casse — seul un test système le voit.",
+        'En cas d\'échec, Playwright garde une trace et une vidéo : on peut rejouer l\'échec pas à pas.'],
+      show: ['La fenêtre Chromium qui se pilote toute seule.', 'Variante patient : ouvrir « Rapport de cette exécution » → le test → la vidéo ou la trace.'],
+      fallback: ['Pastilles API et Front vertes ? Sinon démarrer la stack de test.', 'Sinon, la slide 11 (captures) montre la capture réelle d\'ANO-10.'] } },
+
+  { id: 'perf', no: 4, c: C.acceptance, tool: 'Apache JMeter', short: 'Trente utilisateurs à la fois',
+    chips: ['Système', 'Non fonctionnel', 'Performance'],
+    variants: [{ run: 'perf', case: 'Démo de charge', title: '30 utilisateurs cherchent un thérapeute en même temps',
+      what: "JMeter crée un patient fictif, puis 30 utilisateurs virtuels interrogent la recherche de thérapeutes pendant 30 secondes, une requête par seconde chacun. Il mesure chaque réponse.",
+      checks: ['Aucune erreur', '95 % des réponses en moins d\'une seconde (p95 < 1 s)', 'Débit et temps moyen affichés toutes les 5 secondes'],
+      expect: 'Environ 600 requêtes en 45 secondes, p95 bien sous la seconde.',
+      cmd: 'MSYS_NO_PATHCONV=1 docker run --rm --add-host host.docker.internal:host-gateway -v "$(pwd -W)/tests/performance":/perf alpine/jmeter:5.6.3 -n -t /perf/demo-live.jmx -JHOST=host.docker.internal -Jsummariser.interval=5 -l /tmp/r.jtl',
+        parts: [["MSYS_NO_PATHCONV=1", "empêche Git Bash de transformer les chemins Linux (/perf…) en chemins Windows"], ["docker run --rm", "lance un conteneur, puis le supprime à la fin"], ["--add-host host.docker.internal:host-gateway", "donne au conteneur l'adresse de la machine hôte, où tourne Theraply"], ["-v \"$(pwd -W)/tests/performance\":/perf", "partage le dossier des plans JMeter avec le conteneur, sous /perf"], ["alpine/jmeter:5.6.3", "l'image Docker de JMeter 5.6.3 : rien à installer sur le PC"], ["-n", "mode sans interface graphique (ligne de commande)"], ["-t /perf/demo-live.jmx", "le plan de test : 30 utilisateurs virtuels pendant 30 s"], ["-JHOST=host.docker.internal", "la propriété HOST du plan : l'API visée, sur la machine hôte"], ["-Jsummariser.interval=5", "affiche un résumé (débit, temps, erreurs) toutes les 5 s"], ["-l /tmp/r.jtl", "enregistre chaque requête dans un fichier de résultats"]] }],
+    links: [['Tableau de bord de cette exécution', '/live-results/jmeter/dashboard/'], ['Campagne : réservation (ANO-11)', '/jmeter/booking/dashboard/']], needs: ['api', 'docker'],
+    notes: {
+      say: ["Test non fonctionnel : on ne vérifie pas ce que fait le système, mais s'il tient quand beaucoup de monde l'utilise.",
+        "Le p95 : 95 % des requêtes sont plus rapides que cette valeur. C'est plus honnête qu'une moyenne, qui cache les lenteurs.",
+        "Dans la campagne, la même méthode a trouvé ANO-11 : 50 réservations simultanées bloquent l'API 30 secondes."],
+      show: ['Les lignes « summary » toutes les 5 secondes, puis le verdict avec le p95.', 'Le tableau de bord HTML : courbe des temps de réponse.'],
+      fallback: ['Docker Desktop doit tourner (pastille Docker).', 'Sinon, ouvrir le tableau de bord de la campagne (réservation, ANO-11).'] } },
+
+  { id: 'zap', no: 5, c: C.danger, tool: 'OWASP ZAP', short: 'Les failles connues, cherchées',
+    chips: ['Système', 'Non fonctionnel', 'Sécurité'], ano: 'ANO-13',
+    variants: [{ run: 'zap', case: 'TC-SEC-001', title: 'Un scan de sécurité du front, uniquement en local',
+      what: "ZAP parcourt le front comme un robot, observe chaque réponse et la confronte à une soixantaine de règles de sécurité. Jamais contre un site réel : seulement notre instance locale.",
+      checks: ['Aucune alerte de risque élevé', 'Les en-têtes de sécurité : CSP, protection anti-clickjacking', 'Un rapport HTML, alerte par alerte'],
+      expect: '1 à 2 minutes. 0 risque élevé et 2 risques moyens attendus : les en-têtes manquent (ANO-13).',
+      cmd: 'MSYS_NO_PATHCONV=1 docker run --rm --add-host host.docker.internal:host-gateway -v "$(pwd -W)/tests/demo/live-results/zap":/zap/wrk:rw zaproxy/zap-stable:2.16.1 zap-baseline.py -t http://host.docker.internal:14200 -r rapport.html -I',
+        parts: [["MSYS_NO_PATHCONV=1", "empêche Git Bash de transformer les chemins Linux (/perf…) en chemins Windows"], ["docker run --rm", "lance un conteneur, puis le supprime à la fin"], ["--add-host host.docker.internal:host-gateway", "donne au conteneur l'adresse de la machine hôte, où tourne Theraply"], ["-v \"$(pwd -W)/tests/demo/live-results/zap\":/zap/wrk:rw", "partage un dossier pour que le rapport arrive sur le PC (lecture-écriture)"], ["zaproxy/zap-stable:2.16.1", "l'image Docker d'OWASP ZAP 2.16.1"], ["zap-baseline.py", "le scan de base : explore le site et l'analyse sans l'attaquer (scan passif)"], ["-t http://host.docker.internal:14200", "la cible : le front de la stack de test, en local uniquement"], ["-r rapport.html", "écrit le rapport HTML dans le dossier partagé"], ["-I", "les avertissements ne font pas échouer la commande : on lit le rapport"]] }],
+    links: [['Rapport ZAP de cette exécution', '/live-results/zap/rapport.html'], ['Rapport de la campagne', '/zap/baseline.html']], needs: ['front', 'docker'],
+    notes: {
+      say: ["Test de sécurité dynamique : l'application tourne, et ZAP l'observe de l'extérieur, comme le ferait un attaquant prudent.",
+        'Règle de la campagne : jamais contre un site réel, uniquement contre notre instance locale.',
+        "Les deux alertes moyennes sont un vrai défaut, ANO-13 : le serveur web n'envoie pas d'en-têtes de sécurité. La correction tient en quelques lignes de configuration."],
+      show: ['Les lignes WARN-NEW dans la console, puis le rapport HTML.', '« ZAP is out of date » est attendu : la version est volontairement figée.'],
+      fallback: ['Docker Desktop doit tourner.', 'Sinon, ouvrir le rapport ZAP de la campagne.'] } },
+
+  { id: 'manual', no: 6, c: C.reporting, tool: 'Kiwi TCMS · test manuel', short: 'Bonus : un humain teste',
+    chips: ['Acceptation', 'Fonctionnel', 'Test manuel'], ano: 'ANO-08', manual: true,
+    variants: [{ case: 'TC-ACC-PAT-002', title: 'Un patient francophone fait son parcours en français',
+      what: "Certains tests demandent un jugement humain : la langue, l'ergonomie, le ton. On exécute le cas à la main dans l'application, puis on saisit le verdict dans Kiwi.",
+      checks: ['La langue est demandée à l\'inscription', 'Les écrans sont en français', 'Le verdict, le commentaire et l\'anomalie sont tracés dans Kiwi'],
+      expect: 'Échoué — défaut connu ANO-08 : la langue n\'est jamais demandée, les écrans mêlent anglais et français.' }],
+    steps: [
+      ['Ouvrir l\'application et créer un compte patient', 'Une adresse fictive en @example.test.', ["Ouvrir l'application", 'http://localhost:14200/']],
+      ['Observer l\'inscription', 'La langue est-elle demandée ? → non, et le compte est créé en anglais.'],
+      ['Parcourir deux ou trois écrans', 'L\'interface est en anglais, certains messages de l\'API en français (ANO-08).'],
+      ['Dans Kiwi, ouvrir le plan Acceptation et créer une exécution', 'Build « démo », assignée à soi-même.', ['Ouvrir Kiwi — plan Acceptation', `${KIWI}/plan/5/`]],
+      ['Passer TC-ACC-PAT-002 à « Échoué »', 'Ajouter un commentaire et relier l\'anomalie ANO-08.'],
+    ],
+    links: [], needs: ['front', 'kiwi'],
+    notes: {
+      say: ["Tous les tests ne s'automatisent pas utilement : la langue, l'ergonomie, le ton d'une réponse demandent un humain.",
+        "Kiwi garde la trace du test manuel comme d'un test automatisé : qui l'a exécuté, quand, sur quel build, avec quel verdict et quelle anomalie.",
+        "C'est le même défaut que la campagne a relevé (ANO-08, mineur) : on le reproduit en direct."],
+      show: ["L'écran d'inscription sans choix de langue.", "Dans Kiwi : le statut « Échoué », le commentaire et ANO-08 reliée."],
+      fallback: ['Kiwi demande une exception de certificat la première fois (certificat local).', 'Identifiants Kiwi : dans .env (KIWI_USERNAME / KIWI_PASSWORD).'] } },
+];
+
+// ---------------------------------------------------------------- state
+const qs = new URLSearchParams(location.search);
+const NOTES_MODE = qs.has('notes');
+const channel = 'BroadcastChannel' in window ? new BroadcastChannel('theraply-live') : null;
+let sel = 0;
+const variantOf = {};                  // test id → selected variant index
+const RUNS = {};                       // run id → { lines, state, started, ms, verdict }
+let running = null;                    // run id currently running on the server
+let STATUS = {};
+const steps = {};                      // manual test: step index → done
+
+const test = () => TESTS[sel];
+const variant = (t = test()) => t.variants[variantOf[t.id] ?? 0];
+const runOf = (id) => (RUNS[id] ??= { lines: [], state: 'idle' });
+const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+
+// ---------------------------------------------------------------- layout
+function fit() { document.getElementById('deck').style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1600, innerHeight / 900)})`; }
+addEventListener('resize', fit); fit();
+
+function badge(t) {
+  if (t.manual) { const n = Object.values(steps).filter(Boolean).length; return n ? `<span class="st ${n === t.steps.length ? 'ko' : 'run'}">${n}/${t.steps.length}</span>` : '<span class="st">Manuel</span>'; }
+  const r = runOf(variant(t).run);
+  if (r.state === 'running') return '<span class="st run">En cours</span>';
+  if (r.state === 'ok') return `<span class="st ok">✓ ${fmt(r.ms)}</span>`;
+  if (r.state === 'ko') return `<span class="st ko">✗ ${fmt(r.ms)}</span>`;
+  if (r.state === 'na') return '<span class="st na">Non lancé</span>';
+  return '<span class="st">Prêt</span>';
+}
+function renderRail() {
+  document.getElementById('rail').innerHTML = TESTS.map((t, i) => `<button class="tile ${i === sel ? 'sel' : ''}" data-test="${t.id}" style="--c:${t.c}">
+    <div class="no">${t.no}</div><div><b>${t.tool}</b><span>${t.short}</span></div>${badge(t)}</button>`).join('');
+  document.querySelectorAll('.tile').forEach((b, i) => { b.onclick = () => select(i); });
+}
+
+// Long Java class names are shortened on screen: BookingPolicyBoundariesTest.minimumNotice.
+const tidy = (text) => text.replace(/com\.theraply\.[\w.]*?\.(\w+Test)\b/g, '$1');
+const noise = (text) => /^\[INFO\]\s*-*\s*$|^\[INFO\] (Download|Progress)|^Download(ing|ed) |^OpenJDK 64-Bit Server VM warning/.test(text);
+function lineClass(text) {
+  if (text.startsWith('$ ')) return 'cmd';
+  if (/BUILD FAILURE|\bfailed\b|✘|FAIL-NEW: [1-9]|Failures: [1-9]|Errors: [1-9]|\[ERROR\]|Error:|Impossible de lancer|Err:\s+[1-9]/.test(text)) return 'ko';
+  if (/WARN-NEW/.test(text)) return 'warn';
+  if (/BUILD SUCCESS|\bpassed\b|✓|Failures: 0, Errors: 0|PASS:|Err:\s+0 /.test(text)) return 'ok';
+  if (/^summary =|Tests run:|Running |TC-[A-Z]/.test(text)) return 'hi';
+  if (/^\[INFO\]|^Download|^\s*at |^WARN|^INFO|^\d{4}-\d\d-\d\d/.test(text)) return 'dim';
+  return '';
+}
+
+function renderMain() {
+  const t = test(), v = variant(t), c = t.c;
+  const main = document.getElementById('main');
+  main.style.setProperty('--c', c);
+  const ano = v.ano ?? t.ano;
+  const head = `<div class="mh"><span class="tag">${t.tool}</span>${t.chips.map((x) => `<span class="chip">${x}</span>`).join('')}
+    <code>${v.case}</code>${ano ? `<span class="ano">${ano}</span>` : ''}</div><h2>${v.title}</h2>`;
+  const left = `<div class="ml"><div class="mls">
+    <p class="what">${v.what}</p>
+    ${t.variants.length > 1 ? `<div class="seg">${t.variants.map((x, i) => `<button data-v="${i}" class="${i === (variantOf[t.id] ?? 0) ? 'on' : ''}">${x.label}</button>`).join('')}</div>` : ''}
+    <div class="lab">Ce que le test vérifie</div><ul class="checks">${v.checks.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <div class="expect"><b>Résultat attendu</b>${v.expect}</div>
+    ${t.links.length ? `<div class="links">${t.links.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>` : ''}</div>
+    ${t.manual ? '' : `<div class="btns"><button class="run" id="runBtn">▶ Lancer le test</button><button class="stop" id="stopBtn">■ Arrêter</button></div>`}
+  </div>`;
+  const right = t.manual
+    ? `<div class="manual">${t.steps.map(([title, detail, link], i) => `<div class="step ${steps[i] ? 'done' : ''}" data-step="${i}"><div class="box">${steps[i] ? '✓' : i + 1}</div>
+        <div><b>${title}</b><span>${detail}${link ? ` — <a href="${link[1]}" target="_blank" rel="noopener">${link[0]} ↗</a>` : ''}</span></div></div>`).join('')}
+        <div class="small" style="color:var(--muted);font-size:15px;margin-top:4px">Cliquez une étape pour la cocher. Le verdict se saisit dans Kiwi, pas ici.</div></div>`
+    : `<div class="term"><div class="th"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+        <span class="state" id="tstate"></span><span class="time" id="ttime"></span></div>
+        <div class="verdict" id="verdict"></div><pre class="out" id="tout"></pre>
+        <div class="cmdline"><code title="${esc(v.cmd)}">${esc(v.cmd)}</code><button id="copyBtn">Copier</button></div></div>`;
+  main.innerHTML = head + `<div class="mb">${left}${right}</div>`;
+  main.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { variantOf[t.id] = +b.dataset.v; renderAll(); }; });
+  main.querySelectorAll('.step').forEach((s) => { s.onclick = (e) => { if (e.target.closest('a')) return; steps[+s.dataset.step] = !steps[+s.dataset.step]; renderAll(); }; });
+  if (!t.manual) {
+    document.getElementById('runBtn').onclick = start;
+    document.getElementById('stopBtn').onclick = stop;
+    document.getElementById('copyBtn').onclick = (e) => { navigator.clipboard?.writeText(v.cmd); e.target.textContent = 'Copié ✓'; setTimeout(() => { e.target.textContent = 'Copier'; }, 1500); };
+    renderTerm(true);
+  }
+}
+
+function renderTerm(full) {
+  const t = test(); if (t.manual) return;
+  const v = variant(t), r = runOf(v.run);
+  const out = document.getElementById('tout'); if (!out) return;
+  if (full) {
+    out.innerHTML = r.lines.length ? r.lines.filter((x) => !noise(x)).map((x) => `<span class="${lineClass(x)}">${esc(tidy(x))}</span>\n`).join('')
+      : `<span class="empty">Prêt. Cliquez « Lancer le test » (ou touche R) : la sortie s'affichera ici, en direct.</span>`;
+    out.scrollTop = out.scrollHeight;
+  }
+  const busy = running !== null;
+  document.getElementById('runBtn').disabled = busy;
+  document.getElementById('stopBtn').disabled = running !== v.run;
+  const st = document.getElementById('tstate');
+  st.innerHTML = r.state === 'running' ? '<span style="display:inline-flex;gap:8px;align-items:center"><span class="spin"></span>En cours…</span>'
+    : busy ? `Un autre test tourne (${esc(running)})` : r.state === 'idle' ? 'Prêt' : 'Terminé';
+  tick();
+  const vd = document.getElementById('verdict');
+  if (r.verdict) { vd.className = `verdict on ${r.verdict.cls}`; vd.innerHTML = `<span class="vi">${r.verdict.icon}</span><div>${r.verdict.title}<small>${r.verdict.detail}</small></div>`; }
+  else vd.className = 'verdict';
+}
+function tick() {
+  const t = test(); if (t.manual) return;
+  const r = runOf(variant(t).run), el = document.getElementById('ttime'); if (!el) return;
+  el.textContent = r.state === 'running' ? fmt(Date.now() - r.started) : r.ms ? fmt(r.ms) : '';
+}
+setInterval(() => { tick(); if (running) renderRail(); }, 500);
+
+function renderNotes() {
+  const t = test(), v = variant(t), n = t.notes;
+  const r = runOf(v.run ?? '');
+  document.getElementById('notes').style.setProperty('--c', t.c);
+  document.getElementById('notes').innerHTML = `
+    ${NOTES_MODE ? '' : `<div class="bar"><button class="btn2" id="popNotes">Ouvrir dans une fenêtre ↗</button><button class="btn2" id="closeNotes">Fermer <kbd>N</kbd></button></div>`}
+    <h3>${t.no}. ${t.tool}</h3><div class="sub">${v.case} — ${v.title}</div>
+    ${NOTES_MODE && !t.manual ? `<div class="runline">${r.state === 'running' ? `<span class="spin" style="border-color:#c3c9d6;border-top-color:${t.c}"></span> En cours` : r.verdict ? `${r.verdict.icon} ${r.verdict.title}` : 'Prêt'}</div>` : ''}
+    <div class="sec">À dire</div><ul>${n.say.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <div class="sec">À montrer</div><ul>${n.show.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <div class="sec">Si ça ne marche pas</div><ul>${n.fallback.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  document.getElementById('popNotes')?.addEventListener('click', () => window.open('live.html?notes', 'theraply-notes', 'width=760,height=940'));
+  document.getElementById('closeNotes')?.addEventListener('click', () => toggleNotes(false));
+}
+function toggleNotes(on) { document.getElementById('notes').classList.toggle('on', on ?? !document.getElementById('notes').classList.contains('on')); }
+document.getElementById('notesBtn').onclick = () => toggleNotes();
+
+function renderPad() {
+  const t = test(), v = variant(t);
+  document.getElementById('pad').innerHTML = `<div class="sheet"><button class="btn2 x" id="closePad">Fermer <kbd>C</kbd></button>
+    <h3>${t.no}. ${t.tool}</h3><div class="sub">${v.case} — ${v.title}</div>
+    ${v.cmd ? `<div class="lab2">La commande complète</div><div class="cmd">${esc(v.cmd)}</div>
+    <div class="lab2">Morceau par morceau</div><table>${(v.parts ?? []).map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${b}</td></tr>`).join('')}</table>`
+    : '<p style="font-size:20px">Test manuel : aucune commande, on suit le cas dans Kiwi.</p>'}</div>`;
+  document.getElementById('closePad').onclick = () => togglePad(false);
+}
+function togglePad(on) { document.getElementById('pad').classList.toggle('on', on ?? !document.getElementById('pad').classList.contains('on')); }
+document.getElementById('padBtn').onclick = () => togglePad();
+document.getElementById('pad').onclick = (e) => { if (e.target.id === 'pad') togglePad(false); };
+
+function renderAll() { renderRail(); renderMain(); renderNotes(); renderPad(); }
+function select(i) {
+  sel = (i + TESTS.length) % TESTS.length;
+  renderAll();
+  if (!NOTES_MODE) channel?.postMessage({ sel, variantOf });
+}
+
+// ---------------------------------------------------------------- runs
+async function start() {
+  const v = variant();
+  const r = await fetch(`/live/start/${v.run}`, { method: 'POST', headers: { 'X-Live': '1' } });
+  if (r.status === 409) alert((await r.json()).error);
+}
+async function stop() { await fetch('/live/stop', { method: 'POST', headers: { 'X-Live': '1' } }); }
+
+// What the console said, turned into one sentence a jury can read.
+function verdictOf(id, r, end) {
+  const text = r.lines.join('\n');
+  const V = (cls, icon, title, detail) => ({ cls, icon, title, detail });
+  if (end.code === -1) return V('na', '!', 'Test non lancé', `Prérequis manquant : ${(end.missing ?? []).join(', ')}. Voir DEMO-LIVE.md.`);
+  if (end.code === -2) return V('na', '■', 'Arrêté', 'Le test a été interrompu.');
+  if (id === 'unit' || id === 'api') {
+    const m = [...text.matchAll(/Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)$/gm)].at(-1);
+    if (/BUILD SUCCESS/.test(text) && m) return V('ok', '✓', `Réussi — ${m[1]} test${m[1] > 1 ? 's' : ''}, 0 échec`, `BUILD SUCCESS en ${fmt(end.ms)}`);
+    return V('ko', '✗', m ? `Échoué — ${+m[2] + +m[3]} test(s) en échec sur ${m[1]}` : 'Échoué', 'Lisez la console : la première ligne en rouge dit pourquoi.');
+  }
+  if (id === 'e2e' || id === 'e2e-bug') {
+    const passed = +(text.match(/(\d+) passed/)?.[1] ?? 0), failed = +(text.match(/(\d+) failed/)?.[1] ?? 0);
+    if (id === 'e2e-bug') return failed ? V('ko', '✗', 'Échoué — le défaut ANO-10 se reproduit (attendu)', 'Le choix du thérapeute est refusé. Trace et vidéo : « Rapport de cette exécution ».')
+      : passed ? V('ok', '✓', 'Réussi — ANO-10 ne se reproduit plus', 'Le parcours va jusqu\'à la réservation.') : V('na', '!', 'Résultat illisible', 'Voir la console.');
+    return failed ? V('ko', '✗', `Échoué — ${failed} test en échec`, 'Voir la console et le rapport.') : passed ? V('ok', '✓', `Réussi — ${passed} test passé`, `Parcours rejoué dans Chromium en ${fmt(end.ms)}`) : V('na', '!', 'Résultat illisible', 'Voir la console.');
+  }
+  if (id === 'perf') {
+    const s = end.summary;
+    if (!s) return V('ko', '✗', 'Pas de résultats', 'JMeter n\'a pas produit de tableau de bord : voir la console.');
+    const ok = s.errorPct === 0 && s.p95 < 1000;
+    return V(ok ? 'ok' : 'ko', ok ? '✓' : '✗', `${ok ? 'Réussi' : 'Échoué'} — p95 ${Math.round(s.p95)} ms, ${s.errorPct.toFixed(1).replace('.', ',')} % d'erreurs`,
+      `${s.samples} requêtes · moyenne ${Math.round(s.mean)} ms · ${s.throughput.toFixed(1).replace('.', ',')} req/s`);
+  }
+  if (id === 'zap') {
+    const s = end.summary;
+    if (!s) return V('ko', '✗', 'Pas de rapport', 'ZAP n\'a pas produit de rapport : voir la console.');
+    if (!s.high && !s.medium) return V('ok', '✓', 'Aucun risque élevé ni moyen', `${s.low} faible(s), ${s.info} informatif(s)`);
+    return V('ko', '!', `${s.high} risque élevé · ${s.medium} risques moyens → ANO-13 (attendu)`, s.names.join(' · '));
+  }
+  return V(end.code === 0 ? 'ok' : 'ko', end.code === 0 ? '✓' : '✗', end.code === 0 ? 'Terminé' : 'Échoué', '');
+}
+
+const source = new EventSource('/live/stream');
+source.onmessage = (m) => {
+  const e = JSON.parse(m.data), r = runOf(e.id);
+  if (e.type === 'start') { Object.assign(r, { lines: [], state: 'running', started: e.at, ms: 0, verdict: null }); running = e.id; }
+  if (e.type === 'line') { r.lines.push(e.text); if (r.lines.length > 4000) r.lines.splice(0, 500); }
+  if (e.type === 'end') {
+    r.ms = e.ms; r.verdict = verdictOf(e.id, r, e);
+    r.state = e.code === -1 || e.code === -2 ? 'na' : r.verdict.cls === 'ok' ? 'ok' : 'ko';
+    running = null;
+  }
+  const shown = !test().manual && variant().run === e.id;
+  if (e.type === 'line' && shown && noise(e.text)) { /* kept for the verdict, not shown */ }
+  else if (e.type === 'line' && shown) {
+    const out = document.getElementById('tout');
+    if (out) {
+      if (r.lines.length === 1) out.innerHTML = '';
+      const atEnd = out.scrollHeight - out.scrollTop - out.clientHeight < 60;
+      out.insertAdjacentHTML('beforeend', `<span class="${lineClass(e.text)}">${esc(tidy(e.text))}</span>\n`);
+      if (atEnd) out.scrollTop = out.scrollHeight;
+    }
+  } else if (shown) renderTerm(true);
+  if (e.type !== 'line') { renderRail(); if (NOTES_MODE) renderNotes(); }
+};
+
+// ---------------------------------------------------------------- status pills
+async function poll() {
+  try { STATUS = await (await fetch('/status', { cache: 'no-store' })).json(); } catch { STATUS = {}; }
+  document.getElementById('status').innerHTML = [['api', 'API'], ['front', 'Front'], ['docker', 'Docker'], ['ollama', 'Ollama'], ['kiwi', 'Kiwi']]
+    .map(([k, n]) => `<span class="pill"><span class="dot ${STATUS[k] ? 'on' : 'off'}"></span>${n}</span>`).join('');
+}
+if (!NOTES_MODE) { poll(); setInterval(poll, 8000); }
+
+// ---------------------------------------------------------------- keys, notes window
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || NOTES_MODE) return;
+  if (/^[1-6]$/.test(e.key)) select(+e.key - 1);
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(sel + 1); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(sel - 1); }
+  else if ((e.key === 'r' || e.key === 'R' || e.key === 'Enter') && !test().manual && running === null) start();
+  else if (e.key === 'n' || e.key === 'N') toggleNotes();
+  else if (e.key === 'c' || e.key === 'C') togglePad();
+  else if (e.key === 'Escape') { toggleNotes(false); togglePad(false); }
+});
+if (NOTES_MODE) {
+  document.body.classList.add('notes-mode');
+  channel?.addEventListener('message', (m) => { sel = m.data.sel; Object.assign(variantOf, m.data.variantOf); renderNotes(); });
+}
+const fromHash = TESTS.findIndex((t) => t.id === location.hash.slice(1));
+select(fromHash >= 0 ? fromHash : 0);
+</script>
+</body>
+</html>

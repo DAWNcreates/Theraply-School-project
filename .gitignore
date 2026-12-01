@@ -1,0 +1,39 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IDEs ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+.idea
+*.iws
+*.iml
+*.ipr
+.vscode/
+/nbproject/private/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### Local ###
+.env
+*.pem
+*.key
+/local-storage/
+
+# Kiwi import tooling
+tests/kiwi/.venv/
+__pycache__/
+
+# Dependencies
+node_modules/
+
+# Live demo outputs (tests/demo/live.html)
+tests/demo/live-results/

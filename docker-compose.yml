@@ -1,0 +1,65 @@
+# Demo stack: the API (profile "demo": fake adapters, no API keys needed) and Postgres with pgvector.
+# Credentials below are for local demo only; production secrets come from the environment (see README).
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: theraply
+      POSTGRES_USER: theraply
+      POSTGRES_PASSWORD: theraply
+    ports:
+      # Host port is configurable (DB_PORT=5433 docker compose up) when 5432 is already in use.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - theraply-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U theraply -d theraply"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://db:5432/theraply
+      DB_USER: theraply
+      DB_PASSWORD: theraply
+      # AI is real: chat on Ollama Cloud, embeddings on the host's Ollama. Key from `.env`.
+      THERAPLY_LLM: ${THERAPLY_LLM:-ollama}
+      THERAPLY_OLLAMA_API_KEY: ${THERAPLY_OLLAMA_API_KEY:-}
+      THERAPLY_RISK_CLASSIFIER: ${THERAPLY_RISK_CLASSIFIER:-llm}
+      THERAPLY_EMBEDDINGS: ${THERAPLY_EMBEDDINGS:-http}
+    extra_hosts:
+      # Lets the container reach the Ollama server running on the host (embeddings).
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      # The JRE image has no curl; probe the readiness endpoint through bash's /dev/tcp.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf 'GET /actuator/health/readiness HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+          grep -q '"status":"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 6
+
+  web:
+    # The Angular front end, served by nginx and proxying /api and /ws to the API.
+    build: ./frontend
+    depends_on:
+      - app
+    ports:
+      - "4200:80"
+
+volumes:
+  theraply-db:

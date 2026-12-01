@@ -1,0 +1,13 @@
+# Durées mesurées pendant la campagne du 2026-10-18 (poste Windows 11, 13,8 Go, Docker 6,7 Go).
+- { etape: "Unitaire + intégration + couverture (./mvnw -Pci verify, 867 tests)", outil: "JUnit 5, Testcontainers, JaCoCo", duree: "8 min 18 s" }
+- { etape: "API et IA réelle sur la stack déployée (32 tests ; +2 ajoutés ensuite)", outil: "JUnit 5 + REST Assured", duree: "3 min 36 s" }
+- { etape: "Système et acceptation (15 scénarios)", outil: "Playwright", duree: "2 min 14 s" }
+- { etape: "Model-based testing (2 générateurs)", outil: "GraphWalker", duree: "1 min 15 s" }
+- { etape: "Charge : connexion / matching / réservation / tableau de bord / IA", outil: "JMeter", duree: "3 min / 3 min 20 s / 1 min / 5 min / 1 min" }
+- { etape: "Sécurité : baseline front, API patient, API admin", outil: "OWASP ZAP", duree: "46 s / 2 min 56 s / 2 min 45 s" }
+- { etape: "Qualité : backend, front", outil: "SonarQube", duree: "2 min 31 s / 3 min 23 s" }
+- { etape: "Démarrage à froid de la stack de test", outil: "Docker Compose", duree: "57 s jusqu'à readiness UP" }
+- { etape: "Pipeline Jenkins complet, suite smoke (build #6 : build, unitaires, déploiement, API, Playwright, Allure, Kiwi)", outil: "Jenkins", duree: "2 min 57 s" }
+- { etape: "Pipeline Jenkins, suite regression (build #3, arrêtée après l'étape unitaire)", outil: "Jenkins", duree: "2 h 57 (dont 2 h 45 pour DemoSeedingTest)" }
+- { etape: "Envoi d'un build à Kiwi (157 exécutions, commentaires, bugs)", outil: "push_results.py", duree: "≈ 1 min ; 8 s pour 7 exécutions" }
+- { etape: "Pipeline Jenkins, suite quality (build #7 : build, unitaires, SonarQube + Quality Gate)", outil: "Jenkins + SonarQube", duree: "5 min 27 s" }

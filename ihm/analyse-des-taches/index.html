@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theraply · Analyse des tâches</title>
+  <meta name="description" content="Les tâches du patient et du thérapeute de Theraply, en fleur interactive (notation UML).">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-200 -200 400 400%27%3E%3Cg fill-opacity=%27.9%27%3E%3Cpath fill=%27%235a199b%27 d=%27M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z%27/%3E%3Cpath fill=%27%23c67dff%27 transform=%27rotate(90)%27 d=%27M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z%27/%3E%3Cpath fill=%27%239d4edd%27 transform=%27rotate(180)%27 d=%27M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z%27/%3E%3Cpath fill=%27%237b2bbe%27 transform=%27rotate(270)%27 d=%27M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z%27/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body class="mode-flower">
+
+  <!-- Soft lavender background that drifts slowly -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__blob ambient__blob--1"></div>
+    <div class="ambient__blob ambient__blob--2"></div>
+    <div class="ambient__blob ambient__blob--3"></div>
+    <div class="ambient__blob ambient__blob--4"></div>
+  </div>
+
+  <!-- Intro: the flower blooms in the middle, then flies to the header -->
+  <div class="splash" id="splash">
+    <div class="splash__halo" aria-hidden="true"></div>
+    <!-- The Theraply flower, rebuilt as vector shapes so each petal can move on its own.
+         Petal colours were sampled from LogoTheraplie.png. app.js copies it where needed. -->
+    <div class="splash__logo" id="splash-logo">
+      <svg class="logo logo--bloom" viewBox="-200 -200 400 400" role="img" aria-label="Logo Theraply">
+        <g class="logo__flower">
+          <g transform="rotate(45)"><path class="logo__petal" style="--i:1" fill="#e2befe" d="M0 0C80 -55 52 -138 0 -178C-52 -138 -80 -55 0 0Z"/></g>
+          <g transform="rotate(135)"><path class="logo__petal" style="--i:3" fill="#cea6ed" d="M0 0C80 -55 52 -138 0 -178C-52 -138 -80 -55 0 0Z"/></g>
+          <g transform="rotate(225)"><path class="logo__petal" style="--i:5" fill="#bd95de" d="M0 0C80 -55 52 -138 0 -178C-52 -138 -80 -55 0 0Z"/></g>
+          <g transform="rotate(315)"><path class="logo__petal" style="--i:7" fill="#ab8bcc" d="M0 0C80 -55 52 -138 0 -178C-52 -138 -80 -55 0 0Z"/></g>
+          <g transform="rotate(0)"><path class="logo__petal" style="--i:0" fill="#5a199b" d="M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z"/></g>
+          <g transform="rotate(90)"><path class="logo__petal" style="--i:2" fill="#c67dff" d="M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z"/></g>
+          <g transform="rotate(180)"><path class="logo__petal" style="--i:4" fill="#9d4edd" d="M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z"/></g>
+          <g transform="rotate(270)"><path class="logo__petal" style="--i:6" fill="#7b2bbe" d="M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z"/></g>
+        </g>
+      </svg>
+    </div>
+    <p class="splash__tagline" id="splash-tagline">Votre paix, notre priorité.</p>
+  </div>
+
+  <header class="brand">
+    <button class="brand__logo" id="brand-logo" type="button" aria-label="Tout refermer"></button>
+    <div class="brand__text">
+      <h1 class="brand__name">Theraply</h1>
+      <p class="brand__tagline">Votre paix, notre priorité.</p>
+    </div>
+    <span class="brand__divider" aria-hidden="true"></span>
+    <div class="brand__title">
+      <span class="brand__kicker">Analyse des tâches</span>
+      <span class="brand__heading">Patient · Thérapeute</span>
+    </div>
+  </header>
+
+  <!-- Small help: how to read the graph (opens on demand) -->
+  <div class="help">
+    <button class="help__button" id="help-button" type="button" aria-expanded="false" aria-controls="help-card" title="Aide">?</button>
+    <div class="help__card" id="help-card" hidden>
+      <h2 class="help__title">Comment lire ce graphe</h2>
+      <ul class="help__list">
+        <li><strong>Fleur</strong> : cliquez sur un profil, puis sur un module, pour les ouvrir. Une tâche ouvre sa fiche.</li>
+        <li><strong>Aplatir</strong> : toutes les tâches en colonnes alignées, à lire comme une page.</li>
+        <li><strong>Libre</strong> : le graphe flotte, les tâches se déplacent à la souris.</li>
+      </ul>
+      <h3 class="help__subtitle">Notation UML</h3>
+      <ul class="help__list help__list--uml">
+        <li>
+          <svg viewBox="0 0 64 14" aria-hidden="true"><path d="M2 7 9 2.5 16 7 9 11.5Z" fill="#7b2bbe"/><path d="M16 7H62" stroke="#cdb2f2" stroke-width="2"/></svg>
+          <span>Composition : le groupe ◆— contient la tâche</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 64 14" aria-hidden="true"><path class="help__dash" d="M2 7H58" stroke="#b583f0" stroke-width="2" stroke-dasharray="6 5"/><path d="M52 2.5 60 7 52 11.5" fill="none" stroke="#9d4edd" stroke-width="2"/></svg>
+          <span>Dépendance «depends» : A a besoin de B</span>
+        </li>
+      </ul>
+      <h3 class="help__subtitle">Priorités (5.4)</h3>
+      <ul class="help__list help__list--prio" id="help-priorities"></ul>
+    </div>
+  </div>
+
+  <main class="stage" id="stage">
+    <div id="cy" class="stage__cy" aria-label="Graphe des tâches"></div>
+    <div id="card-layer" class="stage__cards"></div>
+    <p class="stage__error" id="load-error" hidden></p>
+  </main>
+
+  <!-- Search + view controls -->
+  <nav class="toolbar" aria-label="Commandes du graphe">
+    <div class="search">
+      <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="search__input" id="search" type="search" placeholder="Rechercher une tâche…" autocomplete="off" aria-label="Rechercher une tâche">
+      <ul class="search__results" id="search-results" role="listbox" hidden></ul>
+    </div>
+
+    <!-- Three ways to look at the same tasks -->
+    <div class="mode" role="group" aria-label="Disposition">
+      <span class="mode__pill" aria-hidden="true"></span>
+      <button class="mode__btn" id="mode-flower" type="button" aria-pressed="true" title="Fleur : ouvrir les groupes un par un">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C10 7 10.5 4 12 3c1.5 1 2 4 0 6.8ZM14.2 12c2.8-2 5.8-1.5 6.8 0-1 1.5-4 2-6.8 0ZM12 14.2c2 2.8 1.5 5.8 0 6.8-1.5-1-2-4 0-6.8ZM9.8 12C7 14 4 13.5 3 12c1-1.5 4-2 6.8 0Z"/></svg>
+        <span>Fleur</span>
+      </button>
+      <button class="mode__btn" id="mode-grid" type="button" aria-pressed="false" title="Aplatir : toutes les tâches en colonnes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="5" rx="1.5"/><rect x="14" y="4" width="7" height="5" rx="1.5"/><rect x="5" y="13" width="5" height="3.5" rx="1"/><rect x="16" y="13" width="5" height="3.5" rx="1"/><path d="M4.5 9v6H5M15.5 9v6h.5"/></svg>
+        <span>Aplatir</span>
+      </button>
+      <button class="mode__btn" id="mode-float" type="button" aria-pressed="false" title="Libre : le graphe flotte">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8.3 8.2 10.6 15M14.8 7.4 13 14.6M8.5 7l6-.8"/></svg>
+        <span>Libre</span>
+      </button>
+    </div>
+
+    <button class="tool" id="btn-collapse" type="button" title="Tout refermer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+      <span>Refermer</span>
+    </button>
+    <button class="tool" id="btn-fit" type="button" title="Recentrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      <span>Recentrer</span>
+    </button>
+    <button class="tool" id="btn-motion" type="button" title="Mettre le mouvement en pause" aria-pressed="false">
+      <svg class="tool__pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+      <svg class="tool__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+      <span>Mouvement</span>
+    </button>
+  </nav>
+
+  <p class="hint" id="hint">
+    <span class="hint__flower">Clic sur un profil ou un module : il s’ouvre · Clic sur une tâche : sa fiche · Molette : défiler · Ctrl + molette : zoom</span>
+    <span class="hint__grid">Molette : défiler · Ctrl + molette : zoom · Clic sur une tâche : sa fiche</span>
+    <span class="hint__float">Clic sur une tâche : sa fiche · Glisser : déplacer · Molette : défiler</span>
+  </p>
+
+  <!-- Use-case fiche (UML / DDS), opened by a click on a task (filled by app.js) -->
+  <div class="fiche" id="fiche" hidden>
+    <div class="fiche__backdrop" id="fiche-backdrop"></div>
+    <article class="fiche__sheet" role="dialog" aria-modal="true" aria-labelledby="fiche-title">
+      <button class="fiche__close" id="fiche-close" type="button" aria-label="Fermer la fiche">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="fiche__body" id="fiche-body"></div>
+      <footer class="fiche__nav">
+        <button class="fiche__step" id="fiche-prev" type="button" title="Tâche précédente (←)">
+          <span class="fiche__arrow">←</span><span class="fiche__step-text"><small>Précédente</small><span id="fiche-prev-title"></span></span>
+        </button>
+        <span class="fiche__position" id="fiche-position"></span>
+        <button class="fiche__step fiche__step--next" id="fiche-next" type="button" title="Tâche suivante (→)">
+          <span class="fiche__step-text"><small>Suivante</small><span id="fiche-next-title"></span></span><span class="fiche__arrow">→</span>
+        </button>
+      </footer>
+    </article>
+  </div>
+
+  <!-- Details panel (filled by app.js) -->
+  <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="panel-title">
+    <button class="panel__close" id="panel-close" type="button" aria-label="Fermer le panneau">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="panel__body" id="panel-body"></div>
+  </aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/webcola@3.4.0/WebCola/cola.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-cola@2.5.1/cytoscape-cola.js"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>

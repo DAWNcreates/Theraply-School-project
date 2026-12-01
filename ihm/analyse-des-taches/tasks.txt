@@ -1,0 +1,967 @@
+THERAPLY — ANALYSE DES TÂCHES ET DÉCOMPOSITION PAR PROFIL UTILISATEUR (section 5)
+Le profil Administrateur (5.2.3) est volontairement ignoré dans ce graphe.
+
+5. Analyse des tâches et décomposition par profil utilisateur
+L'analyse des tâches permet d'identifier les actions que chaque catégorie d'utilisateurs doit pouvoir
+réaliser sur Theraply. Pour chaque tâche, la fréquence d'utilisation et le niveau de priorité sont définis.
+- Patient : recherche un accompagnement psychologique, réserve des séances et accède aux services de suivi et d'assistance.
+- Thérapeute : gère son activité professionnelle, ses disponibilités, ses consultations et le suivi de ses patients.
+
+=====================================================================
+5.1.1 PROFIL PATIENT
+Le patient est l'utilisateur qui recherche un accompagnement psychologique à distance.
+Ses tâches couvrent l'accès à la plateforme, la recherche d'un professionnel, la gestion des rendez-vous,
+le suivi des consultations et l'accès aux ressources d'assistance.
+=====================================================================
+
+A. Gestion du compte et des préférences  (Module 1 : Authentification et compte)
+Objectif : permettre au patient d'accéder à un espace personnel sécurisé.
+| Créer un compte | Saisir les informations requises, accepter les conditions d'utilisation et créer un compte personnel. | Unique | Haute
+| Se connecter | S'authentifier avec ses identifiants et accéder à son espace personnel. | À chaque visite | Haute
+| Gérer son profil | Modifier ses informations personnelles et ses préférences. | Occasionnelle | Moyenne
+| Configurer les notifications | Choisir les préférences de rappel et de notification. | Rare | Moyenne
+| Se déconnecter | Fermer sa session de manière sécurisée. | À chaque fin de session | Haute
+Module 1 (5.2.1) : Créer un compte ; Se connecter et se déconnecter ;
+Modifier ses informations personnelles ; Gérer ses préférences de notification.
+
+B. Recherche et sélection d'un thérapeute  (Module 2 : Recherche et découverte des thérapeutes)
+Objectif : aider le patient à identifier le professionnel qui correspond à ses besoins.
+| Rechercher un thérapeute | Rechercher un professionnel selon les critères souhaités. | Occasionnelle | Haute
+| Consulter les profils | Examiner les qualifications, les approches thérapeutiques, les langues parlées et les tarifs. | Occasionnelle | Haute
+| Vérifier les qualifications | Consulter le statut de vérification et les informations professionnelles affichées. | Occasionnelle | Haute
+| Comparer les thérapeutes | Comparer les profils et les disponibilités avant de choisir un professionnel. | Occasionnelle | Moyenne
+| Consulter les créneaux | Afficher les horaires disponibles d'un thérapeute sélectionné. | Occasionnelle | Haute
+Module 2 (5.2.1) : Rechercher un thérapeute ; Consulter un profil
+professionnel ; Vérifier le statut de validation ; Consulter les tarifs et les disponibilités.
+
+C. Gestion des rendez-vous et des paiements  (Module 3 : Réservation et paiement)
+Objectif : organiser une consultation et confirmer la réservation.
+| Réserver une séance | Choisir un thérapeute, un créneau et un mode de consultation, puis confirmer la réservation. | Régulière | Haute
+| Consulter les détails du rendez-vous | Vérifier la date, l'heure, le tarif, le mode de consultation et le statut de réservation. | Régulière | Haute
+| Consulter le statut du paiement | Vérifier si la transaction est réussie, en attente ou échouée. | Régulière | Haute
+| Reporter un rendez-vous | Sélectionner un autre créneau conformément aux conditions applicables. | Occasionnelle | Moyenne
+| Annuler un rendez-vous | Annuler une réservation et consulter les éventuelles conditions de remboursement. | Occasionnelle | Moyenne
+| Consulter l'historique | Retrouver les rendez-vous passés, annulés et à venir. | Occasionnelle | Moyenne
+| Recevoir des rappels | Être averti des prochaines séances et des changements de réservation. | Régulière | Moyenne
+Module 3 (5.2.1) : Choisir un créneau ; Vérifier le récapitulatif ; Confirmer le rendez-vous ; Consulter
+le statut du paiement ; Reporter ou annuler une séance ; Consulter l'historique des réservations.
+
+D. Consultations et communication  (Module 4 : Consultation et suivi)
+Objectif : faciliter le déroulement des séances et l'accès au suivi autorisé.
+| Préparer une consultation vidéo | Vérifier la connexion, les autorisations de caméra et de microphone ainsi que l'accès à la séance. | Régulière | Haute
+| Rejoindre une consultation | Accéder à la salle virtuelle au créneau réservé. | Régulière | Haute
+| Échanger avec le thérapeute | Envoyer et consulter des messages par l'intermédiaire de la messagerie sécurisée. | Régulière | Moyenne
+| Consulter le suivi des séances | Retrouver les informations autorisées concernant ses rendez-vous et son suivi. | Occasionnelle | Moyenne
+| Recevoir un résumé de séance | Lire le résumé que le thérapeute a rédigé pour lui après la séance. | Après une séance | Moyenne
+Module 4 (5.2.1) : Rejoindre une consultation vidéo ; Consulter les informations pratiques d'une séance ;
+Accéder aux informations de suivi autorisées ; Consulter un résumé de séance, si disponible.
+
+E. Assistance psychologique et sécurité  (Module 5 : Communication et assistance)
+Objectif : assurer une communication accessible et orienter le patient vers les ressources adaptées.
+| Interagir avec le chatbot | Poser des questions et obtenir des informations ou une première écoute à tout moment. | Variable | Moyenne
+| Consulter les ressources psychologiques | Accéder aux informations et ressources d'accompagnement disponibles. | Occasionnelle | Moyenne
+| Accéder aux ressources d'urgence | Trouver rapidement les coordonnées des services d'urgence et les consignes adaptées en cas de crise. | Rare | Critique
+| Obtenir une orientation | Être orienté vers un professionnel ou une ressource appropriée lorsque cela est nécessaire. | Variable | Haute
+Remarque fonctionnelle : le chatbot ne doit pas être présenté comme un substitut au diagnostic ou à une
+prise en charge professionnelle. En situation de crise, les ressources d'urgence doivent rester facilement
+accessibles, sans dépendre de la disponibilité du chatbot.
+Module 5 (5.2.1) : Échanger avec son thérapeute ; Interagir avec le chatbot ; Consulter des ressources
+psychologiques ; Accéder aux ressources d'urgence ; Recevoir des notifications et des rappels.
+
+=====================================================================
+5.1.2 PROFIL THÉRAPEUTE
+Le thérapeute est le professionnel chargé de proposer des consultations, d'organiser son activité et
+d'assurer le suivi de ses patients. Ses tâches nécessitent un espace professionnel permettant de gérer
+les rendez-vous, de consulter les informations autorisées et de préserver la confidentialité des données.
+=====================================================================
+
+A. Inscription et validation professionnelle  (Module 1 : Inscription et validation)
+| Créer un compte professionnel | S'inscrire sur la plateforme en fournissant les informations nécessaires. | Unique | Haute
+| Soumettre ses justificatifs | Déposer ses diplômes, son autorisation d'exercer et les documents demandés. | Unique ou lors d'une mise à jour | Haute
+| Suivre la vérification | Consulter le statut du dossier : en attente, validé ou nécessitant des corrections. | Occasionnelle | Haute
+| Compléter son profil | Renseigner ses qualifications, ses spécialités, ses approches et ses langues. | Rare | Haute
+| Configurer ses tarifs | Définir les tarifs applicables aux différentes modalités de consultation. | Rare | Haute
+| Mettre à jour ses informations | Modifier ses données professionnelles et soumettre les changements nécessitant une nouvelle vérification. | Occasionnelle | Moyenne
+Module 1 (5.2.2) : Créer un compte professionnel ; Soumettre les justificatifs ; Consulter le statut de
+vérification ; Compléter le profil professionnel ; Mettre à jour les qualifications.
+
+B. Gestion du calendrier et des rendez-vous  (Module 2 : Calendrier et rendez-vous)
+| Définir ses disponibilités | Configurer les jours, horaires et créneaux proposés aux patients. | Régulière | Haute
+| Modifier son calendrier | Ajouter, supprimer ou ajuster des disponibilités. | Régulière | Haute
+| Consulter son planning | Afficher les consultations du jour, de la semaine ou du mois. | Quotidienne | Haute
+| Gérer les demandes de rendez-vous | Accepter, refuser ou reprogrammer les demandes selon les règles de réservation. | Quotidienne | Haute
+| Consulter les détails d'une séance | Accéder à l'heure, au mode de consultation et aux informations nécessaires à sa préparation. | Quotidienne | Haute
+| Gérer les annulations | Consulter les annulations et mettre à jour les disponibilités concernées. | Occasionnelle | Haute
+| Configurer sa politique d'annulation | Définir les conditions de report et d'annulation applicables à ses rendez-vous. | Rare | Moyenne
+Module 2 (5.2.2) : Définir et modifier les disponibilités ; Consulter le planning ; Accepter ou refuser
+une demande ; Reprogrammer une séance ; Gérer les annulations.
+
+C. Réalisation des consultations et suivi clinique  (Module 3 : Consultations et dossiers patients)
+| Consulter le dossier du patient | Accéder aux informations autorisées et à l'historique utile à la préparation de la séance. | Quotidienne | Haute
+| Préparer une consultation | Examiner les éléments de suivi nécessaires avant le rendez-vous. | Quotidienne | Haute
+| Lancer une consultation vidéo | Ouvrir la salle virtuelle et vérifier le bon fonctionnement des équipements. | Quotidienne | Haute
+| Mener une consultation | Assurer la séance dans le respect des règles professionnelles et de la confidentialité. | Quotidienne | Haute
+| Rédiger des notes de séance | Enregistrer des observations professionnelles dans un espace privé et sécurisé. | Après chaque séance | Haute
+| Consulter l'historique des séances | Retrouver les consultations précédentes et les notes auxquelles il est autorisé à accéder. | Régulière | Haute
+| Clôturer une séance | Enregistrer la fin de la consultation et mettre à jour son statut dans l'historique. | Après chaque séance | Haute
+Module 3 (5.2.2) : Préparer une séance ; Consulter le dossier autorisé du patient ; Lancer une consultation
+vidéo ; Rédiger des notes privées ; Clôturer une séance ; Consulter l'historique.
+
+D. Communication et gestion de la relation patient  (Module 4 : Communication avec les patients)
+| Consulter les messages | Lire les messages reçus des patients. | Quotidienne | Moyenne
+| Répondre aux patients | Envoyer des réponses par la messagerie sécurisée. | Quotidienne | Moyenne
+| Recevoir des notifications | Être informé des nouvelles demandes, annulations et modifications de rendez-vous. | Quotidienne | Haute
+| Suivre les demandes en attente | Identifier les demandes nécessitant une réponse ou une action. | Quotidienne | Haute
+| Gérer les préférences de communication | Configurer les notifications et les paramètres de confidentialité disponibles. | Occasionnelle | Moyenne
+Module 4 (5.2.2) : Consulter et envoyer des messages ; Recevoir les notifications ; Identifier les demandes
+en attente ; Gérer les préférences de communication.
+
+E. Paramètres du compte  (Module 5 : Compte et paramètres)
+| Gérer son compte | Modifier ses informations personnelles et ses paramètres de connexion. | Occasionnelle | Moyenne
+| Gérer la confidentialité | Consulter les règles d'accès aux données et protéger les informations des patients. | Occasionnelle | Haute
+Module 5 (5.2.2) : Modifier les paramètres du compte ; Gérer les préférences de confidentialité.
+
+=====================================================================
+5.3 DÉCOMPOSITION DÉTAILLÉE DES TÂCHES PRINCIPALES
+=====================================================================
+
+5.3.1 Patient : réserver une séance
+Objectif : permettre au patient de sélectionner un thérapeute, de choisir un créneau et de confirmer une
+réservation dans des conditions transparentes et sécurisées.
+1. Rechercher un thérapeute : Accéder à la page de recherche. / Lancer la recherche à partir de son
+   questionnaire d'accueil. / Consulter les résultats disponibles. / Ouvrir le profil d'un thérapeute.
+2. Sélectionner un professionnel et un créneau : Examiner les qualifications, les approches et les tarifs. /
+   Consulter les prochaines disponibilités. / Choisir le mode de consultation. / Sélectionner une date et
+   une heure. / Vérifier que le créneau est toujours disponible.
+3. Vérifier la réservation : S'authentifier si nécessaire. / Consulter le récapitulatif de la séance. /
+   Vérifier le tarif et les conditions d'annulation. / Confirmer les informations avant de poursuivre.
+4. Confirmer et notifier : Enregistrer le rendez-vous selon les règles de confirmation. / Afficher le statut
+   de la réservation. / Envoyer une confirmation au patient et au thérapeute. / Programmer les rappels.
+Préconditions : Le thérapeute dispose d'un profil publiable et validé. / Un créneau est disponible. /
+  Le patient est authentifié avant la confirmation finale.
+Postconditions : Le rendez-vous possède un identifiant unique et un statut explicite. / Le créneau est
+  réservé conformément aux règles de concurrence. / Les notifications sont programmées lorsque la réservation est confirmée.
+Cas alternatifs : Le créneau est pris entre sa consultation et sa confirmation. /
+  Le patient quitte le parcours avant la finalisation. / Le thérapeute annule ou modifie la
+  séance après sa réservation.
+Dans ces situations, l'application doit afficher un message compréhensible, préserver la cohérence du
+calendrier et permettre à l'utilisateur de reprendre le parcours lorsque cela est possible.
+
+5.3.2 Thérapeute : mener une consultation
+Objectif : permettre au thérapeute de préparer une séance, de réaliser la consultation et de documenter son
+déroulement de manière confidentielle.
+1. Préparer la séance : Se connecter à l'espace professionnel. / Consulter le planning du jour. /
+   Identifier le rendez-vous concerné. / Vérifier le statut de la réservation.
+2. Consulter les informations du patient : Ouvrir le dossier autorisé. / Consulter l'historique pertinent
+   des séances. / Relire les notes précédentes auxquelles le thérapeute a accès. / Préparer les éléments
+   utiles à la consultation.
+3. Démarrer la consultation : Accéder à la salle virtuelle si la séance est à distance. / Vérifier la
+   connexion et les équipements. / Rejoindre la séance à l'heure prévue. / Vérifier que le patient peut
+   également accéder à la consultation.
+4. Réaliser la séance : Conduire la consultation. / Consulter les informations nécessaires pendant la
+   séance. / Prendre des notes si nécessaire. / Préserver la confidentialité des échanges.
+5. Documenter la consultation : Rédiger les notes professionnelles. / Enregistrer les informations de suivi. /
+   Rédiger le résumé destiné au patient. / Sauvegarder les données de manière sécurisée.
+6. Clôturer la séance : Mettre à jour le statut du rendez-vous. / Ajouter la séance à l'historique. /
+   Finaliser les notes nécessaires. / Déclencher les actions de suivi autorisées.
+Préconditions : Le compte professionnel est actif et autorisé à exercer sur la plateforme. / Le rendez-vous
+  est confirmé. / Le thérapeute possède les droits d'accès nécessaires au dossier concerné.
+Postconditions : Le statut de la séance est actualisé. / Les notes enregistrées sont associées au bon dossier
+  et protégées par des contrôles d'accès. / L'historique de consultation est mis à jour. / Les éventuelles
+  tâches de suivi sont accessibles au thérapeute.
+Cas alternatifs : Le patient ne se présente pas. / La connexion vidéo échoue. / La consultation est
+  interrompue. / Le thérapeute ne parvient pas à sauvegarder ses notes.
+La plateforme doit permettre de gérer ces situations sans perdre les données déjà enregistrées et sans
+marquer automatiquement une consultation comme terminée si elle ne l'est pas.
+
+5.3.3 Patient : utiliser le chatbot psychologique
+Objectif : permettre au patient d'obtenir des informations et une première écoute, tout en assurant une
+orientation adaptée en cas de besoin.
+1. Accéder à l'interface du chatbot.
+2. Saisir une question ou décrire sa préoccupation.
+3. Envoyer le message.
+4. Analyser la demande et récupérer, si nécessaire, les informations pertinentes depuis la base documentaire du système.
+5. Générer une réponse adaptée à partir des informations disponibles.
+6. Afficher la réponse au patient.
+7. Permettre au patient de poursuivre l'échange ou de consulter les ressources proposées.
+8. Déclencher le parcours d'orientation prévu si la demande révèle un besoin d'assistance urgente.
+Préconditions : le service du chatbot est accessible et les ressources documentaires nécessaires sont
+  disponibles lorsque la réponse en dépend.
+Postconditions : la réponse est affichée et les éventuelles actions d'orientation sont proposées. Les
+  données conversationnelles sont traitées conformément aux règles de confidentialité définies pour le projet.
+Cas alternatifs : question hors périmètre, absence de source suffisamment pertinente, indisponibilité du
+  service ou situation de crise nécessitant une orientation immédiate.
+
+5.3.4 Thérapeute : gérer les demandes de rendez-vous
+Objectif : permettre au thérapeute de traiter les demandes et de maintenir un calendrier cohérent.
+1. Consulter les notifications relatives aux nouvelles demandes.
+2. Ouvrir la liste des demandes en attente.
+3. Consulter les informations du rendez-vous.
+4. Vérifier la disponibilité du créneau et les contraintes du calendrier.
+5. Accepter, refuser ou proposer un autre créneau, selon les règles définies.
+6. Mettre à jour le statut de la demande.
+7. Actualiser les disponibilités concernées.
+8. Notifier le patient du résultat.
+9. Conserver une trace de l'opération dans l'historique du rendez-vous.
+Préconditions : le thérapeute est authentifié et la demande existe dans le système.
+Postconditions : la demande possède un statut à jour, le calendrier est cohérent et le patient est informé.
+Cas alternatifs : créneau devenu indisponible, demande déjà traitée, conflit entre deux réservations ou
+  indisponibilité temporaire du service de notification.
+
+=====================================================================
+5.4 HIÉRARCHISATION DES FONCTIONNALITÉS POUR LA CONCEPTION DE L'INTERFACE
+=====================================================================
+La fréquence et la priorité doivent être interprétées ensemble. Une tâche rare peut être critique, comme
+l'accès aux ressources d'urgence, tandis qu'une tâche quotidienne peut être moins prioritaire si elle ne
+bloque pas le parcours principal.
+Critique : Action indispensable à la sécurité ou à la gestion d'une crise. → Accès immédiat, visibilité permanente et parcours court.
+Haute : Fonctionnalité nécessaire à l'utilisation principale de la plateforme. → Accès direct depuis le tableau de bord ou la navigation principale.
+Moyenne : Fonctionnalité utile au suivi et à la gestion courante. → Accessible depuis l'espace personnel ou les pages concernées.
+Basse : Fonctionnalité secondaire ou rarement utilisée. → Accessible depuis les paramètres ou des menus complémentaires.
+Tableau de bord patient : Prochain rendez-vous ; Accès à la recherche ; Historique des séances ;
+  Notifications ; Accès visible au chatbot et aux ressources d'urgence.
+Tableau de bord thérapeute : Planning du jour ; Demandes en attente ; Prochaines consultations ;
+  Accès aux dossiers autorisés ; Notifications.
+
+=====================================================================
+6. FICHES DE CAS D'UTILISATION (format UML / DDS)
+Selon UML, les cas abstraits (« Gérer … ») ne sont pas décrits par des scénarios ; les cas concrets
+le sont : préconditions, postconditions, scénario nominal, scénarios alternatifs et d'exception.
+Origine « document » : contenu repris de la section 5.3 (seul le classement alternatif / exception
+est ajouté). Origine « proposé » : fiche rédigée à partir des tableaux 5.1, À VALIDER.
+Format : « @@ Profil | Tâche », puis les rubriques. Les éléments d'une rubrique sont séparés par « / ».
+=====================================================================
+
+@@ Patient | Créer un compte
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le visiteur n'est pas connecté. / Aucun compte n'existe encore avec son adresse.
+Postconditions : Un compte patient personnel est créé. / L'acceptation des conditions d'utilisation est enregistrée. / Le patient peut se connecter à son espace personnel.
+Nominal :
+1. Le visiteur choisit de créer un compte.
+2. Le système affiche le formulaire d'inscription.
+3. Le visiteur saisit les informations requises.
+4. Le visiteur accepte les conditions d'utilisation.
+5. Le système vérifie les informations saisies.
+6. Le système crée le compte et confirme l'inscription.
+Alternatifs :
+- 5a. Une information est incomplète ou invalide : le système signale le champ concerné et le visiteur corrige sa saisie (retour à l'étape 3).
+Exceptions :
+- 4a. Le visiteur refuse les conditions d'utilisation : le compte n'est pas créé.
+- 5b. Un compte existe déjà avec cette adresse : la création est refusée et le système propose de se connecter.
+
+@@ Patient | Se connecter
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient possède un compte. / Le patient n'est pas déjà connecté.
+Postconditions : Une session sécurisée est ouverte. / Le patient accède à son espace personnel.
+Nominal :
+1. Le patient ouvre la page de connexion.
+2. Il saisit ses identifiants.
+3. Le système vérifie les identifiants.
+4. Le système ouvre une session sécurisée.
+5. Le système affiche l'espace personnel du patient.
+Exceptions :
+- 3a. Les identifiants sont incorrects : l'accès est refusé avec un message qui ne précise pas quel champ est erroné.
+- 3b. Les tentatives échouées se répètent : le système bloque temporairement la connexion.
+
+@@ Patient | Gérer son profil
+Nature : abstrait
+
+@@ Patient | Configurer les notifications
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient est connecté.
+Postconditions : Les préférences de rappel et de notification sont enregistrées et appliquées aux prochains envois.
+Nominal :
+1. Le patient ouvre ses paramètres de notification.
+2. Le système affiche les préférences actuelles.
+3. Le patient choisit les rappels et les canaux souhaités.
+4. Il enregistre ses choix.
+5. Le système confirme l'enregistrement.
+Alternatifs :
+- 3a. Le patient désactive tous les rappels : le système l'informe qu'il ne recevra plus de rappel de séance avant de valider.
+Exceptions :
+- 4a. L'enregistrement échoue : les préférences précédentes sont conservées et un message d'erreur est affiché.
+
+@@ Patient | Se déconnecter
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient est connecté.
+Postconditions : La session est fermée. / L'espace personnel n'est plus accessible sans nouvelle connexion.
+Nominal :
+1. Le patient choisit « Se déconnecter ».
+2. Le système ferme la session.
+3. Le système affiche la page d'accueil.
+Alternatifs :
+- 1a. La session expire après une période d'inactivité : le système la ferme automatiquement.
+Exceptions :
+- 2a. Le réseau est indisponible : la session est fermée sur l'appareil et invalidée dès le retour de la connexion.
+
+@@ Patient | Rechercher un thérapeute
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient accède à la plateforme ; l'authentification n'est exigée qu'avant la confirmation d'une réservation.
+Postconditions : Une liste de thérapeutes correspondant aux critères est affichée.
+Nominal :
+1. Le patient ouvre la page de recherche.
+2. Il lance la recherche à partir de son questionnaire d'accueil.
+3. Le système recherche les thérapeutes dont le profil est validé.
+4. Le système affiche les résultats.
+Alternatifs :
+- 4a. Aucun résultat : le système propose d'élargir les critères.
+Exceptions :
+- 3a. Le service de recherche est indisponible : un message invite le patient à réessayer.
+
+@@ Patient | Consulter les profils
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le thérapeute possède un profil publié et validé.
+Postconditions : Le patient a pris connaissance des informations du professionnel.
+Nominal :
+1. Le patient sélectionne un thérapeute dans les résultats.
+2. Le système affiche son profil.
+3. Le patient examine les qualifications, les approches thérapeutiques, les langues parlées et les tarifs.
+Alternatifs :
+- 3a. Le patient ajoute ce profil à une comparaison (« Comparer les thérapeutes »).
+Exceptions :
+- 2a. Le profil n'est plus disponible : le système en informe le patient et le ramène aux résultats.
+
+@@ Patient | Vérifier les qualifications
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient consulte le profil d'un thérapeute.
+Postconditions : Le patient connaît le statut de vérification et les informations professionnelles du thérapeute.
+Nominal :
+1. Le patient ouvre la section des qualifications du profil.
+2. Le système affiche le statut de vérification et les informations professionnelles.
+3. Le patient prend connaissance de ces informations.
+Alternatifs :
+- 2a. Une mise à jour des informations est en cours de vérification : le système l'indique clairement.
+Exceptions :
+- 2b. Les informations ne peuvent pas être chargées : aucun statut n'est affiché par défaut et le patient est invité à réessayer.
+
+@@ Patient | Comparer les thérapeutes
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Au moins deux profils ont été sélectionnés.
+Postconditions : Le patient dispose d'une vue comparative et peut choisir un professionnel.
+Nominal :
+1. Le patient sélectionne plusieurs profils.
+2. Il lance la comparaison.
+3. Le système affiche côte à côte les qualifications, les approches, les tarifs et les disponibilités.
+4. Le patient choisit un professionnel.
+Alternatifs :
+- 1a. Un seul profil est sélectionné : le système demande d'en ajouter au moins un autre.
+Exceptions :
+- 3a. Un profil n'est plus disponible : il est retiré de la comparaison avec un avertissement.
+
+@@ Patient | Consulter les créneaux
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Un thérapeute est sélectionné. / Le thérapeute a défini ses disponibilités.
+Postconditions : Les horaires disponibles du thérapeute sont affichés.
+Nominal :
+1. Le patient ouvre l'agenda du thérapeute.
+2. Le système affiche les créneaux libres.
+3. Le patient parcourt les dates.
+4. Il sélectionne un créneau.
+Alternatifs :
+- 2a. Aucun créneau n'est disponible : le système propose une autre période ou un autre thérapeute.
+Exceptions :
+- 4a. Le créneau vient d'être réservé par un autre patient : le système actualise l'affichage.
+
+@@ Patient | Réserver une séance
+Nature : concret | document
+Acteur principal : Patient
+Acteurs secondaires : Thérapeute
+Alternatifs :
+- Le créneau est pris entre sa consultation et sa confirmation.
+- Le thérapeute annule ou modifie la séance après sa réservation.
+Exceptions :
+- Le patient quitte le parcours avant la finalisation.
+
+@@ Patient | Consulter les détails du rendez-vous
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient est connecté. / Il possède au moins un rendez-vous.
+Postconditions : Les détails du rendez-vous sont affichés.
+Nominal :
+1. Le patient ouvre ses rendez-vous.
+2. Il sélectionne un rendez-vous.
+3. Le système affiche la date, l'heure, le tarif, le mode de consultation et le statut de réservation.
+Alternatifs :
+- 3a. Le rendez-vous a été modifié : le système met le changement en évidence.
+Exceptions :
+- 2a. Le rendez-vous est introuvable : le système l'indique et revient à la liste.
+
+@@ Patient | Consulter le statut du paiement
+Nature : concret | proposé
+Acteur principal : Patient
+Acteurs secondaires : Prestataire de paiement
+Préconditions : Un paiement a été initié.
+Postconditions : Le patient sait si la transaction est réussie, en attente ou échouée.
+Nominal :
+1. Le patient ouvre le détail du rendez-vous ou de la transaction.
+2. Le système récupère le statut du paiement.
+3. Le système affiche le statut.
+Alternatifs :
+- 3a. Le paiement est en attente : le système indique que le statut sera mis à jour automatiquement.
+Exceptions :
+- 2a. Le statut ne peut pas être obtenu auprès du prestataire : le dernier statut connu est affiché avec un avertissement.
+
+@@ Patient | Reporter un rendez-vous
+Nature : concret | proposé
+Acteur principal : Patient
+Acteurs secondaires : Thérapeute
+Préconditions : Le rendez-vous est confirmé et à venir.
+Postconditions : Le rendez-vous est déplacé sur le nouveau créneau. / L'ancien créneau est libéré. / Le patient et le thérapeute sont notifiés.
+Nominal :
+1. Le patient ouvre le rendez-vous.
+2. Il choisit « Reporter ».
+3. Le système affiche les conditions applicables et les créneaux disponibles.
+4. Le patient sélectionne un nouveau créneau.
+5. Il confirme le report.
+6. Le système met à jour le rendez-vous et notifie les deux parties.
+Alternatifs :
+- 3a. Le report entraîne des frais selon la politique du thérapeute : le système les affiche avant confirmation.
+- 5a. Le créneau choisi devient indisponible : le système propose d'en sélectionner un autre (retour à l'étape 4).
+Exceptions :
+- 2a. Le délai autorisé pour un report est dépassé : le report est refusé et le système présente les options restantes.
+
+@@ Patient | Annuler un rendez-vous
+Nature : concret | proposé
+Acteur principal : Patient
+Acteurs secondaires : Thérapeute, Prestataire de paiement
+Préconditions : Le rendez-vous est confirmé et à venir.
+Postconditions : Le rendez-vous est annulé. / Le créneau est libéré. / Les conditions de remboursement applicables sont appliquées. / Le thérapeute est notifié.
+Nominal :
+1. Le patient ouvre le rendez-vous.
+2. Il choisit « Annuler ».
+3. Le système affiche les conditions de remboursement.
+4. Le patient confirme l'annulation.
+5. Le système annule le rendez-vous et notifie le thérapeute.
+Alternatifs :
+- 4a. Le patient renonce à l'annulation : le rendez-vous reste inchangé.
+Exceptions :
+- 5a. Le remboursement échoue : l'annulation est enregistrée et le remboursement est signalé comme restant à traiter.
+
+@@ Patient | Consulter l'historique
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient est connecté.
+Postconditions : Les rendez-vous passés, annulés et à venir sont affichés.
+Nominal :
+1. Le patient ouvre son historique.
+2. Le système affiche les rendez-vous classés par date.
+3. Le patient sélectionne un rendez-vous pour en voir le détail.
+Alternatifs :
+- 2a. Le patient filtre par statut : passés, annulés ou à venir.
+- 2b. Aucun rendez-vous n'existe : le système le signale et propose de réserver une séance.
+Exceptions :
+- 2c. L'historique ne peut pas être chargé : un message d'erreur permet de réessayer.
+
+@@ Patient | Recevoir des rappels
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Un rendez-vous est confirmé. / Les rappels sont activés dans les préférences du patient.
+Postconditions : Le patient a été averti selon ses préférences.
+Nominal :
+1. Le système détecte l'approche d'une séance ou un changement de réservation.
+2. Il prépare le rappel correspondant.
+3. Il l'envoie selon les préférences du patient.
+4. Le patient consulte le rappel.
+Alternatifs :
+- 1a. Le rendez-vous est annulé : les rappels programmés sont supprimés.
+Exceptions :
+- 3a. L'envoi échoue : le système réessaie et le rappel reste visible dans l'espace personnel.
+
+@@ Patient | Préparer une consultation vidéo
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Une séance vidéo est confirmée.
+Postconditions : La connexion, la caméra et le microphone ont été vérifiés.
+Nominal :
+1. Le patient ouvre la page de préparation de la séance.
+2. Le système teste la connexion.
+3. Le système demande l'accès à la caméra et au microphone.
+4. Le patient autorise l'accès.
+5. Le système confirme que l'équipement est prêt.
+Alternatifs :
+- 2a. La connexion est faible : le système affiche un avertissement et des conseils.
+- 4a. Le patient choisit une autre caméra ou un autre microphone.
+Exceptions :
+- 4b. L'autorisation est refusée : le système explique comment l'activer ; la séance ne peut pas démarrer sans elle.
+
+@@ Patient | Rejoindre une consultation
+Nature : concret | proposé
+Acteur principal : Patient
+Acteurs secondaires : Thérapeute
+Préconditions : La séance est confirmée. / L'heure du créneau réservé est atteinte.
+Postconditions : Le patient est présent dans la salle virtuelle.
+Nominal :
+1. Le patient ouvre son prochain rendez-vous.
+2. Il choisit « Rejoindre ».
+3. Le système vérifie son droit d'accès à la séance.
+4. Le système ouvre la salle virtuelle.
+5. Le patient retrouve le thérapeute.
+Alternatifs :
+- 2a. La salle n'est pas encore ouverte : le système affiche l'heure d'ouverture.
+Exceptions :
+- 4a. La connexion échoue : le système propose de réessayer et en informe le thérapeute.
+
+@@ Patient | Échanger avec le thérapeute
+Nature : concret | proposé
+Acteur principal : Patient
+Acteurs secondaires : Thérapeute
+Préconditions : Le patient est connecté. / Il est suivi par ce thérapeute.
+Postconditions : Le message est envoyé par la messagerie sécurisée et visible dans la conversation.
+Nominal :
+1. Le patient ouvre la messagerie sécurisée.
+2. Il sélectionne la conversation avec son thérapeute.
+3. Il rédige un message.
+4. Il l'envoie.
+5. Le système transmet le message et notifie le thérapeute.
+Alternatifs :
+- 2a. Le patient consulte seulement les nouveaux messages reçus.
+Exceptions :
+- 4a. L'envoi échoue : le message est conservé et peut être renvoyé.
+
+@@ Patient | Consulter le suivi des séances
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient est connecté.
+Postconditions : Le patient a consulté les informations de suivi qui lui sont autorisées.
+Nominal :
+1. Le patient ouvre son suivi.
+2. Le système affiche ses rendez-vous et les informations autorisées.
+3. Le patient consulte le détail d'une séance.
+Alternatifs :
+- 2a. Aucune information de suivi n'a été partagée : le système l'indique.
+Exceptions :
+- 2b. Le chargement échoue : un message invite à réessayer ; aucune information non autorisée n'est jamais affichée.
+
+@@ Patient | Recevoir un résumé de séance
+Nature : concret | proposé
+Acteur principal : Patient
+Acteurs secondaires : Thérapeute
+Préconditions : La séance est terminée. / Le thérapeute a rédigé le résumé destiné au patient.
+Postconditions : Le patient a accès au résumé de la séance.
+Nominal :
+1. Le système informe le patient qu'un résumé est disponible.
+2. Le patient ouvre le résumé.
+3. Le système affiche le résumé.
+Alternatifs :
+- 1a. Le thérapeute n'a pas encore rédigé le résumé : le système indique qu'il n'est pas encore arrivé.
+Exceptions :
+- 1b. Le patient a retiré l'accès « résumés de séance » : aucun nouveau résumé n'est partagé.
+
+@@ Patient | Interagir avec le chatbot
+Nature : concret | document
+Acteur principal : Patient
+Acteurs secondaires : Chatbot
+Alternatifs :
+- Question hors périmètre.
+- Absence de source suffisamment pertinente.
+- Situation de crise nécessitant une orientation immédiate.
+Exceptions :
+- Indisponibilité du service.
+
+@@ Patient | Consulter les ressources psychologiques
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Des ressources sont disponibles sur la plateforme.
+Postconditions : Le patient a consulté une ressource d'accompagnement.
+Nominal :
+1. Le patient ouvre les ressources psychologiques.
+2. Il parcourt ou recherche un thème.
+3. Il ouvre une ressource.
+4. Le système affiche son contenu.
+Alternatifs :
+- 2a. Aucune ressource ne correspond : le système propose des thèmes proches.
+Exceptions :
+- 4a. La ressource ne peut pas être chargée : un message invite à réessayer.
+
+@@ Patient | Accéder aux ressources d'urgence
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Aucune : l'accès doit rester immédiat et ne dépend pas de la disponibilité du chatbot.
+Postconditions : Le patient dispose des coordonnées des services d'urgence et des consignes adaptées.
+Nominal :
+1. Le patient sélectionne l'accès aux ressources d'urgence, visible en permanence.
+2. Le système affiche immédiatement les coordonnées des services d'urgence.
+3. Le système affiche les consignes adaptées en cas de crise.
+4. Le patient contacte le service approprié.
+Alternatifs :
+- 1a. Le chatbot détecte un besoin d'assistance urgente et conduit le patient vers ces ressources.
+Exceptions :
+- 2a. Un service de la plateforme est indisponible (chatbot, réseau lent) : les coordonnées restent affichées, car elles ne dépendent pas de ce service.
+
+@@ Patient | Obtenir une orientation
+Nature : concret | proposé
+Acteur principal : Patient
+Préconditions : Le patient a exprimé un besoin (recherche, chatbot ou échange).
+Postconditions : Le patient est orienté vers un professionnel ou une ressource appropriée.
+Nominal :
+1. Le patient exprime son besoin.
+2. Le système identifie les options adaptées.
+3. Le système propose un professionnel ou une ressource.
+4. Le patient choisit une option.
+Alternatifs :
+- 2a. Le besoin révèle une situation urgente : le patient est orienté immédiatement vers les ressources d'urgence.
+Exceptions :
+- 3a. Aucune option adaptée n'est trouvée : le système propose les ressources générales et la recherche de thérapeute.
+
+@@ Thérapeute | Créer un compte professionnel
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le professionnel ne possède pas encore de compte.
+Postconditions : Un compte professionnel est créé avec un dossier « en attente de vérification ».
+Nominal :
+1. Le professionnel choisit de créer un compte professionnel.
+2. Il saisit les informations nécessaires.
+3. Il accepte les conditions d'utilisation.
+4. Le système vérifie les informations.
+5. Le système crée le compte et l'invite à soumettre ses justificatifs.
+Alternatifs :
+- 4a. Une information est invalide : le système signale le champ concerné et demande une correction.
+Exceptions :
+- 4b. Un compte existe déjà avec cette adresse : la création est refusée.
+
+@@ Thérapeute | Soumettre ses justificatifs
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le compte professionnel existe. / Le thérapeute est connecté.
+Postconditions : Les justificatifs sont déposés de manière sécurisée. / Le dossier passe au statut « en attente ».
+Nominal :
+1. Le thérapeute ouvre son dossier de vérification.
+2. Il dépose ses diplômes, son autorisation d'exercer et les documents demandés.
+3. Le système contrôle les fichiers déposés.
+4. Le thérapeute soumet le dossier.
+5. Le système confirme la soumission.
+Alternatifs :
+- 2a. Il s'agit d'une mise à jour d'un document : seul ce document repasse en vérification.
+Exceptions :
+- 3a. Un fichier est illisible ou dans un format non accepté : le dépôt est refusé avec un message explicatif.
+
+@@ Thérapeute | Suivre la vérification
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Un dossier de justificatifs a été soumis.
+Postconditions : Le thérapeute connaît le statut de son dossier.
+Nominal :
+1. Le thérapeute ouvre son dossier.
+2. Le système affiche le statut : en attente, validé ou nécessitant des corrections.
+3. Le thérapeute consulte le détail.
+Alternatifs :
+- 2a. Des corrections sont demandées : le thérapeute est invité à soumettre de nouveau les justificatifs concernés.
+Exceptions :
+- 2b. Le statut ne peut pas être chargé : un message invite à réessayer.
+
+@@ Thérapeute | Compléter son profil
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute est connecté.
+Postconditions : Le profil contient les qualifications, les spécialités, les approches et les langues. / Le profil est publiable une fois le dossier validé.
+Nominal :
+1. Le thérapeute ouvre son profil.
+2. Il renseigne ses qualifications, ses spécialités, ses approches et ses langues.
+3. Il enregistre.
+4. Le système vérifie les champs obligatoires.
+5. Le système enregistre le profil.
+Alternatifs :
+- 4a. Des champs obligatoires manquent : le système les signale (retour à l'étape 2).
+Exceptions :
+- 5a. L'enregistrement échoue : les données saisies sont conservées pour une nouvelle tentative.
+
+@@ Thérapeute | Configurer ses tarifs
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute est connecté.
+Postconditions : Les tarifs de chaque modalité de consultation sont enregistrés.
+Nominal :
+1. Le thérapeute ouvre ses tarifs.
+2. Il définit un tarif pour chaque modalité de consultation.
+3. Il enregistre.
+4. Le système confirme les tarifs.
+Alternatifs :
+- 3a. Des rendez-vous sont déjà réservés : le système indique l'effet du changement sur ces rendez-vous avant confirmation.
+Exceptions :
+- 2a. Un montant est invalide : le système refuse la valeur.
+
+@@ Thérapeute | Mettre à jour ses informations
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le compte professionnel est actif.
+Postconditions : Les informations sont mises à jour. / Les changements qui l'exigent sont soumis à une nouvelle vérification.
+Nominal :
+1. Le thérapeute ouvre ses informations professionnelles.
+2. Il modifie les données.
+3. Il enregistre.
+4. Le système applique les changements.
+Alternatifs :
+- 4a. Un changement exige une nouvelle vérification : il est ajouté au dossier et l'ancienne information reste affichée en attendant.
+Exceptions :
+- 4b. Les données sont invalides : l'enregistrement est refusé.
+
+@@ Thérapeute | Définir ses disponibilités
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le compte professionnel est actif.
+Postconditions : Les créneaux définis sont proposés aux patients.
+Nominal :
+1. Le thérapeute ouvre son calendrier.
+2. Il choisit les jours et les horaires.
+3. Il définit les créneaux proposés.
+4. Il enregistre.
+5. Le système publie les créneaux disponibles.
+Alternatifs :
+- 2a. Il définit des disponibilités qui se répètent chaque semaine.
+Exceptions :
+- 4a. Un créneau chevauche un rendez-vous existant : le système signale le conflit et refuse ce créneau.
+
+@@ Thérapeute | Modifier son calendrier
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Des disponibilités existent.
+Postconditions : Le calendrier est à jour et cohérent avec les rendez-vous existants.
+Nominal :
+1. Le thérapeute ouvre son calendrier.
+2. Il ajoute, supprime ou ajuste une disponibilité.
+3. Il enregistre.
+4. Le système met à jour les créneaux proposés aux patients.
+Alternatifs :
+- 2a. Il supprime un créneau libre : celui-ci disparaît immédiatement des créneaux proposés.
+Exceptions :
+- 3a. Le créneau à supprimer contient déjà un rendez-vous : la suppression est empêchée et le système propose de reprogrammer le rendez-vous.
+
+@@ Thérapeute | Consulter son planning
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute est connecté.
+Postconditions : Les consultations de la période choisie sont affichées.
+Nominal :
+1. Le thérapeute ouvre son planning.
+2. Il choisit la vue du jour, de la semaine ou du mois.
+3. Le système affiche les consultations.
+4. Il sélectionne une consultation pour en voir le détail.
+Alternatifs :
+- 3a. Aucune consultation n'est prévue sur la période : le système l'indique.
+Exceptions :
+- 3b. Le planning ne peut pas être chargé : un message d'erreur permet de réessayer.
+
+@@ Thérapeute | Gérer les demandes de rendez-vous
+Nature : concret | document
+Acteur principal : Thérapeute
+Acteurs secondaires : Patient
+Alternatifs :
+- Créneau devenu indisponible.
+- Demande déjà traitée.
+Exceptions :
+- Conflit entre deux réservations.
+- Indisponibilité temporaire du service de notification.
+
+@@ Thérapeute | Consulter les détails d'une séance
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Une séance est planifiée.
+Postconditions : Le thérapeute dispose des informations nécessaires à la préparation de la séance.
+Nominal :
+1. Le thérapeute ouvre son planning.
+2. Il sélectionne une séance.
+3. Le système affiche l'heure, le mode de consultation et les informations nécessaires.
+Alternatifs :
+- 3a. La séance a été modifiée : le changement est mis en évidence.
+Exceptions :
+- 2a. La séance a été annulée entre-temps : le système l'indique.
+
+@@ Thérapeute | Gérer les annulations
+Nature : abstrait
+
+@@ Thérapeute | Configurer sa politique d'annulation
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute est connecté.
+Postconditions : Les conditions de report et d'annulation sont enregistrées et présentées aux patients avant réservation.
+Nominal :
+1. Le thérapeute ouvre sa politique d'annulation.
+2. Il définit les délais et les conditions de report et d'annulation.
+3. Il enregistre.
+4. Le système confirme et publie la politique.
+Alternatifs :
+- 3a. Des rendez-vous existent déjà : le système précise quelle politique leur est appliquée.
+Exceptions :
+- 3b. Les conditions sont incohérentes (délais invalides) : l'enregistrement est refusé.
+
+@@ Thérapeute | Consulter le dossier du patient
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute possède les droits d'accès au dossier concerné.
+Postconditions : Les informations autorisées ont été consultées. / L'accès est tracé.
+Nominal :
+1. Le thérapeute sélectionne un patient.
+2. Le système vérifie ses droits d'accès.
+3. Le système affiche les informations autorisées et l'historique utile.
+4. Le thérapeute consulte les éléments nécessaires.
+Alternatifs :
+- 3a. Certaines informations ne sont pas partagées : elles restent masquées.
+Exceptions :
+- 2a. Les droits sont insuffisants : l'accès au dossier est refusé.
+
+@@ Thérapeute | Préparer une consultation
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Une séance est confirmée. / Le thérapeute a accès au dossier du patient.
+Postconditions : Les éléments de suivi utiles à la séance sont prêts.
+Nominal :
+1. Le thérapeute ouvre la séance à venir.
+2. Il consulte le dossier autorisé du patient.
+3. Il relit les notes précédentes.
+4. Il prépare les éléments de suivi nécessaires.
+Alternatifs :
+- 2a. Il s'agit d'une première séance : aucun historique n'est disponible.
+Exceptions :
+- 2b. Le dossier est momentanément inaccessible : le thérapeute en est informé et peut tout de même mener la séance.
+
+@@ Thérapeute | Lancer une consultation vidéo
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Acteurs secondaires : Patient
+Préconditions : La séance vidéo est confirmée.
+Postconditions : La salle virtuelle est ouverte et les équipements sont vérifiés.
+Nominal :
+1. Le thérapeute ouvre la séance.
+2. Il lance la salle virtuelle.
+3. Le système vérifie la caméra, le microphone et la connexion.
+4. Le système ouvre la salle.
+5. Le patient est informé que la salle est ouverte.
+Alternatifs :
+- 3a. Un équipement doit être ajusté : le thérapeute choisit un autre périphérique.
+Exceptions :
+- 4a. La salle ne peut pas être ouverte : le système propose de réessayer et en informe le patient.
+
+@@ Thérapeute | Mener une consultation
+Nature : concret | document
+Acteur principal : Thérapeute
+Acteurs secondaires : Patient
+Alternatifs :
+- Le patient ne se présente pas.
+Exceptions :
+- La connexion vidéo échoue.
+- La consultation est interrompue.
+- Le thérapeute ne parvient pas à sauvegarder ses notes.
+
+@@ Thérapeute | Rédiger des notes de séance
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute est connecté. / La séance a eu lieu ou est en cours.
+Postconditions : Les notes sont enregistrées dans un espace privé et sécurisé, associées au bon dossier.
+Nominal :
+1. Le thérapeute ouvre l'espace de notes de la séance.
+2. Il rédige ses observations.
+3. Il enregistre.
+4. Le système sauvegarde les notes de manière sécurisée.
+Alternatifs :
+- 2a. Il reprend un brouillon enregistré précédemment.
+Exceptions :
+- 4a. La sauvegarde échoue : le texte saisi est conservé et le thérapeute est averti, sans perte des données.
+
+@@ Thérapeute | Consulter l'historique des séances
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute a accès au dossier du patient.
+Postconditions : Les consultations précédentes et les notes autorisées sont affichées.
+Nominal :
+1. Le thérapeute ouvre le dossier du patient.
+2. Il choisit l'historique des séances.
+3. Le système affiche les séances passées.
+4. Il ouvre une séance pour en lire les notes autorisées.
+Alternatifs :
+- 3a. Aucune séance passée n'existe : le système l'indique.
+Exceptions :
+- 4a. Une note ne lui est pas autorisée : elle n'est pas affichée.
+
+@@ Thérapeute | Clôturer une séance
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : La séance a eu lieu.
+Postconditions : Le statut de la séance est mis à jour. / La séance est ajoutée à l'historique.
+Nominal :
+1. Le thérapeute ouvre la séance terminée.
+2. Il confirme la fin de la consultation.
+3. Le système met à jour le statut de la séance.
+4. Le système ajoute la séance à l'historique.
+Alternatifs :
+- 2a. Le patient ne s'est pas présenté : le thérapeute enregistre l'absence.
+Exceptions :
+- 2b. La séance a été interrompue : elle n'est pas marquée automatiquement comme terminée.
+
+@@ Thérapeute | Consulter les messages
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute est connecté.
+Postconditions : Les messages reçus sont lus.
+Nominal :
+1. Le thérapeute ouvre la messagerie.
+2. Le système affiche les conversations.
+3. Il ouvre une conversation.
+4. Le système marque les messages comme lus.
+Alternatifs :
+- 2a. Aucun nouveau message : le système l'indique.
+Exceptions :
+- 2b. La messagerie ne peut pas être chargée : un message invite à réessayer.
+
+@@ Thérapeute | Répondre aux patients
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Acteurs secondaires : Patient
+Préconditions : Une conversation existe avec le patient.
+Postconditions : La réponse est envoyée par la messagerie sécurisée et le patient est notifié.
+Nominal :
+1. Le thérapeute ouvre la conversation.
+2. Il rédige sa réponse.
+3. Il l'envoie.
+4. Le système transmet la réponse et notifie le patient.
+Alternatifs :
+- 2a. Il enregistre un brouillon pour répondre plus tard.
+Exceptions :
+- 3a. L'envoi échoue : la réponse est conservée et peut être renvoyée.
+
+@@ Thérapeute | Recevoir des notifications
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Les notifications du thérapeute sont configurées.
+Postconditions : Le thérapeute est informé des nouvelles demandes, des annulations et des modifications de rendez-vous.
+Nominal :
+1. Un événement se produit : nouvelle demande, annulation ou modification.
+2. Le système crée la notification.
+3. Il l'envoie selon les préférences du thérapeute.
+4. Le thérapeute ouvre la notification et accède à l'élément concerné.
+Alternatifs :
+- 3a. Ce type de notification est désactivé : la notification reste visible dans l'espace professionnel.
+Exceptions :
+- 3b. Le service de notification est temporairement indisponible : la notification est conservée et envoyée plus tard.
+
+@@ Thérapeute | Suivre les demandes en attente
+Nature : concret | proposé
+Acteur principal : Thérapeute
+Préconditions : Le thérapeute est connecté.
+Postconditions : Les demandes nécessitant une réponse ou une action sont identifiées.
+Nominal :
+1. Le thérapeute ouvre son tableau de bord.
+2. Le système affiche les demandes en attente.
+3. Il sélectionne une demande.
+4. Il la traite dans « Gérer les demandes de rendez-vous ».
+Alternatifs :
+- 2a. Aucune demande n'est en attente : le système l'indique.
+Exceptions :
+- 3a. La demande a déjà été traitée : le système actualise la liste.
+
+@@ Thérapeute | Gérer les préférences de communication
+Nature : abstrait
+
+@@ Thérapeute | Gérer son compte
+Nature : abstrait
+
+@@ Thérapeute | Gérer la confidentialité
+Nature : abstrait

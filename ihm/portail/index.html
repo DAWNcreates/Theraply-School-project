@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theraply · Portail de conception</title>
+  <meta name="description" content="Le travail d’IHM sur Theraply : analyse des tâches, storyboards et maquette interactive.">
+  <meta name="theme-color" content="#2b2050">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-200 -200 400 400'%3E%3Cg fill-opacity='.9'%3E%3Cpath fill='%235a199b' d='M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z'/%3E%3Cpath fill='%23c67dff' transform='rotate(90)' d='M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z'/%3E%3Cpath fill='%239d4edd' transform='rotate(180)' d='M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z'/%3E%3Cpath fill='%237b2bbe' transform='rotate(270)' d='M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Reusable drawings: the Theraply flower and the "opens in a new tab" arrow. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <path id="petal" d="M0 0C70 -50 45 -140 0 -185C-45 -140 -70 -50 0 0Z"/>
+      <symbol id="mark" viewBox="-200 -200 400 400">
+        <g fill-opacity=".92">
+          <use href="#petal" fill="#5a199b"/>
+          <use href="#petal" fill="#c67dff" transform="rotate(90)"/>
+          <use href="#petal" fill="#9d4edd" transform="rotate(180)"/>
+          <use href="#petal" fill="#7b2bbe" transform="rotate(270)"/>
+          <use href="#petal" fill="#b98cf0" transform="rotate(45)"/>
+          <use href="#petal" fill="#8a3fd1" transform="rotate(135)"/>
+          <use href="#petal" fill="#c9a3f5" transform="rotate(225)"/>
+          <use href="#petal" fill="#6a24ad" transform="rotate(315)"/>
+        </g>
+      </symbol>
+      <symbol id="out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 17 17 7M8 7h9v9"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="hero">
+    <div class="hero__inner">
+      <a class="brand" href="./" aria-label="Theraply, accueil du portail">
+        <svg class="brand__mark" aria-hidden="true"><use href="#mark"/></svg>
+        <span class="brand__name">Theraply</span>
+        <span class="brand__tag">Votre paix, notre priorité.</span>
+      </a>
+
+      <div class="hero__text">
+        <h1>De la tâche à&nbsp;l’écran.</h1>
+        <p class="lead">Le travail d’interface homme-machine sur Theraply, en trois pièces qui se suivent&nbsp;: comprendre ce que chacun doit faire, raconter comment il le vit, puis dessiner l’application qui l’y aide.</p>
+
+        <nav class="routes" aria-label="Les trois pièces">
+          <a class="route" href="/graphe/" target="_blank" rel="noopener" data-piece="graphe">
+            <span class="route__no" aria-hidden="true">1</span>
+            <span class="route__body">
+              <span class="route__title">Analyse des tâches</span>
+              <span class="route__line">Le graphe UML du patient et du thérapeute, en fleur interactive</span>
+            </span>
+            <svg class="route__go" aria-hidden="true"><use href="#out"/></svg>
+            <span class="sr">(nouvel onglet)</span>
+          </a>
+          <a class="route" href="/storyboards/" target="_blank" rel="noopener" data-piece="storyboards">
+            <span class="route__no" aria-hidden="true">2</span>
+            <span class="route__body">
+              <span class="route__title">Storyboards</span>
+              <span class="route__line">Trois personas traversent l’application, écran par écran</span>
+            </span>
+            <svg class="route__go" aria-hidden="true"><use href="#out"/></svg>
+            <span class="sr">(nouvel onglet)</span>
+          </a>
+          <a class="route" href="/maquette/" target="_blank" rel="noopener" data-piece="maquette">
+            <span class="route__no" aria-hidden="true">3</span>
+            <span class="route__body">
+              <span class="route__title">Maquette interactive</span>
+              <span class="route__line">Les espaces patient et thérapeute, annotés critère par critère</span>
+            </span>
+            <svg class="route__go" aria-hidden="true"><use href="#out"/></svg>
+            <span class="sr">(nouvel onglet)</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- The constellation: the flower at the centre, each piece a node, as in the task graph. -->
+      <div class="constellation" aria-hidden="true">
+        <svg class="edges" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line class="edge" data-piece="graphe" x1="50" y1="50" x2="22" y2="20"/>
+          <line class="edge" data-piece="storyboards" x1="50" y1="50" x2="80" y2="34"/>
+          <line class="edge" data-piece="maquette" x1="50" y1="50" x2="46" y2="82"/>
+        </svg>
+
+        <a class="node node--graphe" href="/graphe/" target="_blank" rel="noopener" data-piece="graphe" tabindex="-1">
+          <img src="apercus/graphe.jpg" width="1440" height="900" alt="">
+          <span class="node__label"><b>1</b> Analyse des tâches</span>
+        </a>
+        <a class="node node--storyboards" href="/storyboards/" target="_blank" rel="noopener" data-piece="storyboards" tabindex="-1">
+          <img src="apercus/lina.jpg" width="1600" height="1000" alt="">
+          <span class="node__label"><b>2</b> Storyboards</span>
+        </a>
+        <a class="node node--maquette" href="/maquette/" target="_blank" rel="noopener" data-piece="maquette" tabindex="-1">
+          <img src="/maquette-apercus/02-aujourdhui.png" width="1440" height="900" alt="">
+          <span class="node__label"><b>3</b> Maquette interactive</span>
+        </a>
+
+        <div class="bloom">
+          <svg viewBox="-200 -200 400 400">
+            <g fill-opacity=".92">
+              <use class="petal" href="#petal" fill="#5a199b" style="--r:0deg;--i:0"/>
+              <use class="petal" href="#petal" fill="#b98cf0" style="--r:45deg;--i:1"/>
+              <use class="petal" href="#petal" fill="#c67dff" style="--r:90deg;--i:2"/>
+              <use class="petal" href="#petal" fill="#8a3fd1" style="--r:135deg;--i:3"/>
+              <use class="petal" href="#petal" fill="#9d4edd" style="--r:180deg;--i:4"/>
+              <use class="petal" href="#petal" fill="#c9a3f5" style="--r:225deg;--i:5"/>
+              <use class="petal" href="#petal" fill="#7b2bbe" style="--r:270deg;--i:6"/>
+              <use class="petal" href="#petal" fill="#6a24ad" style="--r:315deg;--i:7"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1 · Task analysis -->
+    <section class="piece piece--graphe" id="graphe" aria-labelledby="t-graphe">
+      <div class="piece__text">
+        <p class="piece__no" aria-hidden="true">1</p>
+        <h2 id="t-graphe">Comprendre ce que chacun doit faire</h2>
+        <p>Avant le moindre écran, les tâches du patient et du thérapeute ont été décomposées, du profil jusqu’au geste. Le graphe les montre en notation UML&nbsp;: la composition pour les sous-tâches, «&nbsp;depends&nbsp;» quand une tâche en attend une autre.</p>
+        <p class="facts">2 profils · 10 modules · 62 tâches · 28 étapes · 31 dépendances</p>
+        <p class="howto">Un clic sur un profil ouvre sa fleur&nbsp;; un clic sur une tâche ouvre sa fiche de cas d’utilisation. Trois vues&nbsp;: fleur, aplatie, libre.</p>
+        <a class="open" href="/graphe/" target="_blank" rel="noopener">Ouvrir l’analyse des tâches <svg aria-hidden="true"><use href="#out"/></svg><span class="sr">(nouvel onglet)</span></a>
+      </div>
+      <a class="shot" href="/graphe/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="apercus/graphe.jpg" width="1440" height="900" alt="" loading="lazy">
+      </a>
+    </section>
+
+    <!-- 2 · Storyboards -->
+    <section class="piece piece--storyboards" id="storyboards" aria-labelledby="t-storyboards">
+      <div class="piece__text">
+        <p class="piece__no" aria-hidden="true">2</p>
+        <h2 id="t-storyboards">Raconter comment ils le vivent</h2>
+        <p>Quatre storyboards, six moments chacun&nbsp;: la scène, l’écran, ce que la personne dit ou pense, et une courbe de ses ressentis. Le parcours est celui de l’application telle qu’elle est conçue.</p>
+        <ul class="cast">
+          <li>
+            <a href="/storyboards/01-youssef-inscription.html" target="_blank" rel="noopener">
+              <span class="cast__face" data-look="youssef" data-expr="happy"></span>
+              <span class="cast__who"><b>Youssef, 27 ans</b><span>Psychologue jeune diplômé · storyboards 1 et 2</span></span>
+              <svg class="cast__go" aria-hidden="true"><use href="#out"/></svg><span class="sr">(nouvel onglet)</span>
+            </a>
+          </li>
+          <li>
+            <a href="/storyboards/03-lina-anxiete.html" target="_blank" rel="noopener">
+              <span class="cast__face" data-look="lina" data-expr="worried"></span>
+              <span class="cast__who"><b>Lina, 18 ans</b><span>Étudiante, anxiété avant les examens · storyboard 3</span></span>
+              <svg class="cast__go" aria-hidden="true"><use href="#out"/></svg><span class="sr">(nouvel onglet)</span>
+            </a>
+          </li>
+          <li>
+            <a href="/storyboards/04-habib-deuil.html" target="_blank" rel="noopener">
+              <span class="cast__face" data-look="habib" data-expr="sad"></span>
+              <span class="cast__who"><b>Habib, 72 ans</b><span>Instituteur à la retraite, veuf · storyboard 4</span></span>
+              <svg class="cast__go" aria-hidden="true"><use href="#out"/></svg><span class="sr">(nouvel onglet)</span>
+            </a>
+          </li>
+        </ul>
+        <a class="open" href="/storyboards/" target="_blank" rel="noopener">Ouvrir les storyboards <svg aria-hidden="true"><use href="#out"/></svg><span class="sr">(nouvel onglet)</span></a>
+      </div>
+      <a class="shot" href="/storyboards/03-lina-anxiete.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="apercus/lina.jpg" width="1600" height="1000" alt="" loading="lazy">
+      </a>
+    </section>
+
+    <!-- 3 · Interactive mockup -->
+    <section class="piece piece--maquette" id="maquette" aria-labelledby="t-maquette">
+      <div class="piece__text">
+        <p class="piece__no" aria-hidden="true">3</p>
+        <h2 id="t-maquette">Dessiner l’application qui les aide</h2>
+        <p>Une maquette haute fidélité qui fonctionne&nbsp;: on choisit un personnage et l’on parcourt son espace, avec un faux serveur intégré et des données fictives. La touche <kbd>N</kbd> fait apparaître les notes de conception sur l’écran.</p>
+        <p class="facts">4 personnages · 94 notes de conception · thème clair, sombre et contrasté</p>
+        <p class="howto">Chaque note cite ses critères&nbsp;: Bastien et Scapin, Nielsen, WCAG, Gestalt, mémoire de travail et à long terme, loi de Fitts.</p>
+        <a class="open" href="/maquette/" target="_blank" rel="noopener">Ouvrir la maquette <svg aria-hidden="true"><use href="#out"/></svg><span class="sr">(nouvel onglet)</span></a>
+      </div>
+      <div class="fan" aria-hidden="true">
+        <img src="/maquette-apercus/09-tableau-de-bord.png" width="1440" height="900" alt="" loading="lazy">
+        <img src="/maquette-apercus/03-notes-de-conception.png" width="1440" height="900" alt="" loading="lazy">
+        <img src="/maquette-apercus/05-journal.png" width="1440" height="900" alt="" loading="lazy">
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <svg class="foot__mark" aria-hidden="true"><use href="#mark"/></svg>
+    <p>Personas, noms et données fictifs. Chaque pièce s’ouvre dans un nouvel onglet&nbsp;; ce portail reste ouvert ici.</p>
+  </footer>
+
+  <!-- The storyboards' own drawing kit, so the cast above is drawn by the same hand. -->
+  <script src="/storyboards/assets/draw.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

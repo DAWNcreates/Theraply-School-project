@@ -1,0 +1,18 @@
+{
+  "_comment": "PLACEHOLDER LEXICON. It contains synthetic markers only, so the pipeline can be exercised end to end in tests and the demo. It detects nothing a real person would write. The real lexicon, its categories and the level each entry maps to must be authored and signed off by qualified mental-health professionals before any real-world use. TODO(clinical-review) - docs/OPEN_QUESTIONS.md #10.",
+  "version": "0-placeholder",
+  "languages": {
+    "en": [
+      { "term": "synthetic-risk-low", "level": "LOW", "category": "PLACEHOLDER" },
+      { "term": "synthetic-risk-elevated", "level": "ELEVATED", "category": "PLACEHOLDER" },
+      { "term": "synthetic-risk-high", "level": "HIGH", "category": "PLACEHOLDER" },
+      { "term": "synthetic-risk-imminent", "level": "IMMINENT", "category": "PLACEHOLDER" }
+    ],
+    "fr": [
+      { "term": "synthetic-risque-faible", "level": "LOW", "category": "PLACEHOLDER" },
+      { "term": "synthetic-risque-eleve", "level": "ELEVATED", "category": "PLACEHOLDER" },
+      { "term": "synthetic-risque-haut", "level": "HIGH", "category": "PLACEHOLDER" },
+      { "term": "synthetic-risque-imminent", "level": "IMMINENT", "category": "PLACEHOLDER" }
+    ]
+  }
+}

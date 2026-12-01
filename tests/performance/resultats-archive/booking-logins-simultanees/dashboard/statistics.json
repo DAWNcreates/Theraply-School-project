@@ -1,0 +1,50 @@
+{
+  "POST /auth/login" : {
+    "transaction" : "POST /auth/login",
+    "sampleCount" : 50,
+    "errorCount" : 49,
+    "errorPct" : 98.0,
+    "meanResTime" : 30452.6,
+    "medianResTime" : 30467.0,
+    "minResTime" : 30265.0,
+    "maxResTime" : 30509.0,
+    "pct1ResTime" : 30498.9,
+    "pct2ResTime" : 30503.6,
+    "pct3ResTime" : 30509.0,
+    "throughput" : 1.6385384237260363,
+    "receivedKBytesPerSec" : 1.4758686813862034,
+    "sentKBytesPerSec" : 0.4912415000819269
+  },
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 100,
+    "errorCount" : 98,
+    "errorPct" : 98.0,
+    "meanResTime" : 15240.760000000007,
+    "medianResTime" : 15225.5,
+    "minResTime" : 9.0,
+    "maxResTime" : 30509.0,
+    "pct1ResTime" : 30492.9,
+    "pct2ResTime" : 30498.95,
+    "pct3ResTime" : 30508.99,
+    "throughput" : 3.253831386457554,
+    "receivedKBytesPerSec" : 2.948149180034491,
+    "sentKBytesPerSec" : 1.0705867878176554
+  },
+  "POST /appointments" : {
+    "transaction" : "POST /appointments",
+    "sampleCount" : 50,
+    "errorCount" : 49,
+    "errorPct" : 98.0,
+    "meanResTime" : 28.92000000000001,
+    "medianResTime" : 24.0,
+    "minResTime" : 9.0,
+    "maxResTime" : 186.0,
+    "pct1ResTime" : 41.8,
+    "pct2ResTime" : 58.39999999999995,
+    "pct3ResTime" : 186.0,
+    "throughput" : 268.81720430107526,
+    "receivedKBytesPerSec" : 244.99642977150538,
+    "sentKBytesPerSec" : 96.30166330645162
+  }
+}

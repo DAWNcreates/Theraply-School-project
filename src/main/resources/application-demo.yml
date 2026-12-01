@@ -1,0 +1,46 @@
+# Demo: fake senders and payments, seed data, relaxed limits. Runs with `docker compose up`.
+# Exception: AI is real, never mocked — chat on Ollama Cloud (gpt-oss:120b), embeddings on the
+# host's local Ollama (bge-m3). The cloud key comes from `.env` (see `.env.example`).
+theraply:
+  integrations:
+    llm: ${THERAPLY_LLM:ollama}
+    embeddings: ${THERAPLY_EMBEDDINGS:http}
+    risk-classifier: ${THERAPLY_RISK_CLASSIFIER:llm}
+  ai:
+    models:
+      RAG: "${THERAPLY_LLM_MODEL:gpt-oss:120b}"
+      JOURNAL_INSIGHT: "${THERAPLY_LLM_MODEL:gpt-oss:120b}"
+      SAFETY_CLASSIFIER: "${THERAPLY_LLM_MODEL:gpt-oss:120b}"
+    # gpt-oss reasons before it answers, and that counts toward the cap.
+    max-output-tokens:
+      RAG: 4000
+      JOURNAL_INSIGHT: 2000
+      SAFETY_CLASSIFIER: 1500
+    timeout: 90s
+    ollama:
+      base-url: ${THERAPLY_OLLAMA_BASE_URL:https://ollama.com}
+      api-key: ${THERAPLY_OLLAMA_API_KEY:}
+      think: ${THERAPLY_OLLAMA_THINK:low}
+    embeddings:
+      url: ${THERAPLY_EMBEDDINGS_URL:http://host.docker.internal:11434/v1/embeddings}
+      api-key: ${THERAPLY_EMBEDDINGS_API_KEY:}
+      model: ${THERAPLY_EMBEDDINGS_MODEL:bge-m3}
+      dimension: ${THERAPLY_EMBEDDINGS_DIMENSION:1024}
+  demo:
+    seeding-enabled: true
+  identity:
+    bootstrap-admin:
+      email: admin@example.test
+      password: demo-admin-password-2026
+  rate-limit:
+    # Relaxed so a demo walkthrough is never blocked.
+    buckets:
+      auth: { capacity: 200, window: 5m }
+      otp: { capacity: 100, window: 15m }
+      otp-verify: { capacity: 100, window: 15m }
+  security:
+    cors:
+      allowed-origins:
+        - http://localhost:3000
+        - http://localhost:4200
+        - http://localhost:5173

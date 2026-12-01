@@ -1,0 +1,9 @@
+target/
+.git/
+.idea/
+.vscode/
+docs/
+*.md
+.env
+local-storage/
+frontend/

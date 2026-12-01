@@ -1,0 +1,9 @@
+# Resolved to the latest versions compatible with the pinned Jenkins LTS at image build time.
+workflow-aggregator
+pipeline-stage-view
+git
+junit
+allure-jenkins-plugin
+docker-workflow
+htmlpublisher
+configuration-as-code

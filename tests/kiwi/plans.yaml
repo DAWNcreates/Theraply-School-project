@@ -1,0 +1,61 @@
+# Structure Kiwi TCMS : un produit, un plan maître, un plan par niveau (stratégie §1.1).
+# Source unique : tests/kiwi/cases/*.yaml. Voir tests/kiwi/README.md.
+produit: Theraply
+classification: Application
+version: "1.0"
+build: "2026-10-18"
+# Affectation par défaut (testeur Kiwi) ; un cas peut la remplacer par son champ « affectation ».
+affectation: admin
+
+plan_maitre:
+  nom: "Theraply — Plan de test maître"
+  type: Product
+  texte: >
+    Plan maître de la campagne de test de Theraply. Il regroupe un plan par niveau (unitaire,
+    intégration/API, système, acceptation). Référentiel d'exigences : tests/docs/requirements.md.
+    Stratégie : docs/strategie-de-test/TEST_STRATEGY.md. Plan détaillé : tests/docs/test-plan.md.
+
+plans:
+  - cle: unitaire
+    fichier: cases/01-unitaire.yaml
+    nom: "Theraply — Niveau 1 : Unitaire"
+    type: Unit
+    texte: >
+      Classes et fonctions isolées : règles métier, machines à états, validations, calculs.
+      JUnit 5 (+ Mockito pour isoler repositories et services externes ; le client IA n'est jamais
+      mocké). Couverture JaCoCo.
+    preconditions: "Build Maven ; aucune dépendance externe."
+
+  - cle: integration
+    fichier: cases/02-integration.yaml
+    nom: "Theraply — Niveau 2 : Intégration / API"
+    type: Integration
+    texte: >
+      Controller ↔ service ↔ repository ↔ base, sécurité JWT et rôles, back ↔ services IA réels
+      (Ollama Cloud gpt-oss:120b, embeddings bge-m3). REST Assured contre l'instance déployée,
+      Testcontainers pour la base jetable.
+    preconditions: >
+      Stack de démo lancée (docker compose), données de démo semées (POST /api/v1/demo/seed),
+      clé Ollama Cloud valide dans .env et Ollama local démarré avec bge-m3 pour les cas IA.
+
+  - cle: systeme
+    fichier: cases/03-systeme.yaml
+    nom: "Theraply — Niveau 3 : Système"
+    type: System
+    texte: >
+      Application complète déployée (front + API + IA + base) : parcours de bout en bout
+      (Playwright), model-based testing (GraphWalker), charge (JMeter), sécurité (OWASP ZAP,
+      instance locale uniquement), qualité (SonarQube).
+    preconditions: >
+      Stack de démo lancée et semée ; front sur http://localhost:4200 ; API sur
+      http://localhost:8080.
+
+  - cle: acceptation
+    fichier: cases/04-acceptation.yaml
+    nom: "Theraply — Niveau 4 : Acceptation"
+    type: Acceptance
+    texte: >
+      Besoins métier : acceptation utilisateur, contractuelle (BRIEF §1), réglementaire (RGPD /
+      données de santé), opérationnelle, alpha / bêta. Scénarios Given/When/Then automatisés avec
+      Playwright quand c'est possible, sinon manuels dans Kiwi.
+    preconditions: "Stack de démo lancée et semée ; comptes de démo documentés dans le README."

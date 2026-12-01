@@ -1,0 +1,99 @@
+[
+  {
+    "name": "ANO-06 — décisions de sécurité de l'IA non enregistrées",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s).*(RISK incident|SAFETY_DEGRADED).*"
+  },
+  {
+    "name": "ANO-06 — décisions de sécurité de l'IA non enregistrées",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "traceRegex": "(?s).*(riskyQuestionBlocked|failsClosedWhenTheProviderIsDown).*"
+  },
+  {
+    "name": "ANO-10 — consentement jamais demandé au choix du thérapeute",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s).*ANO-10.*"
+  },
+  {
+    "name": "ANO-07 — le patient ne peut pas rejoindre la séance",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s).*ANO-07.*"
+  },
+  {
+    "name": "ANO-16 — jonction simultanée à la séance (409)",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s).*(409|conflicts with the current state).*"
+  },
+  {
+    "name": "ANO-17 — citations hors sujet du RAG",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s).*Expecting empty but was.*sourceId.*"
+  },
+  {
+    "name": "ANO-18 — opt-in du journal intelligent lu trop tard",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "traceRegex": "(?s).*smartJournalOptIn.*"
+  },
+  {
+    "name": "ANO-20 — phrase à risque non détectée",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s).*risky messages flagged.*"
+  },
+  {
+    "name": "ANO-04 — pool de connexions épuisé par l'IA",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "messageRegex": "(?s).*(Timed out waiting for the entry|Connection is not available).*"
+  },
+  {
+    "name": "ANO-05 — interblocage analyse / suppression",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "messageRegex": "(?s).*deadlock detected.*"
+  },
+  {
+    "name": "Défaut de test — date UTC de l’application contre current_date du fuseau de session (AiOperationsTest, 0 h–2 h)",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "traceRegex": "(?s).*theDailyAllowanceIsRefusedOnceItIsSpent.*"
+  },
+  {
+    "name": "Autres défauts du produit",
+    "matchedStatuses": [
+      "failed"
+    ]
+  },
+  {
+    "name": "Erreurs de test ou d'environnement",
+    "matchedStatuses": [
+      "broken"
+    ]
+  },
+  {
+    "name": "Non exécutés (environnement absent ou exécution sur demande)",
+    "matchedStatuses": [
+      "skipped"
+    ]
+  }
+]

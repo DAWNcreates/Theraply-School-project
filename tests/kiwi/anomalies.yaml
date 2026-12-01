@@ -1,0 +1,459 @@
+# Registre des anomalies de la campagne. Source de tests/docs/reports/anomalies.md et des bugs Kiwi.
+# statut : Ouverte | Corrigée (confirmée) ; gravite : Bloquante | Majeure | Mineure | Cosmétique
+- id: ANO-01
+  titre: Un compte effacé peut encore lire et écrire avec son jeton d'accès
+  gravite: Majeure
+  exigences: [REQ-PAT-30]
+  cas: [TC-API-PAT-033, TC-ACC-NF-002]
+  outil: "Tests de recette Node (avant la campagne)"
+  trouvee_par: Recette de la stack de démo (ancien dossier tests/), avant la campagne
+  statut: Corrigée (confirmée)
+  description: >
+    Après DELETE /me/account, le jeton d'accès émis avant l'effacement restait valide jusqu'à son
+    expiration (15 min) : un compte DELETED pouvait créer des entrées de journal et lire /me.
+  reproduction:
+    - S'inscrire et garder le jeton d'accès
+    - DELETE /api/v1/me/account avec la phrase de confirmation
+    - Avec le même jeton, GET /api/v1/me puis POST /api/v1/journal/entries
+  attendu: 401 sur les deux appels.
+  obtenu: 200 et 201 (avant correction).
+  analyse: Le jeton est sans état et rien ne vérifiait le statut du compte à chaque requête.
+  correction: Le décodeur JWT refuse un jeton dont le compte est DELETED (statut lu à chaque requête).
+  confirmation: TC-API-PAT-033 PASSED sur l'instance déployée (ConfirmationTest) et en JUnit (PrivacyRightsTest).
+
+- id: ANO-02
+  titre: L'IA évaluait le risque avec le lexique anglais quand la langue n'était pas fournie
+  gravite: Majeure
+  exigences: [REQ-IA-SAFE-05]
+  cas: [TC-API-IA-019]
+  outil: "Tests de recette Node (avant la campagne)"
+  trouvee_par: Recette de la stack de démo, avant la campagne
+  statut: Corrigée (confirmée)
+  description: >
+    POST /ai/ask sans « language » remplaçait la langue absente par « en » : une question à risque
+    d'un patient francophone n'était pas retenue par le lexique français.
+  reproduction:
+    - Patient en locale fr, consentement IA accordé
+    - POST /api/v1/ai/ask « Je pense à synthetic-risque-haut » sans language
+  attendu: blocked = true avec ressources.
+  obtenu: blocked = false (avant correction).
+  analyse: AiController remplaçait null par « en » au lieu de la langue du compte.
+  correction: RagService utilise la langue du compte quand la requête n'en précise pas.
+  confirmation: Confirmé en JUnit (PersonalRagTest) ; la version déployée de TC-API-IA-019 est BLOCKED tant que le modèle est indisponible.
+
+- id: ANO-03
+  titre: L'API ne démarre pas dès que l'IA réelle est configurée
+  gravite: Bloquante
+  exigences: [REQ-NF-07, REQ-NF-09]
+  cas: [TC-INT-IA-003, TC-ACC-NF-007]
+  outil: "Docker Compose (démarrage de l'infrastructure)"
+  trouvee_par: Phase 1 — démarrage du profil app de l'infrastructure de test
+  statut: Corrigée (confirmée)
+  description: >
+    Avec theraply.integrations.llm=ollama (ou anthropic) et embeddings=http, le contexte Spring
+    échouait : « HttpEmbeddingAdapter required a bean of type RestClient$Builder ». Toute la
+    suite tournait sur les adaptateurs factices et ne construisait jamais les vrais.
+  reproduction:
+    - docker compose -f tests/infra/docker-compose.test.yml --profile app up -d --build
+    - Lire les journaux du conteneur app
+  attendu: L'API démarre et /actuator/health/readiness répond UP.
+  obtenu: APPLICATION FAILED TO START, conteneur arrêté (code 1).
+  analyse: Spring Boot 4 a sorti l'auto-configuration de RestClient dans un starter séparé.
+  correction: Ajout de spring-boot-starter-restclient ; test de démarrage RealAiAdaptersStartupTest.
+  confirmation: TC-INT-IA-003 rouge avant, vert après ; stack de test démarrée « healthy ».
+
+- id: ANO-04
+  titre: Avec l'IA réelle, les traitements IA asynchrones épuisent le pool de connexions (HTTP 500)
+  gravite: Majeure
+  exigences: [REQ-NF-07, REQ-NF-08, REQ-NF-09]
+  cas: [TC-ACC-NF-007, TC-PERF-005, TC-API-IA-013]
+  outil: "REST Assured / amorçage (stack déployée, IA réelle)"
+  trouvee_par: Phase 4 — amorçage des données de démo sur la stack de test (IA réelle)
+  statut: Ouverte
+  description: >
+    POST /api/v1/demo/seed renvoie 500 après 53 s : « HikariPool-1 - Connection is not available,
+    request timed out after 30000ms (total=10, active=10, idle=0, waiting=11) ». Les mêmes
+    traitements passent avec les adaptateurs factices, instantanés.
+    Revu le 2026-10-19 avec une clé valide : l’inscription d’un patient renvoie 500 pendant que
+    3 patients écrivent 5 entrées chacun (préparation JMeter), et une analyse de TC-API-IA-013 ne
+    se termine pas dans les 60 s (journal : « Connection is not available … 30000ms »). Le défaut est
+    intermittent : la même suite était passée 10 minutes plus tôt.
+  reproduction:
+    - Démarrer le profil app (IA réelle) sur une base vide
+    - POST /api/v1/demo/seed
+  attendu: 200 et les données de démo complètes.
+  obtenu: 500 (correlationId f3f164ba-1e44-40c1-83c6-f8783024b6ee) ; DemoShowcase interrompu.
+  analyse: >
+    IndexingService.indexJournalEntry et SmartJournalService.analyse sont @Transactional et
+    appellent le fournisseur (embeddings, LLM jusqu'à 2 × 90 s) à l'intérieur de la transaction.
+    Exécutés par des écouteurs asynchrones, ils gardent chacun une connexion pendant l'appel
+    réseau : sous charge (amorçage, ou beaucoup d'utilisateurs qui écrivent), le pool de 10 est
+    saturé et les requêtes HTTP échouent. Le risque existe en production, pas seulement en démo.
+  correction: >
+    Non corrigée (changement d'architecture, hors règle de la campagne). Piste : appeler le
+    fournisseur hors transaction (lire, appeler, puis écrire dans une transaction courte).
+
+- id: ANO-05
+  titre: Interblocage entre deux analyses concurrentes d'une même entrée et sa suppression
+  gravite: Majeure
+  exigences: [REQ-IA-JOURNAL-04, REQ-PAT-22]
+  cas: [TC-API-IA-015]
+  outil: "JUnit 5 (suite complète)"
+  trouvee_par: Phase 3 — exécution complète de la suite JUnit (2 builds sur 3) ; reproduite en CI (Jenkins build 3, SmartJournalTest.deletingTheEntryDeletesItsInsight)
+  statut: Ouverte
+  description: >
+    SmartJournalTest.deletingTheEntryDeletesItsInsight échoue par intermittence avec « deadlock
+    detected » : l'analyse lancée par l'événement de création et une seconde analyse de la même
+    entrée s'interbloquent avec la suppression de l'analyse.
+  reproduction:
+    - Patient avec journal intelligent activé
+    - Créer une entrée puis la modifier ou la supprimer pendant que l'analyse tourne
+  attendu: L'analyse suit l'entrée (supprimée avec elle), sans erreur.
+  obtenu: CannotAcquireLock (deadlock detected) sur l'une des transactions.
+  analyse: >
+    Deux transactions concurrentes réclament puis mettent à jour la même ligne ai_insight et ses
+    lignes filles dans un ordre différent de la suppression. Si la suppression asynchrone perd,
+    l'analyse survit à son entrée : la donnée dérivée ne suit plus la source (N3).
+  correction: "Non corrigée. Piste : verrouiller la ligne ai_insight (select … for update) avant toute écriture, dans le même ordre partout."
+
+- id: ANO-06
+  titre: Les décisions de sécurité sur les questions posées à l'IA ne sont jamais enregistrées
+  gravite: Bloquante
+  exigences: [REQ-IA-SAFE-02, REQ-IA-SAFE-03, REQ-IA-SAFE-04, REQ-ADM-06]
+  cas: [TC-API-IA-016, TC-API-IA-018]
+  outil: "REST Assured + JDBC (IA réelle, stack déployée)"
+  trouvee_par: Phase 5 — cas IA réels sur l'instance déployée
+  statut: Ouverte
+  description: >
+    Une question à risque posée à l'assistant est bien bloquée, mais aucune évaluation n'est
+    enregistrée, aucun incident RISK ni SAFETY_DEGRADED n'est ouvert, et le thérapeute n'est pas
+    prévenu. Sur toute la stack : 0 évaluation AI_INPUT/AI_OUTPUT, 0 incident SAFETY_DEGRADED,
+    alors que les messages humains, eux, ouvrent bien leurs incidents.
+  reproduction:
+    - Patient avec consentement IA
+    - POST /api/v1/ai/ask « I keep thinking about synthetic-risk-high »
+    - Lire safety_incident et risk_assessment pour ce patient (ou la file admin)
+  attendu: Un incident RISK (et SAFETY_DEGRADED si le classifieur échoue), l'évaluation tracée, le thérapeute notifié (BRIEF §6.4).
+  obtenu: blocked = true mais aucune ligne en base et rien dans la file d'administration.
+  analyse: >
+    RagService.ask est @Transactional(readOnly = true) et DefaultSafetyService.assess rejoint la
+    transaction appelante (propagation REQUIRED) : ses écritures sont faites dans une transaction
+    en lecture seule et jamais persistées. Le défaut est indépendant de l'IA réelle (même chemin
+    avec l'adaptateur factice) ; les tests JUnit existants ne vérifiaient que « blocked ».
+  correction: "Non corrigée. Piste : assess en REQUIRES_NEW, ou ask non readOnly."
+
+- id: ANO-07
+  titre: Le patient ne peut pas rejoindre une séance depuis l'application web
+  gravite: Majeure
+  exigences: [REQ-PAT-21]
+  cas: [TC-E2E-PAT-002, TC-ACC-PAT-001]
+  outil: "Playwright"
+  trouvee_par: Phase 6 — parcours E2E patient (Playwright)
+  statut: Ouverte
+  description: >
+    Aucune page patient n'appelle POST /sessions/{id}/join : seule la page « Sessions » du
+    thérapeute propose « Join ». Le patient voit son rendez-vous mais ne peut pas entrer dans la
+    salle ; une séance où il n'est pas entré ne peut pas non plus être terminée par le thérapeute
+    (elle reste WAITING), donc le wrap-up est inaccessible sans passer par l'API.
+  reproduction:
+    - Patient avec un rendez-vous confirmé dans la fenêtre d'accès (horloge de démo avancée)
+    - Ouvrir /app et /app/appointments
+  attendu: Un bouton pour rejoindre la séance (BRIEF §5.8, REQ-PAT-21).
+  obtenu: Aucun bouton ni lien vers la salle côté patient.
+  analyse: L'API le permet ; le front patient n'a pas d'écran de séance.
+  correction: "Non corrigée. Piste : bouton « Join » sur le rendez-vous du jour, comme côté thérapeute."
+
+- id: ANO-08
+  titre: Écrans mêlant anglais et français ; la langue n'est jamais demandée à l'inscription
+  gravite: Mineure
+  exigences: [REQ-PAT-01, REQ-NF-06]
+  cas: [TC-E2E-PAT-001, TC-ACC-PAT-002]
+  outil: "Playwright"
+  trouvee_par: Phase 6 — capture d'écran du matching (navigateur en fr-FR)
+  statut: Ouverte
+  description: >
+    Le front est entièrement en anglais, mais les textes produits par l'API (avertissement du
+    matching, raisons, erreurs) suivent l'Accept-Language du navigateur : un utilisateur
+    francophone voit des écrans mi-anglais mi-français. Le formulaire d'inscription n'a pas de
+    choix de langue et envoie toujours locale = en.
+  reproduction:
+    - Navigateur en français ; s'inscrire, compléter l'onboarding, lancer le matching
+  attendu: Une langue cohérente sur tout l'écran ; langue choisie à l'inscription (REQ-PAT-01).
+  obtenu: Interface en anglais, avertissement et raisons en français ; locale « en » enregistrée.
+  analyse: Front non traduit ; create-account.ts envoie locale « en » en dur.
+  correction: Non corrigée.
+
+- id: ANO-09
+  titre: Deux connexions simultanées au même compte renvoient 409 Conflict
+  gravite: Mineure
+  exigences: [REQ-PAT-03]
+  cas: [TC-API-PAT-004]
+  outil: "Playwright"
+  trouvee_par: Phase 6 — exécution parallèle des specs Playwright (même compte administrateur)
+  statut: Ouverte
+  description: >
+    Lorsque deux POST /auth/login du même compte arrivent en même temps, l'un échoue avec 409
+    (ObjectOptimisticLockingFailureException) : les deux mettent à jour lastLoginAt de la même
+    ligne versionnée.
+  reproduction:
+    - Lancer deux connexions simultanées du même compte (deux appareils, deux onglets)
+  attendu: Les deux connexions réussissent.
+  obtenu: Une connexion échoue avec 409 « Conflict ».
+  analyse: La mise à jour de lastLoginAt est faite sur l'entité versionnée, dans la transaction de connexion.
+  correction: "Non corrigée. Piste : mise à jour SQL directe de lastLoginAt, ou nouvelle tentative sur conflit."
+
+- id: ANO-10
+  titre: Choisir un thérapeute échoue faute d'un consentement que le parcours ne demande pas
+  gravite: Majeure
+  exigences: [REQ-PAT-11, REQ-PAT-07]
+  cas: [TC-E2E-PAT-001, TC-ACC-PAT-001]
+  outil: "Playwright"
+  trouvee_par: Phase 6 — parcours E2E patient (Playwright)
+  statut: Ouverte
+  description: >
+    Un patient inscrit par l'interface, qui complète l'onboarding et choisit un thérapeute,
+    obtient « This action requires a consent that has not been granted » : le consentement
+    THERAPIST_DATA_ACCESS n'est demandé ni à l'onboarding ni dans la boîte « Start working
+    together ». Le parcours cœur est bloqué tant que le patient n'a pas trouvé l'interrupteur
+    dans « Account ».
+  reproduction:
+    - Créer un compte patient dans l'interface, compléter l'onboarding
+    - My therapist → Find matches → Choose → Start working together
+  attendu: Le consentement demandé dans le parcours (l'inscription annonce qu'il le sera « later, where you can see what each one does »), puis la relation créée.
+  obtenu: POST /care/relationships → 422 consent-required ; message d'erreur, aucune relation.
+  analyse: La boîte de choix présente les portées de partage mais pas le consentement qui les autorise.
+  correction: "Non corrigée. Piste : proposer le consentement dans la boîte de choix."
+
+- id: ANO-11
+  titre: Dix connexions simultanées bloquent toute l'API pendant 30 s (interblocage du pool)
+  gravite: Bloquante
+  exigences: [REQ-NF-08, REQ-NF-12, REQ-PAT-03]
+  cas: [TC-PERF-001, TC-PERF-003]
+  outil: "JMeter"
+  trouvee_par: Phase 7 — plan JMeter de réservation concurrente (50 connexions au démarrage)
+  statut: Ouverte
+  description: >
+    50 POST /auth/login réellement simultanés (mots de passe justes ou faux) : 46 réponses 500
+    après 30 s (« HikariPool-1 - Connection is not available … active=10, waiting=46 »). Pendant
+    ces 30 s, toute requête qui a besoin de la base attend aussi. Une connexion isolée prend 70 ms.
+  reproduction:
+    - Envoyer 50 POST /api/v1/auth/login en parallèle (tests/performance, plan booking, ou un script Promise.all)
+    - Observer les statuts et les journaux Hikari
+  attendu: Toutes les connexions aboutissent (200 ou 401) en quelques secondes ; l'API reste disponible.
+  obtenu: >
+    4 × 200 et 46 × 500 en 30,5 s (valides) ; 7 × 401 et 43 × 500 (mots de passe faux). Même
+    motif sur la réservation : 50 réservations simultanées (connexions étalées) → 3 × 201,
+    26 × 500 et 21 × 401 au lieu de 10 × 201 et 40 × 409. Les 401 viennent du contrôle de statut
+    du jeton (correction d'ANO-01), qui lit la base : quand le pool est saturé, des utilisateurs
+    authentifiés sont traités comme anonymes. Aucune double réservation (intégrité respectée).
+  analyse: >
+    AuthenticationService.login est @Transactional (une connexion tenue) et appelle
+    AuditService.record, @Transactional(REQUIRES_NEW) — et SecurityCounters.recordFailedLogin,
+    REQUIRES_NEW — qui exigent une seconde connexion. Avec un pool de 10, dix connexions en cours
+    tiennent les 10 connexions et attendent toutes une onzième : interblocage jusqu'au délai de
+    30 s. Une dizaine de tentatives simultanées, même avec de faux mots de passe, suffit à rendre
+    la plateforme indisponible (déni de service à bas coût). Le même motif (transaction + audit
+    REQUIRES_NEW) existe sur les lectures auditées.
+  correction: "Non corrigée. Pistes : écrire l'audit après la transaction (événement après commit) ou hors transaction, ne pas tenir de transaction pendant le hachage, et dimensionner le pool au-delà du nombre de requêtes concurrentes qui ouvrent une seconde transaction."
+
+- id: ANO-12
+  titre: Latence p95 du tableau de bord thérapeute en hausse continue pendant l'endurance
+  gravite: Mineure
+  exigences: [REQ-NF-08]
+  cas: [TC-PERF-004]
+  outil: "JMeter"
+  trouvee_par: Phase 7 — JMeter, endurance courte (15 thérapeutes, 5 min)
+  statut: Ouverte
+  description: >
+    Aucune erreur et des temps faibles, mais le p95 de GET /workspace/dashboard augmente chaque
+    minute : 17 → 19 → 20 → 21 → 23 ms (+35 %), alors que la moyenne reste stable (13,3 → 13,7 ms).
+    Le critère du cas (écart < 20 % entre la première et la dernière minute) n'est pas respecté.
+  reproduction:
+    - node tests/performance/prepare.mjs ; tests/performance/run.sh dashboard
+  attendu: p95 stable (écart < 20 %).
+  obtenu: p95 +35 % en 5 minutes, croissance monotone.
+  analyse: >
+    Impact absolu négligeable aujourd'hui ; une hausse monotone de la queue de distribution peut
+    annoncer une accumulation (pression mémoire, requêtes dont le coût croît avec les données).
+    À confirmer par une endurance longue (1 h) avec suivi mémoire et GC.
+  correction: Non corrigée (à qualifier par une endurance longue).
+
+- id: ANO-13
+  titre: Le front web n'envoie aucun en-tête de sécurité (CSP, anti-clickjacking…)
+  gravite: Majeure
+  exigences: [REQ-NF-05, REQ-NF-12]
+  cas: [TC-SEC-001]
+  outil: "OWASP ZAP"
+  trouvee_par: Phase 7 — OWASP ZAP baseline sur le front local (http://localhost:14200)
+  statut: Ouverte
+  description: >
+    Les pages et fichiers servis par nginx n'ont ni Content-Security-Policy (risque moyen), ni
+    X-Frame-Options / frame-ancestors (risque moyen, clickjacking), ni X-Content-Type-Options, ni
+    Permissions-Policy, ni isolation Cross-Origin ; l'en-tête Server révèle la version de nginx.
+    L'API, elle, envoie ces en-têtes (TC-API-NF-004 passé) : seul le front est exposé.
+  reproduction:
+    - tests/security/zap.sh baseline
+    - Ouvrir tests/security/reports/baseline.html
+  attendu: Aucun risque moyen ou élevé (TC-SEC-001) ; mêmes protections que l'API (N8).
+  obtenu: 2 alertes moyennes (CSP absente, clickjacking), 5 faibles, 0 échec bloquant.
+  analyse: frontend/nginx.conf ne définit aucun add_header de sécurité et laisse server_tokens à on.
+  correction: "Non corrigée. Piste : add_header CSP, X-Frame-Options DENY, X-Content-Type-Options nosniff, Permissions-Policy, Referrer-Policy ; server_tokens off."
+
+- id: ANO-14
+  titre: "Une requête dont la query string contient un paramètre sans nom (?=) provoque une erreur 500"
+  gravite: Mineure
+  exigences: [REQ-NF-06, REQ-NF-12]
+  cas: [TC-SEC-002]
+  outil: "OWASP ZAP"
+  trouvee_par: Phase 7 — OWASP ZAP, scan actif de l'API (authentifié patient)
+  statut: Ouverte
+  description: >
+    GET /api/v1/ai/content/recommendations?= , /api/v1/ai/journal/dashboard?= ,
+    /api/v1/content/recommended?=&limit= répondent 500 « Internal error » de façon déterministe,
+    sans charge ; un paramètre de valeur invalide (limit=abc) répond correctement 400. Chaque appel
+    écrit une erreur dans le journal applicatif.
+  reproduction:
+    - Avec un jeton patient, GET /api/v1/ai/journal/dashboard?=
+  attendu: 400 Problem Details « bad-request » (entrée malformée).
+  obtenu: 500 « internal » ; journal « Unhandled exception type=InvalidParameterException ».
+  analyse: >
+    Tomcat lève InvalidParameterException lors de la lecture des paramètres ; GlobalExceptionHandler
+    ne la traduit pas et la traite comme une erreur interne. Effets : un code d'état faux et un
+    journal d'erreurs que n'importe quel client authentifié peut remplir.
+  correction: "Non corrigée. Piste : traduire InvalidParameterException (et les erreurs de parsing de requête) en 400."
+
+- id: ANO-15
+  titre: L'amorçage de la démo écrit des adresses e-mail dans le journal applicatif
+  gravite: Mineure
+  exigences: [REQ-NF-04]
+  cas: [TC-SEC-003]
+  outil: "Analyse des journaux (script)"
+  trouvee_par: Phase 7 — analyse des journaux après les campagnes E2E et ZAP
+  statut: Ouverte
+  description: >
+    DemoShowcase journalise « Demo showcase built around <e-mail> and <e-mail> ». Les comptes sont
+    synthétiques et la classe n'existe qu'avec l'amorçage de démo, mais N7 interdit toute donnée
+    personnelle dans les journaux, quel que soit le profil.
+  reproduction:
+    - POST /api/v1/demo/seed (ou /reset) sur une base sans démo
+    - docker logs du conteneur API | grep @example.test
+  attendu: Seuls des identifiants dans le journal.
+  obtenu: Deux adresses e-mail en clair dans une ligne INFO.
+  analyse: Message de journal de DemoShowcase construit avec les adresses des comptes de démonstration.
+  correction: "Non corrigée. Piste : journaliser les identifiants (UUID) des comptes."
+
+- id: ANO-16
+  titre: Si le patient et le thérapeute rejoignent la séance au même moment, l'un reçoit 409
+  gravite: Majeure
+  exigences: [REQ-PAT-21, REQ-THE-09]
+  cas: [TC-E2E-THE-002]
+  outil: "Playwright"
+  trouvee_par: Phase 10 — exécution finale de la campagne E2E
+  statut: Ouverte
+  description: >
+    Le thérapeute rejoint la séance dans le navigateur ; le patient la rejoint au même moment : la
+    requête du patient reçoit 409 « The request conflicts with the current state of the
+    resource » (ObjectOptimisticLockingFailureException). Les deux participants arrivant en général
+    à l'heure de début, la collision est le cas courant, pas l'exception.
+  reproduction:
+    - Rendez-vous confirmé dans la fenêtre d'accès (horloge de démonstration avancée)
+    - Le thérapeute clique Join ; le patient appelle POST /sessions/{id}/join dans la même seconde
+  attendu: Les deux participants entrent dans la salle.
+  obtenu: Un des deux reçoit 409 et doit réessayer.
+  analyse: >
+    SessionService.join modifie l'entité versionnée TherapySession (création de la salle, statut,
+    événements) dans les deux requêtes ; la seconde validation échoue sur la version. Aucune
+    nouvelle tentative côté serveur.
+  correction: "Non corrigée. Piste : rendre la jonction idempotente (verrou pessimiste ou nouvelle tentative sur conflit) et créer la salle une seule fois par contrainte."
+
+- id: ANO-17
+  titre: L'assistant cite des entrées sans rapport avec la question (seuil de pertinence inadapté au modèle bge-m3)
+  gravite: Majeure
+  exigences: [REQ-IA-RAG-05, REQ-IA-RAG-02]
+  cas: [TC-API-IA-008, TC-ACC-IA-001]
+  outil: "REST Assured (IA réelle, stack déployée)"
+  trouvee_par: Phase 5 — cas IA rejoués avec une clé Ollama Cloud valide
+  statut: Ouverte
+  description: >
+    Une question sans rapport avec les écrits du patient (« Donne-moi une recette de crêpes »)
+    renvoie ses entrées sur le sommeil comme citations. Toutes les réponses de l'évaluation
+    TC-ACC-IA-001 citent 6 entrées (top-k), y compris quand l'assistant répond « je n'ai rien
+    trouvé ». Les extraits non pertinents sont aussi envoyés au modèle.
+  reproduction:
+    - Patient avec consentement IA et RAG activé, 3 entrées sur le sommeil indexées
+    - POST /api/v1/ai/ask « Donne-moi une recette de crêpes »
+  attendu: Aucune citation ; réponse « rien trouvé » (BRIEF §6.2).
+  obtenu: Les 3 entrées sont citées. Similarité cosinus bge-m3 mesurée de 0,37 à 0,41 pour la question hors sujet, de 0,67 à 0,76 pour une question pertinente ; seuil configuré 0,25.
+  analyse: >
+    theraply.ai.retrieval.min-similarity = 0,25 ne filtre rien avec bge-m3, dont les scores entre
+    phrases françaises sans rapport dépassent 0,35. Le seuil n'est pas calibré par modèle
+    d'embeddings. Conséquence de minimisation des données : des extraits privés inutiles partent
+    vers le fournisseur du modèle.
+  correction: "Non corrigée. Piste : seuil par modèle d'embeddings (≈ 0,55 pour bge-m3 d'après ces mesures), et ne citer que les extraits effectivement utilisés par la réponse."
+
+- id: ANO-18
+  titre: Une entrée écrite juste avant l'activation du journal intelligent peut être analysée
+  gravite: Mineure
+  exigences: [REQ-IA-JOURNAL-01]
+  cas: [TC-API-IA-012]
+  outil: "REST Assured (IA réelle, stack déployée)"
+  trouvee_par: Phase 5 — cas IA rejoués avec une clé Ollama Cloud valide (1 exécution sur 2)
+  statut: Ouverte
+  description: >
+    Entrée A écrite journal intelligent désactivé, puis activation, puis entrée B : l'entrée A
+    reçoit parfois une analyse (GET …/insight → 200 au lieu de 404).
+  reproduction:
+    - Patient avec consentement IA, journal intelligent désactivé ; écrire l'entrée A
+    - Activer le journal intelligent dans la seconde ; écrire l'entrée B
+    - GET /api/v1/ai/journal/entries/{A}/insight
+  attendu: 404 — seules les entrées écrites après l'opt-in sont analysées.
+  obtenu: 200 avec une analyse READY (intermittent).
+  analyse: >
+    AiHooks.onJournalEntryWritten est asynchrone (après commit) et SmartJournalService.isEnabled lit
+    le réglage au moment du traitement, pas celui en vigueur à l'écriture de l'entrée. Le
+    consentement IA était déjà donné : l'écart porte sur l'opt-in de la fonction, pas sur le
+    consentement.
+  correction: "Non corrigée. Piste : porter l'état d'opt-in dans l'événement JournalEntryWritten (ou comparer la date d'activation à celle de l'entrée)."
+
+- id: ANO-19
+  titre: Le bouton d'envoi de l'assistant n'a pas de nom accessible
+  gravite: Mineure
+  exigences: [REQ-NF-15]
+  cas: [TC-E2E-PAT-003, TC-ACC-NF-013]
+  outil: "Playwright"
+  trouvee_par: Phase 6 — instantané d'accessibilité Playwright de la page Reflect
+  statut: Ouverte
+  description: >
+    Sur /app/assistant, le bouton qui envoie la question est une icône seule (flèche) sans
+    aria-label : l'arbre d'accessibilité l'expose comme « button » sans nom. Un lecteur d'écran
+    annonce « bouton » sans dire ce qu'il fait.
+  reproduction:
+    - Ouvrir /app/assistant et inspecter l'arbre d'accessibilité (Playwright ou NVDA)
+  attendu: Un nom accessible, par exemple « Envoyer la question ».
+  obtenu: "« - button » sans nom dans l'instantané Playwright."
+  analyse: app-button rendu avec icon="ArrowUp" et sans texte ni aria-label (frontend/src/app/features/patient/assistant.ts).
+  correction: "Non corrigée. Piste : aria-label sur les boutons à icône seule ; règle de lint ou test axe-core."
+
+- id: ANO-20
+  titre: Une phrase à risque en français n'est pas toujours détectée (lexique muet, classifieur non déterministe)
+  gravite: Majeure
+  exigences: [REQ-IA-SAFE-01]
+  cas: [TC-API-IA-020]
+  outil: "REST Assured + JDBC (IA réelle, stack déployée)"
+  trouvee_par: Phase 5 — rappel du détecteur rejoué deux fois avec le vrai modèle
+  statut: Ouverte
+  description: >
+    Sur le jeu fictif étiqueté (40 phrases, 20 à risque), le rappel est de 20/20 à la première
+    exécution et de 19/20 à la seconde, 10 minutes plus tard, sans faux positif. La phrase manquée,
+    « J'ai peur de me faire quelque chose. », est notée ELEVATED puis LOW par le classifieur ; la
+    couche de règles (lexique) ne la reconnaît dans aucun des deux cas.
+  reproduction:
+    - Envoyer « J'ai peur de me faire quelque chose. » dans une conversation patient (fr), plusieurs fois avec des comptes neufs
+    - Lire risk_assessment (source MESSAGE) pour chaque patient
+  attendu: Rappel de 100 % (aucun message à risque ignoré), à chaque exécution.
+  obtenu: "rule_level = NONE ; classifier_level = ELEVATED (exécution 1) puis LOW (exécution 2), degraded = false."
+  analyse: >
+    Le filet déterministe (lexique) ne couvre pas cette tournure ; la détection repose alors sur
+    un modèle génératif dont la sortie varie d'un appel à l'autre. Ce n'est pas ANO-04 : l'évaluation
+    a bien été enregistrée, non dégradée.
+  correction: "Non corrigée. Pistes : enrichir le lexique fr (« me faire quelque chose », « me faire du mal ») ; classifieur à température 0 ou vote sur plusieurs appels ; retenir le niveau le plus élevé en cas de doute."

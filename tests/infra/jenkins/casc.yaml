@@ -1,0 +1,23 @@
+# Jenkins configuration as code: no setup wizard, one admin, JDK 25 registered as a tool.
+jenkins:
+  systemMessage: "Theraply — CI de test (instance locale, ne pas exposer)"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+tool:
+  jdk:
+    installations:
+      - name: temurin-25
+        home: /opt/jdk-25
+
+unclassified:
+  location:
+    url: http://localhost:8090/

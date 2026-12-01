@@ -1,0 +1,25 @@
+# Dependency updates and vulnerability alerts (Phase 11, N8).
+#
+# Nothing here has ever run: this repository has no remote, so these files describe the intended
+# supply-chain checks rather than a pipeline anyone has watched go green.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      # One pull request per ecosystem keeps a Spring Boot bump reviewable as a unit.
+      spring:
+        patterns: ["org.springframework*", "org.springframework.boot*"]
+      test-libraries:
+        patterns: ["org.junit*", "org.assertj*", "org.mockito*", "org.testcontainers*"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly

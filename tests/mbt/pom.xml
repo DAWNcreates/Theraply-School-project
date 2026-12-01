@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Model-based tests (GraphWalker) for Theraply — TEST_STRATEGY.md §9.
+
+  A separate project on purpose: GraphWalker 4.3.3 (2024) brings its own dependency tree, which must
+  not share a classpath with Spring Boot 4 and the 803 existing tests. These tests drive the running
+  API with REST Assured; nothing here touches the application code.
+
+    tests/mbt/run.sh   (Java 21 in a container; GraphWalker 4.3.3 cannot run on Java 22+)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.theraply.tests</groupId>
+  <artifactId>theraply-mbt</artifactId>
+  <version>1.0.0</version>
+  <name>Theraply — model-based tests</name>
+
+  <properties>
+    <!-- GraphWalker 4.3.3 embeds a GraalVM/Truffle engine that needs Unsafe.ensureClassInitialized,
+         removed after Java 21: this project compiles for and runs on Java 21 (see README). -->
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <graphwalker.version>4.3.3</graphwalker.version>
+    <rest-assured.version>6.0.1</rest-assured.version>
+    <junit.version>6.0.3</junit.version>
+    <allure.version>2.35.5</allure.version>
+    <theraply.apiUrl>http://localhost:8080</theraply.apiUrl>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.graphwalker</groupId>
+      <artifactId>graphwalker-java</artifactId>
+      <version>${graphwalker.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>rest-assured</artifactId>
+      <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>3.27.7</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.qameta.allure</groupId>
+      <artifactId>allure-jupiter</artifactId>
+      <version>${allure.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.6</version>
+        <configuration>
+          <systemPropertyVariables>
+            <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+            <theraply.apiUrl>${theraply.apiUrl}</theraply.apiUrl>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

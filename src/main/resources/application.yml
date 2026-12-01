@@ -1,0 +1,218 @@
+spring:
+  application:
+    name: theraply
+  profiles:
+    default: demo
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/theraply}
+    username: ${DB_USER:theraply}
+    password: ${DB_PASSWORD:theraply}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  mvc:
+    problemdetails:
+      enabled: true
+  modulith:
+    events:
+      republish-outstanding-events-on-restart: true
+
+server:
+  shutdown: graceful
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Defaults below are for demo/dev/test only; the prod profile overrides them and
+# ProductionSafetyGuard refuses to start prod if any dev-only component is active.
+theraply:
+  demo:
+    seeding-enabled: false
+  crypto:
+    provider: dev
+  security:
+    jwt:
+      source: dev
+      issuer: theraply
+      access-token-ttl: 15m
+    cors:
+      allowed-origins: []
+  audit:
+    ip-hash-salt: ""
+  identity:
+    minimum-age: 18            # TODO(legal-review): jurisdiction-specific (docs/OPEN_QUESTIONS.md)
+    refresh-token-ttl: 30d
+    otp-ttl: 10m
+    otp-resend-cooldown: 60s
+    terms-version: 2026-01-terms
+    privacy-version: 2026-01-privacy
+    bootstrap-admin:
+      email: ${THERAPLY_ADMIN_EMAIL:}
+      password: ${THERAPLY_ADMIN_PASSWORD:}
+  care:
+    # Pre-ticked in the client only; the patient confirms explicitly and what they send is stored.
+    default-scopes: [INTAKE, GOALS]
+  matching:
+    top-n: 5
+    # Must sum to 1 (validated at startup). A factor that cannot be computed for a patient is
+    # dropped from that run and its weight is shared out among the rest.
+    # TODO(product): these are a starting point, not a tuned set — see docs/OPEN_QUESTIONS.md.
+    weights:
+      CONCERNS: 0.30
+      APPROACHES: 0.15
+      LANGUAGE: 0.15
+      AVAILABILITY: 0.10          # inapplicable until scheduling exists (Phase 4)
+      PRICE: 0.10
+      STYLE_AND_CULTURE: 0.05
+      SEMANTIC: 0.15              # inapplicable until an EmbeddingPort adapter exists (Phase 10)
+  scheduling:
+    min-notice: 12h           # how far ahead a session must be booked
+    cancellation-window: 24h  # how late a patient may still cancel
+    max-reschedules: 3
+    booking-horizon: 120d     # how far ahead slots and series occurrences are offered
+    max-slot-days: 62         # widest window one slot query may request
+  messaging:
+    max-attachment-bytes: 20971520   # 20 MiB
+    max-message-length: 8000
+    page-size: 50
+    max-search-results: 100
+    min-search-query-length: 2
+    storage-directory: ./target/attachments
+    # An allowlist, never a blocklist: a blocklist is a list of the attacks someone thought of.
+    allowed-mime-types:
+      - image/jpeg
+      - image/png
+      - image/webp
+      - application/pdf
+      - audio/mpeg
+      - audio/mp4
+      - audio/ogg
+      - audio/webm
+  sessions:
+    join-window: 15m     # how early the room opens
+    grace-period: 15m    # no-show threshold, and slack for a session that overruns
+  safety:
+    # Demo shows the seeded PLACEHOLDER resources so the pipeline is visible. Production must set
+    # this false; SafetyProductionCheck refuses to start otherwise.
+    serve-unverified-resources: true
+    default-country: FR
+    # Journals are private unless shared (N3): a journal-triggered escalation reaches the review
+    # queue but does not tell the therapist. docs/OPEN_QUESTIONS.md #21.
+    notify-therapist-for-journal: false
+    # The escalation policy is the brief's own table (section 6.4) until clinicians design it.
+    # TODO(clinical-review) - docs/OPEN_QUESTIONS.md #10.
+    escalation:
+      ELEVATED: { show-resources: true, notify-therapist: true, open-incident: false, block-ai: false, urgent: false }
+      HIGH: { show-resources: true, notify-therapist: true, open-incident: true, block-ai: true, urgent: false }
+      IMMINENT: { show-resources: true, notify-therapist: true, open-incident: true, block-ai: true, urgent: true }
+  ai:
+    # Which model answers which use case. Names are configuration because they change faster than
+    # this file does; confirm the current ones in Anthropic's documentation before production use.
+    models:
+      RAG: claude-sonnet-5
+      JOURNAL_INSIGHT: claude-haiku-4-5-20251001
+      SAFETY_CLASSIFIER: claude-haiku-4-5-20251001
+    max-output-tokens:
+      # Sonnet 5 thinks by default and thinking counts toward this cap; 700 left no room to answer.
+      RAG: 4000
+      JOURNAL_INSIGHT: 400
+      SAFETY_CLASSIFIER: 200
+    timeout: 30s
+    # A model call is the only thing in the product that costs money per use. A rate limit stops a
+    # burst; this stops a slow, expensive month.
+    daily-call-budget:
+      RAG: 50
+      JOURNAL_INSIGHT: 30
+      SAFETY_CLASSIFIER: 500
+    retrieval:
+      top-k: 6
+      # Below this an excerpt is not relevant, and "I found nothing" is the honest answer.
+      min-similarity: 0.25
+      max-excerpt-chars: 1200
+    chunk:
+      target-words: 280
+      overlap-words: 40
+  analytics:
+    # N9: any non-zero count below this is withheld rather than shown.
+    suppression-threshold: 5
+    retention-weeks: 12
+    snapshot-cron: "0 20 2 * * *"
+  billing:
+    # The business model is undecided (section 5.14), so the baseline is configuration.
+    # It grants what a person needs to be in therapy; paid plans add the extras.
+    # TODO(product): narrow this when the model is decided — docs/OPEN_QUESTIONS.md #20.
+    baseline-features: [MESSAGING, SESSIONS, SELF_CARE]
+    # N13: if the entitlement lookup itself fails, human contact still works.
+    fail-open-features: [MESSAGING, SESSIONS]
+  workspace:
+    attention:
+      # Thresholds are placeholders: what counts as a worrying decline is a clinical judgment.
+      # TODO(clinical-review) — docs/OPEN_QUESTIONS.md #13.
+      no-check-in-for: 7d
+      no-contact-for: 14d
+      mood-decline-samples: 4
+      mood-decline-drop: 3
+  notifications:
+    reminders:
+      lead-times: [24h, 1h]
+      batch-size: 200
+  rate-limit:
+    buckets:
+      auth: { capacity: 20, window: 5m }
+      otp: { capacity: 5, window: 15m }
+      otp-verify: { capacity: 10, window: 15m }
+      # A run scores the whole directory and will call a paid embedding provider.
+      matching: { capacity: 30, window: 5m }
+      # Booking writes to a constrained table; a series can write many rows at once.
+      booking: { capacity: 60, window: 5m }
+      # Unauthenticated: the only defence against someone walking token values is the token
+      # itself, so the bucket is per IP and deliberately tight.
+      calendar-feed: { capacity: 60, window: 5m }
+      messaging: { capacity: 120, window: 1m }
+      # Search is the most expensive read in the module; a short query scans a whole thread.
+      messaging-search: { capacity: 30, window: 1m }
+      attachment-upload: { capacity: 20, window: 5m }
+      billing: { capacity: 30, window: 5m }
+      # Reports can be used to harass; a generous but finite allowance per user.
+      reports: { capacity: 20, window: 1h }
+      # A model call costs money and takes seconds; this is per user, not per IP.
+      ai: { capacity: 20, window: 5m }
+      # An export reads every module at once; erasure is irreversible. Both are rare by nature.
+      export: { capacity: 5, window: 1h }
+      # Unauthenticated, so per IP and deliberately generous: providers retry hard.
+      billing-webhook: { capacity: 300, window: 1m }

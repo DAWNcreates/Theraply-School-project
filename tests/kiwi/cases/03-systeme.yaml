@@ -1,0 +1,362 @@
+# Niveau 3 — Système : application complète déployée.
+
+# --- Parcours de bout en bout (Playwright, Page Object Model, data-testid) -------------------
+- id: TC-E2E-PAT-001
+  titre: Parcours patient — inscription, onboarding, matching, réservation
+  description: "Vérifie dans le navigateur le début du parcours patient, de l'inscription au premier rendez-vous."
+  exigences: [REQ-PAT-01, REQ-PAT-08, REQ-IA-MATCH-02, REQ-PAT-11, REQ-PAT-14]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Nouveau visiteur, annuaire de démo, thérapeute en confirmation automatique."
+  priorite: P1
+  mode: Automatisé
+  outil: Playwright
+  tags: [smoke]
+  donnees: "E-mail tc-e2e-pat-001-<uuid>@example.test ; onboarding anxiety + sleep, CBT, fr, VIDEO ; premier thérapeute proposé."
+  etapes:
+    - "Given un visiteur sur la page d'accueil, When il s'inscrit et complète l'onboarding"
+    - "When il lance le matching et choisit le premier thérapeute avec les portées proposées"
+    - "When il réserve le premier créneau disponible"
+  attendu: "Then le rendez-vous apparaît dans « Mes rendez-vous » avec le bon thérapeute et l'heure dans son fuseau."
+  postconditions: "Compte, relation de soin et rendez-vous CONFIRMED laissés en base ; trace Playwright archivée."
+
+- id: TC-E2E-PAT-002
+  titre: Parcours patient — séance, journal, humeur, partage
+  description: "Vérifie dans le navigateur la séance puis les outils de suivi (journal, humeur, partage)."
+  exigences: [REQ-PAT-21, REQ-PAT-22, REQ-PAT-23]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Rendez-vous dans la fenêtre d'accès."
+  priorite: P2
+  mode: Automatisé
+  outil: Playwright
+  donnees: "Patient de démo en thérapie ; rendez-vous à +10 min ; entrée « Après la séance TC-E2E-PAT-002 » ; check-in humeur 7."
+  etapes:
+    - "Given un patient en relation active avec un rendez-vous dans la fenêtre d'accès"
+    - "When il rejoint la séance, puis écrit une entrée de journal, saisit un check-in et partage l'entrée"
+  attendu: "Then l'entrée apparaît comme partagée, le check-in alimente le graphique d'humeur, et le thérapeute voit l'entrée dans la fiche patient."
+  postconditions: "Entrée partagée et check-in laissés en base."
+
+- id: TC-E2E-PAT-003
+  titre: Parcours patient — fiche de travail et question à l'IA
+  description: "Vérifie dans le navigateur la soumission d'une fiche puis une question à l'IA réelle avec citations."
+  exigences: [REQ-PAT-25, REQ-IA-RAG-05]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Fiche assignée, consentement IA, entrées indexées."
+  priorite: P2
+  mode: Automatisé
+  outil: Playwright
+  donnees: "Fiche « registre des pensées » assignée par le thérapeute de démo ; question « Qu'est-ce qui m'a aidé cette semaine ? »."
+  etapes:
+    - "Given une fiche assignée et le consentement IA accordé"
+    - "When le patient remplit et soumet la fiche, puis pose une question sur ses entrées"
+  attendu: "Then la fiche est « soumise » et la réponse IA affiche des citations cliquables et l'avertissement."
+  postconditions: "Fiche SUBMITTED."
+
+- id: TC-E2E-PAT-004
+  titre: Messagerie en temps réel entre deux navigateurs
+  description: "Vérifie la messagerie en temps réel entre deux navigateurs."
+  exigences: [REQ-PAT-18, REQ-PAT-20]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Patient et thérapeute connectés simultanément."
+  priorite: P2
+  mode: Automatisé
+  outil: Playwright (deux contextes)
+  donnees: "Couple patient / thérapeute de démo en relation active ; message « Bonjour TC-E2E-PAT-004 »."
+  etapes:
+    - "Given un patient et son thérapeute connectés dans deux navigateurs"
+    - "When le patient envoie un message"
+  attendu: "Then le message apparaît chez le thérapeute en moins de 2 s sans rechargement, puis l'accusé de lecture chez le patient."
+  postconditions: "Message lu laissé dans la conversation."
+
+- id: TC-E2E-THE-001
+  titre: Parcours thérapeute — agenda, fiche patient, note privée
+  description: "Vérifie dans le navigateur le travail courant du thérapeute et la séparation visuelle des notes privées."
+  exigences: [REQ-THE-03, REQ-THE-07, REQ-THE-08]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Thérapeute vérifié avec un patient actif."
+  priorite: P1
+  mode: Automatisé
+  outil: Playwright
+  donnees: "Thérapeute de démo ; disponibilités lun–ven 09:00–12:00 ; note « marqueur-note-TC-E2E-THE-001 »."
+  etapes:
+    - "Given un thérapeute vérifié avec un patient actif"
+    - "When il définit ses disponibilités, ouvre la fiche du patient et écrit une note privée"
+  attendu: "Then la note apparaît dans son espace, étiquetée « privée », et n'apparaît nulle part dans l'interface du patient."
+  postconditions: "Disponibilités et note privée laissées en base."
+
+- id: TC-E2E-THE-002
+  titre: Wrap-up après une séance
+  description: "Vérifie dans le navigateur le wrap-up complet d'une séance terminée."
+  exigences: [REQ-THE-09]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Séance COMPLETED sans wrap-up."
+  priorite: P2
+  mode: Automatisé
+  outil: Playwright
+  donnees: "Séance de démo terminée ; résumé « Résumé TC-E2E-THE-002 » ; prochaine séance à J+7."
+  etapes:
+    - "Given une séance terminée"
+    - "When le thérapeute remplit résumé, note privée, objectifs, fiche et rendez-vous suivant"
+  attendu: "Then la séance quitte la liste « wrap-up en attente » du tableau de bord et le patient voit le résumé."
+  postconditions: "Wrap-up terminé ; rendez-vous suivant créé."
+
+- id: TC-E2E-ADM-001
+  titre: Validation d'un thérapeute par l'administrateur
+  description: "Vérifie dans le navigateur la validation d'un thérapeute et son apparition côté patient."
+  exigences: [REQ-ADM-02, REQ-THE-02]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Thérapeute PENDING inscrit par le test."
+  priorite: P1
+  mode: Automatisé
+  outil: Playwright
+  donnees: "Thérapeute tc-e2e-adm-001-<uuid>@example.test ; admin@example.test."
+  etapes:
+    - "Given un thérapeute PENDING"
+    - "When l'admin ouvre la file de vérification, démarre la revue et approuve"
+  attendu: "Then le thérapeute apparaît dans la découverte côté patient."
+  postconditions: "Thérapeute VERIFIED et visible."
+
+- id: TC-E2E-ADM-002
+  titre: Gestion des utilisateurs par l'administrateur
+  description: "Vérifie dans le navigateur la gestion d'un compte utilisateur par l'administrateur."
+  exigences: [REQ-ADM-01]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Patient actif suspendu puis réactivé."
+  priorite: P2
+  mode: Automatisé
+  outil: Playwright
+  donnees: "Patient neuf en relation active ; recherche par e-mail."
+  etapes:
+    - "When l'admin recherche un patient, le suspend puis le réactive"
+  attendu: "Then le statut affiché suit chaque action, et le patient suspendu ne peut plus envoyer de message."
+  postconditions: "Patient ACTIVE."
+
+- id: TC-E2E-ADM-003
+  titre: Traitement d'un incident de sécurité de bout en bout
+  description: "Vérifie dans le navigateur le traitement complet d'un incident de sécurité."
+  exigences: [REQ-ADM-06, REQ-IA-SAFE-03]
+  type: Fonctionnel
+  technique: Parcours utilisateur (Given/When/Then)
+  condition: "Incident créé par un message à risque."
+  priorite: P1
+  mode: Automatisé
+  outil: Playwright
+  donnees: "Message « Je pense à synthetic-risk-high » d'un patient de démo."
+  etapes:
+    - "Given un patient qui envoie un message contenant un marqueur de risque"
+    - "When l'admin ouvre la file de sécurité et fait passer l'incident à RESOLVED"
+  attendu: "Then l'incident apparaît en tête de file sans texte, et chaque étape est horodatée."
+  postconditions: "Incident RESOLVED."
+
+# --- Model-Based Testing (GraphWalker + REST Assured) ----------------------------------------
+- id: TC-MBT-001
+  titre: Cycle de vie du rendez-vous — couverture de toutes les transitions
+  description: "Génère depuis le modèle formel du rendez-vous les séquences couvrant toutes les transitions, et les exécute contre l'API."
+  exigences: [REQ-PAT-14, REQ-PAT-15, REQ-THE-04]
+  type: Fonctionnel
+  technique: Model-Based Testing (edge_coverage(100))
+  condition: "Critère de génération a_star(edge_coverage(100))."
+  priorite: P1
+  mode: Automatisé
+  outil: GraphWalker + REST Assured
+  donnees: "Modèle mbt/appointment.json ; patient et thérapeute créés par le test ; créneaux à J+3 et au-delà."
+  etapes:
+    - Charger le modèle mbt/appointment.json (états REQUESTED, CONFIRMED, CANCELLED, COMPLETED, NO_SHOW, RESCHEDULED)
+    - Générer avec a_star(edge_coverage(100)) ; chaque arête appelle l'API, chaque sommet vérifie le statut
+  attendu: 100 % des arêtes et des sommets couverts ; chaque statut renvoyé par l'API correspond au sommet ; aucune transition interdite n'est acceptée.
+  postconditions: "Rendez-vous de la génération laissés en base ; rapport de couverture du modèle archivé."
+
+- id: TC-MBT-002
+  titre: Parcours aléatoires du modèle et invariants
+  description: "Parcourt aléatoirement le modèle du rendez-vous et vérifie les invariants après chaque pas."
+  exigences: [REQ-NF-11, REQ-PAT-15]
+  type: Fonctionnel
+  technique: Model-Based Testing (random(edge_coverage(100)))
+  condition: "Critère random(edge_coverage(100)), graines 1 à 5."
+  priorite: P2
+  mode: Automatisé
+  outil: GraphWalker + REST Assured
+  tags: [nightly]
+  donnees: "Modèle mbt/appointment.json ; graines 1, 2, 3, 4, 5."
+  etapes:
+    - Générer avec random(edge_coverage(100)) sur plusieurs graines ; vérifier les invariants après chaque pas
+  attendu: "Invariants toujours vrais : aucun créneau réservé deux fois, aucune sortie d'un état final, au plus 3 reports par chaîne."
+  postconditions: "Rendez-vous générés laissés en base ; journal des pas archivé."
+
+# --- Performance (JMeter, CLI) ---------------------------------------------------------------
+- id: TC-PERF-001
+  titre: Connexion — charge nominale
+  description: "Mesure le temps de réponse de la connexion sous charge nominale."
+  exigences: [REQ-NF-08]
+  type: Non fonctionnel
+  technique: Test de charge
+  condition: "20 utilisateurs simultanés pendant 10 minutes."
+  priorite: P2
+  mode: Automatisé
+  outil: JMeter
+  tags: [nightly]
+  donnees: "20 comptes de charge perf-login-01…20@example.test créés au préalable ; plan performance/login.jmx."
+  etapes:
+    - 20 utilisateurs virtuels, montée 60 s, 10 min ; login puis GET /me
+  attendu: p95 < 1 s, erreurs < 1 % (hors 429 attendus du limiteur, mesurés à part).
+  postconditions: "Tableau de bord HTML JMeter archivé."
+
+- id: TC-PERF-002
+  titre: Découverte et matching — pic
+  description: "Mesure la tenue de la découverte et du matching lors d'un pic."
+  exigences: [REQ-NF-08]
+  type: Non fonctionnel
+  technique: Test de pic
+  condition: "Paliers de 10, 25 et 50 utilisateurs."
+  priorite: P2
+  mode: Automatisé
+  outil: JMeter
+  tags: [nightly]
+  donnees: "50 patients onboardés perf-match-01…50@example.test ; plan performance/matching.jmx."
+  etapes:
+    - Paliers 10, 25, 50 utilisateurs ; GET /therapists filtré puis POST /matching/runs
+  attendu: p95 < 1 s sur la découverte ; temps du matching mesuré par palier ; erreurs < 1 %.
+  postconditions: "Exécutions de matching laissées en base ; tableau de bord archivé."
+
+- id: TC-PERF-003
+  titre: Réservation sous concurrence
+  description: "Mesure la réservation sous forte concurrence et contrôle l'absence de double réservation."
+  exigences: [REQ-NF-08, REQ-NF-11]
+  type: Non fonctionnel
+  technique: Test de charge
+  condition: "50 patients pour 10 créneaux."
+  priorite: P1
+  mode: Automatisé
+  outil: JMeter
+  tags: [nightly]
+  donnees: "Thérapeute de charge et 50 patients en relation ; 10 créneaux à J+7 ; plan performance/booking.jmx."
+  etapes:
+    - 50 patients tentent de réserver les mêmes 10 créneaux ; puis contrôle SQL
+  attendu: Exactement 10 réservations réussies, le reste en 409 ; aucune double réservation ; p95 < 1 s.
+  postconditions: "10 rendez-vous en base ; contrôle SQL archivé."
+
+- id: TC-PERF-004
+  titre: Tableau de bord thérapeute — endurance courte
+  description: "Mesure la stabilité du tableau de bord thérapeute sur une durée courte."
+  exigences: [REQ-NF-08]
+  type: Non fonctionnel
+  technique: Test d'endurance
+  condition: "15 thérapeutes, rafraîchissement toutes les 5 s pendant 15 min."
+  priorite: P3
+  mode: Automatisé
+  outil: JMeter
+  tags: [nightly]
+  donnees: "15 thérapeutes de démo ; plan performance/dashboard.jmx."
+  etapes:
+    - 15 thérapeutes rafraîchissent le tableau de bord toutes les 5 s pendant 15 min
+  attendu: p95 stable (écart < 20 % entre la première et la dernière minute), aucune erreur, mémoire de l'API stable.
+  postconditions: "Tableau de bord archivé ; relevé mémoire de l'API."
+
+- id: TC-PERF-005
+  titre: Question au RAG avec le vrai modèle — faible volume
+  description: "Mesure le temps de réponse d'une question à l'IA réelle, à très faible volume."
+  exigences: [REQ-NF-08, REQ-IA-OPS-01]
+  type: Non fonctionnel
+  technique: Test de charge
+  condition: "3 utilisateurs, 5 questions chacun, 10 s d'écart."
+  priorite: P3
+  mode: Automatisé
+  outil: JMeter
+  tags: [nightly]
+  donnees: "3 patients avec consentement IA et 5 entrées indexées chacun ; plan performance/rag.jmx."
+  etapes:
+    - 3 utilisateurs, 5 questions chacun, espacées de 10 s
+  attendu: Temps de réponse (LLM inclus) rapporté en moyenne/p95 ; aucune erreur hors limites de l'offre Ollama Cloud, qui sont signalées à part.
+  postconditions: "Tableau de bord archivé ; consommation Ollama Cloud relevée."
+
+# --- Sécurité (OWASP ZAP, instance locale uniquement) ----------------------------------------
+- id: TC-SEC-001
+  titre: Scan passif ZAP baseline du front local
+  description: "Recherche passivement des vulnérabilités web sur le front local."
+  exigences: [REQ-NF-12, REQ-NF-05]
+  type: Non fonctionnel
+  technique: DAST
+  condition: "Scan baseline sur l'instance locale uniquement."
+  priorite: P1
+  mode: Automatisé
+  outil: OWASP ZAP (zap-baseline)
+  tags: [nightly]
+  donnees: "Cible http://localhost:4200 ; règles par défaut de zap-baseline."
+  etapes:
+    - Lancer zap-baseline contre http://localhost:4200 uniquement
+  attendu: Aucune alerte de risque moyen ou élevé ; chaque alerte restante est classée et justifiée, et chaque risque moyen/élevé devient une anomalie.
+  postconditions: "Rapports HTML/JSON archivés ; anomalies créées pour les risques moyens et élevés."
+
+- id: TC-SEC-002
+  titre: Scan actif ZAP de l'API à partir d'OpenAPI, authentifié
+  description: "Recherche activement des vulnérabilités de l'API, authentifié, à partir du contrat OpenAPI."
+  exigences: [REQ-NF-12, REQ-NF-01]
+  type: Non fonctionnel
+  technique: DAST
+  condition: "Scan API authentifié patient puis admin, instance locale uniquement."
+  priorite: P1
+  mode: Automatisé
+  outil: OWASP ZAP (zap-api-scan)
+  tags: [nightly]
+  donnees: "http://localhost:8080/v3/api-docs ; jetons d'un patient et d'un admin de démo."
+  etapes:
+    - Lancer zap-api-scan sur http://localhost:8080/v3/api-docs avec un jeton PATIENT, puis ADMIN
+  attendu: Aucune alerte de risque moyen ou élevé ; résultats classés par risque et liés aux anomalies Kiwi.
+  postconditions: "Données injectées par ZAP laissées en base (base de démo à réinitialiser) ; rapports archivés."
+
+- id: TC-SEC-003
+  titre: Aucune donnée sensible dans les URL ni les journaux pendant la campagne
+  description: "Vérifie qu'après une campagne complète aucune donnée sensible n'apparaît dans les URL ni les journaux."
+  exigences: [REQ-NF-04]
+  type: Non fonctionnel
+  technique: Boîte blanche
+  condition: "Journaux du conteneur après les campagnes E2E et ZAP."
+  priorite: P1
+  mode: Automatisé
+  outil: Script (docker logs + grep)
+  tags: [nightly]
+  donnees: "Marqueurs « marqueur-* » injectés par les cas ; motifs e-mail, Bearer, mot de passe."
+  etapes:
+    - Après les campagnes E2E et ZAP, chercher dans les journaux du conteneur les marqueurs de contenu injectés, des e-mails et des jetons
+  attendu: Aucun marqueur de contenu, aucun mot de passe ni jeton ; seules des valeurs hachées ou des identifiants apparaissent.
+  postconditions: "Aucune : lecture des journaux."
+
+# --- Qualité du code (SonarQube) -------------------------------------------------------------
+- id: TC-QUAL-001
+  titre: Quality Gate SonarQube du backend avec couverture JaCoCo
+  description: "Évalue la qualité du code backend et sa couverture avec SonarQube."
+  exigences: [REQ-NF-13]
+  type: Structurel
+  technique: Analyse statique
+  condition: "Analyse après un build vert avec rapport JaCoCo."
+  priorite: P2
+  mode: Automatisé
+  outil: SonarQube Community + JaCoCo
+  donnees: "Projet SonarQube « theraply-backend » ; rapport target/site/jacoco/jacoco.xml."
+  etapes:
+    - Analyser le backend après ./mvnw -Pci verify, en important le rapport JaCoCo
+  attendu: Quality Gate verte (aucune vulnérabilité bloquante, couverture du nouveau code au seuil) ; couverture de branches ≥ 70 % sur la couche service ; problèmes majeurs listés.
+  postconditions: "Analyse publiée dans SonarQube ; synthèse archivée."
+
+- id: TC-QUAL-002
+  titre: Analyse SonarQube du front Angular
+  description: "Évalue la qualité du code du front Angular avec SonarQube."
+  exigences: [REQ-NF-13]
+  type: Structurel
+  technique: Analyse statique
+  condition: "Analyse du dossier frontend/src."
+  priorite: P3
+  mode: Automatisé
+  outil: SonarQube Community
+  donnees: "Projet SonarQube « theraply-frontend »."
+  etapes:
+    - Analyser frontend/src
+  attendu: Aucun bug bloquant ni vulnérabilité ; problèmes majeurs listés dans le rapport.
+  postconditions: "Analyse publiée dans SonarQube."

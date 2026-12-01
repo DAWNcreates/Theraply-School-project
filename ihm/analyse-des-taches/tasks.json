@@ -1,0 +1,3181 @@
+{
+  "project": {
+    "name": "Theraply",
+    "tagline": "Votre paix, notre priorité.",
+    "source": "Analyse des tâches et décomposition par profil utilisateur (section 5)"
+  },
+  "priorities": [
+    {
+      "level": "Critique",
+      "criterion": "Action indispensable à la sécurité ou à la gestion d'une crise.",
+      "interface": "Accès immédiat, visibilité permanente et parcours court."
+    },
+    {
+      "level": "Haute",
+      "criterion": "Fonctionnalité nécessaire à l'utilisation principale de la plateforme.",
+      "interface": "Accès direct depuis le tableau de bord ou la navigation principale."
+    },
+    {
+      "level": "Moyenne",
+      "criterion": "Fonctionnalité utile au suivi et à la gestion courante.",
+      "interface": "Accessible depuis l'espace personnel ou les pages concernées."
+    },
+    {
+      "level": "Basse",
+      "criterion": "Fonctionnalité secondaire ou rarement utilisée.",
+      "interface": "Accessible depuis les paramètres ou des menus complémentaires."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "ref": "5.1.1",
+      "type": "profil",
+      "title": "Patient",
+      "description": "Le patient est l'utilisateur qui recherche un accompagnement psychologique à distance. Ses tâches couvrent l'accès à la plateforme, la recherche d'un professionnel, la gestion des rendez-vous, le suivi des consultations et l'accès aux ressources d'assistance.",
+      "parent": null,
+      "source": "§ 5.1.1, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "dashboard": [
+        "Prochain rendez-vous",
+        "Accès à la recherche",
+        "Historique des séances",
+        "Notifications",
+        "Accès visible au chatbot et aux ressources d'urgence"
+      ]
+    },
+    {
+      "id": "T1.1",
+      "ref": "Module 1",
+      "type": "module",
+      "title": "Authentification et compte",
+      "group": "A. Gestion du compte et des préférences",
+      "description": "permettre au patient d'accéder à un espace personnel sécurisé.",
+      "parent": "T1",
+      "source": "§ 5.1.1 A, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "objective": "permettre au patient d'accéder à un espace personnel sécurisé.",
+      "useCases": [
+        "Créer un compte",
+        "Se connecter et se déconnecter",
+        "Modifier ses informations personnelles",
+        "Gérer ses préférences de notification"
+      ]
+    },
+    {
+      "id": "T1.1.1",
+      "ref": "A1",
+      "type": "tache",
+      "title": "Créer un compte",
+      "description": "Saisir les informations requises, accepter les conditions d'utilisation et créer un compte personnel.",
+      "frequency": "Unique",
+      "priority": "Haute",
+      "parent": "T1.1",
+      "source": "§ 5.1.1 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-A1",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "5a. Une information est incomplète ou invalide : le système signale le champ concerné et le visiteur corrige sa saisie (retour à l'étape 3)."
+        ],
+        "exceptions": [
+          "4a. Le visiteur refuse les conditions d'utilisation : le compte n'est pas créé.",
+          "5b. Un compte existe déjà avec cette adresse : la création est refusée et le système propose de se connecter."
+        ],
+        "preconditions": [
+          "Le visiteur n'est pas connecté.",
+          "Aucun compte n'existe encore avec son adresse."
+        ],
+        "postconditions": [
+          "Un compte patient personnel est créé.",
+          "L'acceptation des conditions d'utilisation est enregistrée.",
+          "Le patient peut se connecter à son espace personnel."
+        ],
+        "nominal": [
+          {
+            "text": "Le visiteur choisit de créer un compte."
+          },
+          {
+            "text": "Le système affiche le formulaire d'inscription."
+          },
+          {
+            "text": "Le visiteur saisit les informations requises."
+          },
+          {
+            "text": "Le visiteur accepte les conditions d'utilisation."
+          },
+          {
+            "text": "Le système vérifie les informations saisies."
+          },
+          {
+            "text": "Le système crée le compte et confirme l'inscription."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.1.2",
+      "ref": "A2",
+      "type": "tache",
+      "title": "Se connecter",
+      "description": "S'authentifier avec ses identifiants et accéder à son espace personnel.",
+      "frequency": "À chaque visite",
+      "priority": "Haute",
+      "parent": "T1.1",
+      "source": "§ 5.1.1 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-A2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [],
+        "exceptions": [
+          "3a. Les identifiants sont incorrects : l'accès est refusé avec un message qui ne précise pas quel champ est erroné.",
+          "3b. Les tentatives échouées se répètent : le système bloque temporairement la connexion."
+        ],
+        "preconditions": [
+          "Le patient possède un compte.",
+          "Le patient n'est pas déjà connecté."
+        ],
+        "postconditions": [
+          "Une session sécurisée est ouverte.",
+          "Le patient accède à son espace personnel."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre la page de connexion."
+          },
+          {
+            "text": "Il saisit ses identifiants."
+          },
+          {
+            "text": "Le système vérifie les identifiants."
+          },
+          {
+            "text": "Le système ouvre une session sécurisée."
+          },
+          {
+            "text": "Le système affiche l'espace personnel du patient."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.1.3",
+      "ref": "A3",
+      "type": "tache",
+      "title": "Gérer son profil",
+      "description": "Modifier ses informations personnelles et ses préférences.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T1.1",
+      "source": "§ 5.1.1 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-A3",
+        "nature": "abstrait"
+      }
+    },
+    {
+      "id": "T1.1.4",
+      "ref": "A4",
+      "type": "tache",
+      "title": "Configurer les notifications",
+      "description": "Choisir les préférences de rappel et de notification.",
+      "frequency": "Rare",
+      "priority": "Moyenne",
+      "parent": "T1.1",
+      "source": "§ 5.1.1 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-A4",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "3a. Le patient désactive tous les rappels : le système l'informe qu'il ne recevra plus de rappel de séance avant de valider."
+        ],
+        "exceptions": [
+          "4a. L'enregistrement échoue : les préférences précédentes sont conservées et un message d'erreur est affiché."
+        ],
+        "preconditions": [
+          "Le patient est connecté."
+        ],
+        "postconditions": [
+          "Les préférences de rappel et de notification sont enregistrées et appliquées aux prochains envois."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre ses paramètres de notification."
+          },
+          {
+            "text": "Le système affiche les préférences actuelles."
+          },
+          {
+            "text": "Le patient choisit les rappels et les canaux souhaités."
+          },
+          {
+            "text": "Il enregistre ses choix."
+          },
+          {
+            "text": "Le système confirme l'enregistrement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.1.5",
+      "ref": "A5",
+      "type": "tache",
+      "title": "Se déconnecter",
+      "description": "Fermer sa session de manière sécurisée.",
+      "frequency": "À chaque fin de session",
+      "priority": "Haute",
+      "parent": "T1.1",
+      "source": "§ 5.1.1 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-A5",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "1a. La session expire après une période d'inactivité : le système la ferme automatiquement."
+        ],
+        "exceptions": [
+          "2a. Le réseau est indisponible : la session est fermée sur l'appareil et invalidée dès le retour de la connexion."
+        ],
+        "preconditions": [
+          "Le patient est connecté."
+        ],
+        "postconditions": [
+          "La session est fermée.",
+          "L'espace personnel n'est plus accessible sans nouvelle connexion."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient choisit « Se déconnecter »."
+          },
+          {
+            "text": "Le système ferme la session."
+          },
+          {
+            "text": "Le système affiche la page d'accueil."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.2",
+      "ref": "Module 2",
+      "type": "module",
+      "title": "Recherche et découverte des thérapeutes",
+      "group": "B. Recherche et sélection d'un thérapeute",
+      "description": "aider le patient à identifier le professionnel qui correspond à ses besoins.",
+      "parent": "T1",
+      "source": "§ 5.1.1 B, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "objective": "aider le patient à identifier le professionnel qui correspond à ses besoins.",
+      "useCases": [
+        "Rechercher un thérapeute",
+        "Consulter un profil professionnel",
+        "Vérifier le statut de validation",
+        "Consulter les tarifs et les disponibilités"
+      ]
+    },
+    {
+      "id": "T1.2.1",
+      "ref": "B1",
+      "type": "tache",
+      "title": "Rechercher un thérapeute",
+      "description": "Rechercher un professionnel selon les critères souhaités.",
+      "frequency": "Occasionnelle",
+      "priority": "Haute",
+      "parent": "T1.2",
+      "source": "§ 5.1.1 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-B1",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "4a. Aucun résultat : le système propose d'élargir les critères."
+        ],
+        "exceptions": [
+          "3a. Le service de recherche est indisponible : un message invite le patient à réessayer."
+        ],
+        "preconditions": [
+          "Le patient accède à la plateforme ; l'authentification n'est exigée qu'avant la confirmation d'une réservation."
+        ],
+        "postconditions": [
+          "Une liste de thérapeutes correspondant aux critères est affichée."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre la page de recherche."
+          },
+          {
+            "text": "Il lance la recherche à partir de son questionnaire d'accueil."
+          },
+          {
+            "text": "Le système recherche les thérapeutes dont le profil est validé."
+          },
+          {
+            "text": "Le système affiche les résultats."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.2.2",
+      "ref": "B2",
+      "type": "tache",
+      "title": "Consulter les profils",
+      "description": "Examiner les qualifications, les approches thérapeutiques, les langues parlées et les tarifs.",
+      "frequency": "Occasionnelle",
+      "priority": "Haute",
+      "parent": "T1.2",
+      "source": "§ 5.1.1 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-B2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "3a. Le patient ajoute ce profil à une comparaison (« Comparer les thérapeutes »)."
+        ],
+        "exceptions": [
+          "2a. Le profil n'est plus disponible : le système en informe le patient et le ramène aux résultats."
+        ],
+        "preconditions": [
+          "Le thérapeute possède un profil publié et validé."
+        ],
+        "postconditions": [
+          "Le patient a pris connaissance des informations du professionnel."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient sélectionne un thérapeute dans les résultats."
+          },
+          {
+            "text": "Le système affiche son profil."
+          },
+          {
+            "text": "Le patient examine les qualifications, les approches thérapeutiques, les langues parlées et les tarifs."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.2.3",
+      "ref": "B3",
+      "type": "tache",
+      "title": "Vérifier les qualifications",
+      "description": "Consulter le statut de vérification et les informations professionnelles affichées.",
+      "frequency": "Occasionnelle",
+      "priority": "Haute",
+      "parent": "T1.2",
+      "source": "§ 5.1.1 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-B3",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "2a. Une mise à jour des informations est en cours de vérification : le système l'indique clairement."
+        ],
+        "exceptions": [
+          "2b. Les informations ne peuvent pas être chargées : aucun statut n'est affiché par défaut et le patient est invité à réessayer."
+        ],
+        "preconditions": [
+          "Le patient consulte le profil d'un thérapeute."
+        ],
+        "postconditions": [
+          "Le patient connaît le statut de vérification et les informations professionnelles du thérapeute."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre la section des qualifications du profil."
+          },
+          {
+            "text": "Le système affiche le statut de vérification et les informations professionnelles."
+          },
+          {
+            "text": "Le patient prend connaissance de ces informations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.2.4",
+      "ref": "B4",
+      "type": "tache",
+      "title": "Comparer les thérapeutes",
+      "description": "Comparer les profils et les disponibilités avant de choisir un professionnel.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T1.2",
+      "source": "§ 5.1.1 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-B4",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "1a. Un seul profil est sélectionné : le système demande d'en ajouter au moins un autre."
+        ],
+        "exceptions": [
+          "3a. Un profil n'est plus disponible : il est retiré de la comparaison avec un avertissement."
+        ],
+        "preconditions": [
+          "Au moins deux profils ont été sélectionnés."
+        ],
+        "postconditions": [
+          "Le patient dispose d'une vue comparative et peut choisir un professionnel."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient sélectionne plusieurs profils."
+          },
+          {
+            "text": "Il lance la comparaison."
+          },
+          {
+            "text": "Le système affiche côte à côte les qualifications, les approches, les tarifs et les disponibilités."
+          },
+          {
+            "text": "Le patient choisit un professionnel."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.2.5",
+      "ref": "B5",
+      "type": "tache",
+      "title": "Consulter les créneaux",
+      "description": "Afficher les horaires disponibles d'un thérapeute sélectionné.",
+      "frequency": "Occasionnelle",
+      "priority": "Haute",
+      "parent": "T1.2",
+      "source": "§ 5.1.1 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-B5",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "2a. Aucun créneau n'est disponible : le système propose une autre période ou un autre thérapeute."
+        ],
+        "exceptions": [
+          "4a. Le créneau vient d'être réservé par un autre patient : le système actualise l'affichage."
+        ],
+        "preconditions": [
+          "Un thérapeute est sélectionné.",
+          "Le thérapeute a défini ses disponibilités."
+        ],
+        "postconditions": [
+          "Les horaires disponibles du thérapeute sont affichés."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre l'agenda du thérapeute."
+          },
+          {
+            "text": "Le système affiche les créneaux libres."
+          },
+          {
+            "text": "Le patient parcourt les dates."
+          },
+          {
+            "text": "Il sélectionne un créneau."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.3",
+      "ref": "Module 3",
+      "type": "module",
+      "title": "Réservation et paiement",
+      "group": "C. Gestion des rendez-vous et des paiements",
+      "description": "organiser une consultation et confirmer la réservation.",
+      "parent": "T1",
+      "source": "§ 5.1.1 C, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "objective": "organiser une consultation et confirmer la réservation.",
+      "useCases": [
+        "Choisir un créneau",
+        "Vérifier le récapitulatif",
+        "Confirmer le rendez-vous",
+        "Consulter le statut du paiement",
+        "Reporter ou annuler une séance",
+        "Consulter l'historique des réservations"
+      ]
+    },
+    {
+      "id": "T1.3.1",
+      "ref": "C1",
+      "type": "tache",
+      "title": "Réserver une séance",
+      "description": "Choisir un thérapeute, un créneau et un mode de consultation, puis confirmer la réservation.",
+      "frequency": "Régulière",
+      "priority": "Haute",
+      "parent": "T1.3",
+      "source": "§ 5.1.1 C, § 5.3.1",
+      "status": "todo",
+      "dependsOn": [
+        "T2.1.4",
+        "T2.1.2",
+        "T2.2.1",
+        "T1.1.2"
+      ],
+      "dependsOnReasons": {
+        "T2.1.4": "Précondition : le thérapeute dispose d’un profil publiable et validé.",
+        "T2.1.2": "Précondition : le thérapeute dispose d’un profil publiable et validé.",
+        "T2.2.1": "Précondition : un créneau est disponible.",
+        "T1.1.2": "Précondition : le patient est authentifié avant la confirmation finale."
+      },
+      "usecase": {
+        "code": "UC-P-C1",
+        "nature": "concret",
+        "origin": "document",
+        "actor": "Patient",
+        "secondary": [
+          "Thérapeute"
+        ],
+        "alternatives": [
+          "Le créneau est pris entre sa consultation et sa confirmation.",
+          "Le thérapeute annule ou modifie la séance après sa réservation."
+        ],
+        "exceptions": [
+          "Le patient quitte le parcours avant la finalisation."
+        ],
+        "objective": "permettre au patient de sélectionner un thérapeute, de choisir un créneau et de confirmer une réservation dans des conditions transparentes et sécurisées.",
+        "note": "Dans ces situations, l'application doit afficher un message compréhensible, préserver la cohérence du calendrier et permettre à l'utilisateur de reprendre le parcours lorsque cela est possible.",
+        "preconditions": [
+          "Le thérapeute dispose d'un profil publiable et validé.",
+          "Un créneau est disponible.",
+          "Le patient est authentifié avant la confirmation finale."
+        ],
+        "postconditions": [
+          "Le rendez-vous possède un identifiant unique et un statut explicite.",
+          "Le créneau est réservé conformément aux règles de concurrence.",
+          "Les notifications sont programmées lorsque la réservation est confirmée."
+        ],
+        "nominal": [
+          {
+            "text": "Rechercher un thérapeute.",
+            "actions": [
+              "Accéder à la page de recherche.",
+              "Lancer la recherche à partir de son questionnaire d'accueil.",
+              "Consulter les résultats disponibles.",
+              "Ouvrir le profil d'un thérapeute."
+            ]
+          },
+          {
+            "text": "Sélectionner un professionnel et un créneau.",
+            "actions": [
+              "Examiner les qualifications, les approches et les tarifs.",
+              "Consulter les prochaines disponibilités.",
+              "Choisir le mode de consultation.",
+              "Sélectionner une date et une heure.",
+              "Vérifier que le créneau est toujours disponible."
+            ]
+          },
+          {
+            "text": "Vérifier la réservation.",
+            "actions": [
+              "S'authentifier si nécessaire.",
+              "Consulter le récapitulatif de la séance.",
+              "Vérifier le tarif et les conditions d'annulation.",
+              "Confirmer les informations avant de poursuivre."
+            ]
+          },
+          {
+            "text": "Confirmer et notifier.",
+            "actions": [
+              "Enregistrer le rendez-vous selon les règles de confirmation.",
+              "Afficher le statut de la réservation.",
+              "Envoyer une confirmation au patient et au thérapeute.",
+              "Programmer les rappels."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.3.2",
+      "ref": "C2",
+      "type": "tache",
+      "title": "Consulter les détails du rendez-vous",
+      "description": "Vérifier la date, l'heure, le tarif, le mode de consultation et le statut de réservation.",
+      "frequency": "Régulière",
+      "priority": "Haute",
+      "parent": "T1.3",
+      "source": "§ 5.1.1 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-C2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "3a. Le rendez-vous a été modifié : le système met le changement en évidence."
+        ],
+        "exceptions": [
+          "2a. Le rendez-vous est introuvable : le système l'indique et revient à la liste."
+        ],
+        "preconditions": [
+          "Le patient est connecté.",
+          "Il possède au moins un rendez-vous."
+        ],
+        "postconditions": [
+          "Les détails du rendez-vous sont affichés."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre ses rendez-vous."
+          },
+          {
+            "text": "Il sélectionne un rendez-vous."
+          },
+          {
+            "text": "Le système affiche la date, l'heure, le tarif, le mode de consultation et le statut de réservation."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.3.3",
+      "ref": "C3",
+      "type": "tache",
+      "title": "Consulter le statut du paiement",
+      "description": "Vérifier si la transaction est réussie, en attente ou échouée.",
+      "frequency": "Régulière",
+      "priority": "Haute",
+      "parent": "T1.3",
+      "source": "§ 5.1.1 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-C3",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [
+          "Prestataire de paiement"
+        ],
+        "alternatives": [
+          "3a. Le paiement est en attente : le système indique que le statut sera mis à jour automatiquement."
+        ],
+        "exceptions": [
+          "2a. Le statut ne peut pas être obtenu auprès du prestataire : le dernier statut connu est affiché avec un avertissement."
+        ],
+        "preconditions": [
+          "Un paiement a été initié."
+        ],
+        "postconditions": [
+          "Le patient sait si la transaction est réussie, en attente ou échouée."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre le détail du rendez-vous ou de la transaction."
+          },
+          {
+            "text": "Le système récupère le statut du paiement."
+          },
+          {
+            "text": "Le système affiche le statut."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.3.4",
+      "ref": "C4",
+      "type": "tache",
+      "title": "Reporter un rendez-vous",
+      "description": "Sélectionner un autre créneau conformément aux conditions applicables.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T1.3",
+      "source": "§ 5.1.1 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-C4",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [
+          "Thérapeute"
+        ],
+        "alternatives": [
+          "3a. Le report entraîne des frais selon la politique du thérapeute : le système les affiche avant confirmation.",
+          "5a. Le créneau choisi devient indisponible : le système propose d'en sélectionner un autre (retour à l'étape 4)."
+        ],
+        "exceptions": [
+          "2a. Le délai autorisé pour un report est dépassé : le report est refusé et le système présente les options restantes."
+        ],
+        "preconditions": [
+          "Le rendez-vous est confirmé et à venir."
+        ],
+        "postconditions": [
+          "Le rendez-vous est déplacé sur le nouveau créneau.",
+          "L'ancien créneau est libéré.",
+          "Le patient et le thérapeute sont notifiés."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre le rendez-vous."
+          },
+          {
+            "text": "Il choisit « Reporter »."
+          },
+          {
+            "text": "Le système affiche les conditions applicables et les créneaux disponibles."
+          },
+          {
+            "text": "Le patient sélectionne un nouveau créneau."
+          },
+          {
+            "text": "Il confirme le report."
+          },
+          {
+            "text": "Le système met à jour le rendez-vous et notifie les deux parties."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.3.5",
+      "ref": "C5",
+      "type": "tache",
+      "title": "Annuler un rendez-vous",
+      "description": "Annuler une réservation et consulter les éventuelles conditions de remboursement.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T1.3",
+      "source": "§ 5.1.1 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-C5",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [
+          "Thérapeute",
+          "Prestataire de paiement"
+        ],
+        "alternatives": [
+          "4a. Le patient renonce à l'annulation : le rendez-vous reste inchangé."
+        ],
+        "exceptions": [
+          "5a. Le remboursement échoue : l'annulation est enregistrée et le remboursement est signalé comme restant à traiter."
+        ],
+        "preconditions": [
+          "Le rendez-vous est confirmé et à venir."
+        ],
+        "postconditions": [
+          "Le rendez-vous est annulé.",
+          "Le créneau est libéré.",
+          "Les conditions de remboursement applicables sont appliquées.",
+          "Le thérapeute est notifié."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre le rendez-vous."
+          },
+          {
+            "text": "Il choisit « Annuler »."
+          },
+          {
+            "text": "Le système affiche les conditions de remboursement."
+          },
+          {
+            "text": "Le patient confirme l'annulation."
+          },
+          {
+            "text": "Le système annule le rendez-vous et notifie le thérapeute."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.3.6",
+      "ref": "C6",
+      "type": "tache",
+      "title": "Consulter l'historique",
+      "description": "Retrouver les rendez-vous passés, annulés et à venir.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T1.3",
+      "source": "§ 5.1.1 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-C6",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "2a. Le patient filtre par statut : passés, annulés ou à venir.",
+          "2b. Aucun rendez-vous n'existe : le système le signale et propose de réserver une séance."
+        ],
+        "exceptions": [
+          "2c. L'historique ne peut pas être chargé : un message d'erreur permet de réessayer."
+        ],
+        "preconditions": [
+          "Le patient est connecté."
+        ],
+        "postconditions": [
+          "Les rendez-vous passés, annulés et à venir sont affichés."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre son historique."
+          },
+          {
+            "text": "Le système affiche les rendez-vous classés par date."
+          },
+          {
+            "text": "Le patient sélectionne un rendez-vous pour en voir le détail."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.3.7",
+      "ref": "C7",
+      "type": "tache",
+      "title": "Recevoir des rappels",
+      "description": "Être averti des prochaines séances et des changements de réservation.",
+      "frequency": "Régulière",
+      "priority": "Moyenne",
+      "parent": "T1.3",
+      "source": "§ 5.1.1 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-C7",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "1a. Le rendez-vous est annulé : les rappels programmés sont supprimés."
+        ],
+        "exceptions": [
+          "3a. L'envoi échoue : le système réessaie et le rappel reste visible dans l'espace personnel."
+        ],
+        "preconditions": [
+          "Un rendez-vous est confirmé.",
+          "Les rappels sont activés dans les préférences du patient."
+        ],
+        "postconditions": [
+          "Le patient a été averti selon ses préférences."
+        ],
+        "nominal": [
+          {
+            "text": "Le système détecte l'approche d'une séance ou un changement de réservation."
+          },
+          {
+            "text": "Il prépare le rappel correspondant."
+          },
+          {
+            "text": "Il l'envoie selon les préférences du patient."
+          },
+          {
+            "text": "Le patient consulte le rappel."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.4",
+      "ref": "Module 4",
+      "type": "module",
+      "title": "Consultation et suivi",
+      "group": "D. Consultations et communication",
+      "description": "faciliter le déroulement des séances et l'accès au suivi autorisé.",
+      "parent": "T1",
+      "source": "§ 5.1.1 D, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "objective": "faciliter le déroulement des séances et l'accès au suivi autorisé.",
+      "useCases": [
+        "Rejoindre une consultation vidéo",
+        "Consulter les informations pratiques d'une séance",
+        "Accéder aux informations de suivi autorisées",
+        "Consulter un résumé de séance, si disponible"
+      ]
+    },
+    {
+      "id": "T1.4.1",
+      "ref": "D1",
+      "type": "tache",
+      "title": "Préparer une consultation vidéo",
+      "description": "Vérifier la connexion, les autorisations de caméra et de microphone ainsi que l'accès à la séance.",
+      "frequency": "Régulière",
+      "priority": "Haute",
+      "parent": "T1.4",
+      "source": "§ 5.1.1 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-D1",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "2a. La connexion est faible : le système affiche un avertissement et des conseils.",
+          "4a. Le patient choisit une autre caméra ou un autre microphone."
+        ],
+        "exceptions": [
+          "4b. L'autorisation est refusée : le système explique comment l'activer ; la séance ne peut pas démarrer sans elle."
+        ],
+        "preconditions": [
+          "Une séance vidéo est confirmée."
+        ],
+        "postconditions": [
+          "La connexion, la caméra et le microphone ont été vérifiés."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre la page de préparation de la séance."
+          },
+          {
+            "text": "Le système teste la connexion."
+          },
+          {
+            "text": "Le système demande l'accès à la caméra et au microphone."
+          },
+          {
+            "text": "Le patient autorise l'accès."
+          },
+          {
+            "text": "Le système confirme que l'équipement est prêt."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.4.2",
+      "ref": "D2",
+      "type": "tache",
+      "title": "Rejoindre une consultation",
+      "description": "Accéder à la salle virtuelle au créneau réservé.",
+      "frequency": "Régulière",
+      "priority": "Haute",
+      "parent": "T1.4",
+      "source": "§ 5.1.1 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-D2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [
+          "Thérapeute"
+        ],
+        "alternatives": [
+          "2a. La salle n'est pas encore ouverte : le système affiche l'heure d'ouverture."
+        ],
+        "exceptions": [
+          "4a. La connexion échoue : le système propose de réessayer et en informe le thérapeute."
+        ],
+        "preconditions": [
+          "La séance est confirmée.",
+          "L'heure du créneau réservé est atteinte."
+        ],
+        "postconditions": [
+          "Le patient est présent dans la salle virtuelle."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre son prochain rendez-vous."
+          },
+          {
+            "text": "Il choisit « Rejoindre »."
+          },
+          {
+            "text": "Le système vérifie son droit d'accès à la séance."
+          },
+          {
+            "text": "Le système ouvre la salle virtuelle."
+          },
+          {
+            "text": "Le patient retrouve le thérapeute."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.4.3",
+      "ref": "D3",
+      "type": "tache",
+      "title": "Échanger avec le thérapeute",
+      "description": "Envoyer et consulter des messages par l'intermédiaire de la messagerie sécurisée.",
+      "frequency": "Régulière",
+      "priority": "Moyenne",
+      "parent": "T1.4",
+      "source": "§ 5.1.1 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-D3",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [
+          "Thérapeute"
+        ],
+        "alternatives": [
+          "2a. Le patient consulte seulement les nouveaux messages reçus."
+        ],
+        "exceptions": [
+          "4a. L'envoi échoue : le message est conservé et peut être renvoyé."
+        ],
+        "preconditions": [
+          "Le patient est connecté.",
+          "Il est suivi par ce thérapeute."
+        ],
+        "postconditions": [
+          "Le message est envoyé par la messagerie sécurisée et visible dans la conversation."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre la messagerie sécurisée."
+          },
+          {
+            "text": "Il sélectionne la conversation avec son thérapeute."
+          },
+          {
+            "text": "Il rédige un message."
+          },
+          {
+            "text": "Il l'envoie."
+          },
+          {
+            "text": "Le système transmet le message et notifie le thérapeute."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.4.4",
+      "ref": "D4",
+      "type": "tache",
+      "title": "Consulter le suivi des séances",
+      "description": "Retrouver les informations autorisées concernant ses rendez-vous et son suivi.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T1.4",
+      "source": "§ 5.1.1 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-D4",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "2a. Aucune information de suivi n'a été partagée : le système l'indique."
+        ],
+        "exceptions": [
+          "2b. Le chargement échoue : un message invite à réessayer ; aucune information non autorisée n'est jamais affichée."
+        ],
+        "preconditions": [
+          "Le patient est connecté."
+        ],
+        "postconditions": [
+          "Le patient a consulté les informations de suivi qui lui sont autorisées."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre son suivi."
+          },
+          {
+            "text": "Le système affiche ses rendez-vous et les informations autorisées."
+          },
+          {
+            "text": "Le patient consulte le détail d'une séance."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.4.5",
+      "ref": "D5",
+      "type": "tache",
+      "title": "Recevoir un résumé de séance",
+      "description": "Lire le résumé que le thérapeute a rédigé pour lui après la séance.",
+      "frequency": "Après une séance",
+      "priority": "Moyenne",
+      "parent": "T1.4",
+      "source": "§ 5.1.1 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-D5",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [
+          "Thérapeute"
+        ],
+        "alternatives": [
+          "1a. Le thérapeute n'a pas encore rédigé le résumé : le système indique qu'il n'est pas encore arrivé."
+        ],
+        "exceptions": [
+          "1b. Le patient a retiré l'accès « résumés de séance » : aucun nouveau résumé n'est partagé."
+        ],
+        "preconditions": [
+          "La séance est terminée.",
+          "Le thérapeute a rédigé le résumé destiné au patient."
+        ],
+        "postconditions": [
+          "Le patient a accès au résumé de la séance."
+        ],
+        "nominal": [
+          {
+            "text": "Le système informe le patient qu'un résumé est disponible."
+          },
+          {
+            "text": "Le patient ouvre le résumé."
+          },
+          {
+            "text": "Le système affiche le résumé."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.5",
+      "ref": "Module 5",
+      "type": "module",
+      "title": "Communication et assistance",
+      "group": "E. Assistance psychologique et sécurité",
+      "description": "assurer une communication accessible et orienter le patient vers les ressources adaptées.",
+      "parent": "T1",
+      "source": "§ 5.1.1 E, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "objective": "assurer une communication accessible et orienter le patient vers les ressources adaptées.",
+      "note": "le chatbot ne doit pas être présenté comme un substitut au diagnostic ou à une prise en charge professionnelle. En situation de crise, les ressources d'urgence doivent rester facilement accessibles, sans dépendre de la disponibilité du chatbot.",
+      "useCases": [
+        "Échanger avec son thérapeute",
+        "Interagir avec le chatbot",
+        "Consulter des ressources psychologiques",
+        "Accéder aux ressources d'urgence",
+        "Recevoir des notifications et des rappels"
+      ]
+    },
+    {
+      "id": "T1.5.1",
+      "ref": "E1",
+      "type": "tache",
+      "title": "Interagir avec le chatbot",
+      "description": "Poser des questions et obtenir des informations ou une première écoute à tout moment.",
+      "frequency": "Variable",
+      "priority": "Moyenne",
+      "parent": "T1.5",
+      "source": "§ 5.1.1 E, § 5.3.3",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-E1",
+        "nature": "concret",
+        "origin": "document",
+        "actor": "Patient",
+        "secondary": [
+          "Chatbot"
+        ],
+        "alternatives": [
+          "Question hors périmètre.",
+          "Absence de source suffisamment pertinente.",
+          "Situation de crise nécessitant une orientation immédiate."
+        ],
+        "exceptions": [
+          "Indisponibilité du service."
+        ],
+        "objective": "permettre au patient d'obtenir des informations et une première écoute, tout en assurant une orientation adaptée en cas de besoin.",
+        "note": null,
+        "preconditions": [
+          "le service du chatbot est accessible et les ressources documentaires nécessaires sont disponibles lorsque la réponse en dépend."
+        ],
+        "postconditions": [
+          "la réponse est affichée et les éventuelles actions d'orientation sont proposées. Les données conversationnelles sont traitées conformément aux règles de confidentialité définies pour le projet."
+        ],
+        "nominal": [
+          {
+            "text": "Accéder à l'interface du chatbot.",
+            "actions": []
+          },
+          {
+            "text": "Saisir une question ou décrire sa préoccupation.",
+            "actions": []
+          },
+          {
+            "text": "Envoyer le message.",
+            "actions": []
+          },
+          {
+            "text": "Analyser la demande et récupérer, si nécessaire, les informations pertinentes depuis la base documentaire du système.",
+            "actions": []
+          },
+          {
+            "text": "Générer une réponse adaptée à partir des informations disponibles.",
+            "actions": []
+          },
+          {
+            "text": "Afficher la réponse au patient.",
+            "actions": []
+          },
+          {
+            "text": "Permettre au patient de poursuivre l'échange ou de consulter les ressources proposées.",
+            "actions": []
+          },
+          {
+            "text": "Déclencher le parcours d'orientation prévu si la demande révèle un besoin d'assistance urgente.",
+            "actions": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.5.2",
+      "ref": "E2",
+      "type": "tache",
+      "title": "Consulter les ressources psychologiques",
+      "description": "Accéder aux informations et ressources d'accompagnement disponibles.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T1.5",
+      "source": "§ 5.1.1 E",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-E2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "2a. Aucune ressource ne correspond : le système propose des thèmes proches."
+        ],
+        "exceptions": [
+          "4a. La ressource ne peut pas être chargée : un message invite à réessayer."
+        ],
+        "preconditions": [
+          "Des ressources sont disponibles sur la plateforme."
+        ],
+        "postconditions": [
+          "Le patient a consulté une ressource d'accompagnement."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient ouvre les ressources psychologiques."
+          },
+          {
+            "text": "Il parcourt ou recherche un thème."
+          },
+          {
+            "text": "Il ouvre une ressource."
+          },
+          {
+            "text": "Le système affiche son contenu."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.5.3",
+      "ref": "E3",
+      "type": "tache",
+      "title": "Accéder aux ressources d'urgence",
+      "description": "Trouver rapidement les coordonnées des services d'urgence et les consignes adaptées en cas de crise.",
+      "frequency": "Rare",
+      "priority": "Critique",
+      "parent": "T1.5",
+      "source": "§ 5.1.1 E",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-E3",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "1a. Le chatbot détecte un besoin d'assistance urgente et conduit le patient vers ces ressources."
+        ],
+        "exceptions": [
+          "2a. Un service de la plateforme est indisponible (chatbot, réseau lent) : les coordonnées restent affichées, car elles ne dépendent pas de ce service."
+        ],
+        "preconditions": [
+          "Aucune : l'accès doit rester immédiat et ne dépend pas de la disponibilité du chatbot."
+        ],
+        "postconditions": [
+          "Le patient dispose des coordonnées des services d'urgence et des consignes adaptées."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient sélectionne l'accès aux ressources d'urgence, visible en permanence."
+          },
+          {
+            "text": "Le système affiche immédiatement les coordonnées des services d'urgence."
+          },
+          {
+            "text": "Le système affiche les consignes adaptées en cas de crise."
+          },
+          {
+            "text": "Le patient contacte le service approprié."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1.5.4",
+      "ref": "E4",
+      "type": "tache",
+      "title": "Obtenir une orientation",
+      "description": "Être orienté vers un professionnel ou une ressource appropriée lorsque cela est nécessaire.",
+      "frequency": "Variable",
+      "priority": "Haute",
+      "parent": "T1.5",
+      "source": "§ 5.1.1 E",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-P-E4",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Patient",
+        "secondary": [],
+        "alternatives": [
+          "2a. Le besoin révèle une situation urgente : le patient est orienté immédiatement vers les ressources d'urgence."
+        ],
+        "exceptions": [
+          "3a. Aucune option adaptée n'est trouvée : le système propose les ressources générales et la recherche de thérapeute."
+        ],
+        "preconditions": [
+          "Le patient a exprimé un besoin (recherche, chatbot ou échange)."
+        ],
+        "postconditions": [
+          "Le patient est orienté vers un professionnel ou une ressource appropriée."
+        ],
+        "nominal": [
+          {
+            "text": "Le patient exprime son besoin."
+          },
+          {
+            "text": "Le système identifie les options adaptées."
+          },
+          {
+            "text": "Le système propose un professionnel ou une ressource."
+          },
+          {
+            "text": "Le patient choisit une option."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2",
+      "ref": "5.1.2",
+      "type": "profil",
+      "title": "Thérapeute",
+      "description": "Le thérapeute est le professionnel chargé de proposer des consultations, d'organiser son activité et d'assurer le suivi de ses patients. Ses tâches nécessitent un espace professionnel permettant de gérer les rendez-vous, de consulter les informations autorisées et de préserver la confidentialité des données.",
+      "parent": null,
+      "source": "§ 5.1.2, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "dashboard": [
+        "Planning du jour",
+        "Demandes en attente",
+        "Prochaines consultations",
+        "Accès aux dossiers autorisés",
+        "Notifications"
+      ]
+    },
+    {
+      "id": "T2.1",
+      "ref": "Module 1",
+      "type": "module",
+      "title": "Inscription et validation",
+      "group": "A. Inscription et validation professionnelle",
+      "description": "Tâches du groupe « A. Inscription et validation professionnelle ».",
+      "parent": "T2",
+      "source": "§ 5.1.2 A, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "useCases": [
+        "Créer un compte professionnel",
+        "Soumettre les justificatifs",
+        "Consulter le statut de vérification",
+        "Compléter le profil professionnel",
+        "Mettre à jour les qualifications"
+      ]
+    },
+    {
+      "id": "T2.1.1",
+      "ref": "A1",
+      "type": "tache",
+      "title": "Créer un compte professionnel",
+      "description": "S'inscrire sur la plateforme en fournissant les informations nécessaires.",
+      "frequency": "Unique",
+      "priority": "Haute",
+      "parent": "T2.1",
+      "source": "§ 5.1.2 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-A1",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "4a. Une information est invalide : le système signale le champ concerné et demande une correction."
+        ],
+        "exceptions": [
+          "4b. Un compte existe déjà avec cette adresse : la création est refusée."
+        ],
+        "preconditions": [
+          "Le professionnel ne possède pas encore de compte."
+        ],
+        "postconditions": [
+          "Un compte professionnel est créé avec un dossier « en attente de vérification »."
+        ],
+        "nominal": [
+          {
+            "text": "Le professionnel choisit de créer un compte professionnel."
+          },
+          {
+            "text": "Il saisit les informations nécessaires."
+          },
+          {
+            "text": "Il accepte les conditions d'utilisation."
+          },
+          {
+            "text": "Le système vérifie les informations."
+          },
+          {
+            "text": "Le système crée le compte et l'invite à soumettre ses justificatifs."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.1.2",
+      "ref": "A2",
+      "type": "tache",
+      "title": "Soumettre ses justificatifs",
+      "description": "Déposer ses diplômes, son autorisation d'exercer et les documents demandés.",
+      "frequency": "Unique ou lors d'une mise à jour",
+      "priority": "Haute",
+      "parent": "T2.1",
+      "source": "§ 5.1.2 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-A2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Il s'agit d'une mise à jour d'un document : seul ce document repasse en vérification."
+        ],
+        "exceptions": [
+          "3a. Un fichier est illisible ou dans un format non accepté : le dépôt est refusé avec un message explicatif."
+        ],
+        "preconditions": [
+          "Le compte professionnel existe.",
+          "Le thérapeute est connecté."
+        ],
+        "postconditions": [
+          "Les justificatifs sont déposés de manière sécurisée.",
+          "Le dossier passe au statut « en attente »."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre son dossier de vérification."
+          },
+          {
+            "text": "Il dépose ses diplômes, son autorisation d'exercer et les documents demandés."
+          },
+          {
+            "text": "Le système contrôle les fichiers déposés."
+          },
+          {
+            "text": "Le thérapeute soumet le dossier."
+          },
+          {
+            "text": "Le système confirme la soumission."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.1.3",
+      "ref": "A3",
+      "type": "tache",
+      "title": "Suivre la vérification",
+      "description": "Consulter le statut du dossier : en attente, validé ou nécessitant des corrections.",
+      "frequency": "Occasionnelle",
+      "priority": "Haute",
+      "parent": "T2.1",
+      "source": "§ 5.1.2 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-A3",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Des corrections sont demandées : le thérapeute est invité à soumettre de nouveau les justificatifs concernés."
+        ],
+        "exceptions": [
+          "2b. Le statut ne peut pas être chargé : un message invite à réessayer."
+        ],
+        "preconditions": [
+          "Un dossier de justificatifs a été soumis."
+        ],
+        "postconditions": [
+          "Le thérapeute connaît le statut de son dossier."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre son dossier."
+          },
+          {
+            "text": "Le système affiche le statut : en attente, validé ou nécessitant des corrections."
+          },
+          {
+            "text": "Le thérapeute consulte le détail."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.1.4",
+      "ref": "A4",
+      "type": "tache",
+      "title": "Compléter son profil",
+      "description": "Renseigner ses qualifications, ses spécialités, ses approches et ses langues.",
+      "frequency": "Rare",
+      "priority": "Haute",
+      "parent": "T2.1",
+      "source": "§ 5.1.2 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-A4",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "4a. Des champs obligatoires manquent : le système les signale (retour à l'étape 2)."
+        ],
+        "exceptions": [
+          "5a. L'enregistrement échoue : les données saisies sont conservées pour une nouvelle tentative."
+        ],
+        "preconditions": [
+          "Le thérapeute est connecté."
+        ],
+        "postconditions": [
+          "Le profil contient les qualifications, les spécialités, les approches et les langues.",
+          "Le profil est publiable une fois le dossier validé."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre son profil."
+          },
+          {
+            "text": "Il renseigne ses qualifications, ses spécialités, ses approches et ses langues."
+          },
+          {
+            "text": "Il enregistre."
+          },
+          {
+            "text": "Le système vérifie les champs obligatoires."
+          },
+          {
+            "text": "Le système enregistre le profil."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.1.5",
+      "ref": "A5",
+      "type": "tache",
+      "title": "Configurer ses tarifs",
+      "description": "Définir les tarifs applicables aux différentes modalités de consultation.",
+      "frequency": "Rare",
+      "priority": "Haute",
+      "parent": "T2.1",
+      "source": "§ 5.1.2 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-A5",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "3a. Des rendez-vous sont déjà réservés : le système indique l'effet du changement sur ces rendez-vous avant confirmation."
+        ],
+        "exceptions": [
+          "2a. Un montant est invalide : le système refuse la valeur."
+        ],
+        "preconditions": [
+          "Le thérapeute est connecté."
+        ],
+        "postconditions": [
+          "Les tarifs de chaque modalité de consultation sont enregistrés."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre ses tarifs."
+          },
+          {
+            "text": "Il définit un tarif pour chaque modalité de consultation."
+          },
+          {
+            "text": "Il enregistre."
+          },
+          {
+            "text": "Le système confirme les tarifs."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.1.6",
+      "ref": "A6",
+      "type": "tache",
+      "title": "Mettre à jour ses informations",
+      "description": "Modifier ses données professionnelles et soumettre les changements nécessitant une nouvelle vérification.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T2.1",
+      "source": "§ 5.1.2 A",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-A6",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "4a. Un changement exige une nouvelle vérification : il est ajouté au dossier et l'ancienne information reste affichée en attendant."
+        ],
+        "exceptions": [
+          "4b. Les données sont invalides : l'enregistrement est refusé."
+        ],
+        "preconditions": [
+          "Le compte professionnel est actif."
+        ],
+        "postconditions": [
+          "Les informations sont mises à jour.",
+          "Les changements qui l'exigent sont soumis à une nouvelle vérification."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre ses informations professionnelles."
+          },
+          {
+            "text": "Il modifie les données."
+          },
+          {
+            "text": "Il enregistre."
+          },
+          {
+            "text": "Le système applique les changements."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.2",
+      "ref": "Module 2",
+      "type": "module",
+      "title": "Calendrier et rendez-vous",
+      "group": "B. Gestion du calendrier et des rendez-vous",
+      "description": "Tâches du groupe « B. Gestion du calendrier et des rendez-vous ».",
+      "parent": "T2",
+      "source": "§ 5.1.2 B, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "useCases": [
+        "Définir et modifier les disponibilités",
+        "Consulter le planning",
+        "Accepter ou refuser une demande",
+        "Reprogrammer une séance",
+        "Gérer les annulations"
+      ]
+    },
+    {
+      "id": "T2.2.1",
+      "ref": "B1",
+      "type": "tache",
+      "title": "Définir ses disponibilités",
+      "description": "Configurer les jours, horaires et créneaux proposés aux patients.",
+      "frequency": "Régulière",
+      "priority": "Haute",
+      "parent": "T2.2",
+      "source": "§ 5.1.2 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-B1",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Il définit des disponibilités qui se répètent chaque semaine."
+        ],
+        "exceptions": [
+          "4a. Un créneau chevauche un rendez-vous existant : le système signale le conflit et refuse ce créneau."
+        ],
+        "preconditions": [
+          "Le compte professionnel est actif."
+        ],
+        "postconditions": [
+          "Les créneaux définis sont proposés aux patients."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre son calendrier."
+          },
+          {
+            "text": "Il choisit les jours et les horaires."
+          },
+          {
+            "text": "Il définit les créneaux proposés."
+          },
+          {
+            "text": "Il enregistre."
+          },
+          {
+            "text": "Le système publie les créneaux disponibles."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.2.2",
+      "ref": "B2",
+      "type": "tache",
+      "title": "Modifier son calendrier",
+      "description": "Ajouter, supprimer ou ajuster des disponibilités.",
+      "frequency": "Régulière",
+      "priority": "Haute",
+      "parent": "T2.2",
+      "source": "§ 5.1.2 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-B2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Il supprime un créneau libre : celui-ci disparaît immédiatement des créneaux proposés."
+        ],
+        "exceptions": [
+          "3a. Le créneau à supprimer contient déjà un rendez-vous : la suppression est empêchée et le système propose de reprogrammer le rendez-vous."
+        ],
+        "preconditions": [
+          "Des disponibilités existent."
+        ],
+        "postconditions": [
+          "Le calendrier est à jour et cohérent avec les rendez-vous existants."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre son calendrier."
+          },
+          {
+            "text": "Il ajoute, supprime ou ajuste une disponibilité."
+          },
+          {
+            "text": "Il enregistre."
+          },
+          {
+            "text": "Le système met à jour les créneaux proposés aux patients."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.2.3",
+      "ref": "B3",
+      "type": "tache",
+      "title": "Consulter son planning",
+      "description": "Afficher les consultations du jour, de la semaine ou du mois.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.2",
+      "source": "§ 5.1.2 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-B3",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "3a. Aucune consultation n'est prévue sur la période : le système l'indique."
+        ],
+        "exceptions": [
+          "3b. Le planning ne peut pas être chargé : un message d'erreur permet de réessayer."
+        ],
+        "preconditions": [
+          "Le thérapeute est connecté."
+        ],
+        "postconditions": [
+          "Les consultations de la période choisie sont affichées."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre son planning."
+          },
+          {
+            "text": "Il choisit la vue du jour, de la semaine ou du mois."
+          },
+          {
+            "text": "Le système affiche les consultations."
+          },
+          {
+            "text": "Il sélectionne une consultation pour en voir le détail."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.2.4",
+      "ref": "B4",
+      "type": "tache",
+      "title": "Gérer les demandes de rendez-vous",
+      "description": "Accepter, refuser ou reprogrammer les demandes selon les règles de réservation.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.2",
+      "source": "§ 5.1.2 B, § 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T1.3.1"
+      ],
+      "dependsOnReasons": {
+        "T1.3.1": "Précondition : la demande existe dans le système."
+      },
+      "usecase": {
+        "code": "UC-T-B4",
+        "nature": "concret",
+        "origin": "document",
+        "actor": "Thérapeute",
+        "secondary": [
+          "Patient"
+        ],
+        "alternatives": [
+          "Créneau devenu indisponible.",
+          "Demande déjà traitée."
+        ],
+        "exceptions": [
+          "Conflit entre deux réservations.",
+          "Indisponibilité temporaire du service de notification."
+        ],
+        "objective": "permettre au thérapeute de traiter les demandes et de maintenir un calendrier cohérent.",
+        "note": null,
+        "preconditions": [
+          "le thérapeute est authentifié et la demande existe dans le système."
+        ],
+        "postconditions": [
+          "la demande possède un statut à jour, le calendrier est cohérent et le patient est informé."
+        ],
+        "nominal": [
+          {
+            "text": "Consulter les notifications relatives aux nouvelles demandes.",
+            "actions": []
+          },
+          {
+            "text": "Ouvrir la liste des demandes en attente.",
+            "actions": []
+          },
+          {
+            "text": "Consulter les informations du rendez-vous.",
+            "actions": []
+          },
+          {
+            "text": "Vérifier la disponibilité du créneau et les contraintes du calendrier.",
+            "actions": []
+          },
+          {
+            "text": "Accepter, refuser ou proposer un autre créneau, selon les règles définies.",
+            "actions": []
+          },
+          {
+            "text": "Mettre à jour le statut de la demande.",
+            "actions": []
+          },
+          {
+            "text": "Actualiser les disponibilités concernées.",
+            "actions": []
+          },
+          {
+            "text": "Notifier le patient du résultat.",
+            "actions": []
+          },
+          {
+            "text": "Conserver une trace de l'opération dans l'historique du rendez-vous.",
+            "actions": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.2.5",
+      "ref": "B5",
+      "type": "tache",
+      "title": "Consulter les détails d'une séance",
+      "description": "Accéder à l'heure, au mode de consultation et aux informations nécessaires à sa préparation.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.2",
+      "source": "§ 5.1.2 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-B5",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "3a. La séance a été modifiée : le changement est mis en évidence."
+        ],
+        "exceptions": [
+          "2a. La séance a été annulée entre-temps : le système l'indique."
+        ],
+        "preconditions": [
+          "Une séance est planifiée."
+        ],
+        "postconditions": [
+          "Le thérapeute dispose des informations nécessaires à la préparation de la séance."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre son planning."
+          },
+          {
+            "text": "Il sélectionne une séance."
+          },
+          {
+            "text": "Le système affiche l'heure, le mode de consultation et les informations nécessaires."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.2.6",
+      "ref": "B6",
+      "type": "tache",
+      "title": "Gérer les annulations",
+      "description": "Consulter les annulations et mettre à jour les disponibilités concernées.",
+      "frequency": "Occasionnelle",
+      "priority": "Haute",
+      "parent": "T2.2",
+      "source": "§ 5.1.2 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-B6",
+        "nature": "abstrait"
+      }
+    },
+    {
+      "id": "T2.2.7",
+      "ref": "B7",
+      "type": "tache",
+      "title": "Configurer sa politique d'annulation",
+      "description": "Définir les conditions de report et d'annulation applicables à ses rendez-vous.",
+      "frequency": "Rare",
+      "priority": "Moyenne",
+      "parent": "T2.2",
+      "source": "§ 5.1.2 B",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-B7",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "3a. Des rendez-vous existent déjà : le système précise quelle politique leur est appliquée."
+        ],
+        "exceptions": [
+          "3b. Les conditions sont incohérentes (délais invalides) : l'enregistrement est refusé."
+        ],
+        "preconditions": [
+          "Le thérapeute est connecté."
+        ],
+        "postconditions": [
+          "Les conditions de report et d'annulation sont enregistrées et présentées aux patients avant réservation."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre sa politique d'annulation."
+          },
+          {
+            "text": "Il définit les délais et les conditions de report et d'annulation."
+          },
+          {
+            "text": "Il enregistre."
+          },
+          {
+            "text": "Le système confirme et publie la politique."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.3",
+      "ref": "Module 3",
+      "type": "module",
+      "title": "Consultations et dossiers patients",
+      "group": "C. Réalisation des consultations et suivi clinique",
+      "description": "Tâches du groupe « C. Réalisation des consultations et suivi clinique ».",
+      "parent": "T2",
+      "source": "§ 5.1.2 C, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "useCases": [
+        "Préparer une séance",
+        "Consulter le dossier autorisé du patient",
+        "Lancer une consultation vidéo",
+        "Rédiger des notes privées",
+        "Clôturer une séance",
+        "Consulter l'historique"
+      ]
+    },
+    {
+      "id": "T2.3.1",
+      "ref": "C1",
+      "type": "tache",
+      "title": "Consulter le dossier du patient",
+      "description": "Accéder aux informations autorisées et à l'historique utile à la préparation de la séance.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.3",
+      "source": "§ 5.1.2 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-C1",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "3a. Certaines informations ne sont pas partagées : elles restent masquées."
+        ],
+        "exceptions": [
+          "2a. Les droits sont insuffisants : l'accès au dossier est refusé."
+        ],
+        "preconditions": [
+          "Le thérapeute possède les droits d'accès au dossier concerné."
+        ],
+        "postconditions": [
+          "Les informations autorisées ont été consultées.",
+          "L'accès est tracé."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute sélectionne un patient."
+          },
+          {
+            "text": "Le système vérifie ses droits d'accès."
+          },
+          {
+            "text": "Le système affiche les informations autorisées et l'historique utile."
+          },
+          {
+            "text": "Le thérapeute consulte les éléments nécessaires."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.3.2",
+      "ref": "C2",
+      "type": "tache",
+      "title": "Préparer une consultation",
+      "description": "Examiner les éléments de suivi nécessaires avant le rendez-vous.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.3",
+      "source": "§ 5.1.2 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-C2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Il s'agit d'une première séance : aucun historique n'est disponible."
+        ],
+        "exceptions": [
+          "2b. Le dossier est momentanément inaccessible : le thérapeute en est informé et peut tout de même mener la séance."
+        ],
+        "preconditions": [
+          "Une séance est confirmée.",
+          "Le thérapeute a accès au dossier du patient."
+        ],
+        "postconditions": [
+          "Les éléments de suivi utiles à la séance sont prêts."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre la séance à venir."
+          },
+          {
+            "text": "Il consulte le dossier autorisé du patient."
+          },
+          {
+            "text": "Il relit les notes précédentes."
+          },
+          {
+            "text": "Il prépare les éléments de suivi nécessaires."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.3.3",
+      "ref": "C3",
+      "type": "tache",
+      "title": "Lancer une consultation vidéo",
+      "description": "Ouvrir la salle virtuelle et vérifier le bon fonctionnement des équipements.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.3",
+      "source": "§ 5.1.2 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-C3",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [
+          "Patient"
+        ],
+        "alternatives": [
+          "3a. Un équipement doit être ajusté : le thérapeute choisit un autre périphérique."
+        ],
+        "exceptions": [
+          "4a. La salle ne peut pas être ouverte : le système propose de réessayer et en informe le patient."
+        ],
+        "preconditions": [
+          "La séance vidéo est confirmée."
+        ],
+        "postconditions": [
+          "La salle virtuelle est ouverte et les équipements sont vérifiés."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre la séance."
+          },
+          {
+            "text": "Il lance la salle virtuelle."
+          },
+          {
+            "text": "Le système vérifie la caméra, le microphone et la connexion."
+          },
+          {
+            "text": "Le système ouvre la salle."
+          },
+          {
+            "text": "Le patient est informé que la salle est ouverte."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.3.4",
+      "ref": "C4",
+      "type": "tache",
+      "title": "Mener une consultation",
+      "description": "Assurer la séance dans le respect des règles professionnelles et de la confidentialité.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.3",
+      "source": "§ 5.1.2 C, § 5.3.2",
+      "status": "todo",
+      "dependsOn": [
+        "T2.1.1",
+        "T1.3.1"
+      ],
+      "dependsOnReasons": {
+        "T2.1.1": "Précondition : le compte professionnel est actif et autorisé à exercer sur la plateforme.",
+        "T1.3.1": "Précondition : le rendez-vous est confirmé."
+      },
+      "usecase": {
+        "code": "UC-T-C4",
+        "nature": "concret",
+        "origin": "document",
+        "actor": "Thérapeute",
+        "secondary": [
+          "Patient"
+        ],
+        "alternatives": [
+          "Le patient ne se présente pas."
+        ],
+        "exceptions": [
+          "La connexion vidéo échoue.",
+          "La consultation est interrompue.",
+          "Le thérapeute ne parvient pas à sauvegarder ses notes."
+        ],
+        "objective": "permettre au thérapeute de préparer une séance, de réaliser la consultation et de documenter son déroulement de manière confidentielle.",
+        "note": "La plateforme doit permettre de gérer ces situations sans perdre les données déjà enregistrées et sans marquer automatiquement une consultation comme terminée si elle ne l'est pas.",
+        "preconditions": [
+          "Le compte professionnel est actif et autorisé à exercer sur la plateforme.",
+          "Le rendez-vous est confirmé.",
+          "Le thérapeute possède les droits d'accès nécessaires au dossier concerné."
+        ],
+        "postconditions": [
+          "Le statut de la séance est actualisé.",
+          "Les notes enregistrées sont associées au bon dossier et protégées par des contrôles d'accès.",
+          "L'historique de consultation est mis à jour.",
+          "Les éventuelles tâches de suivi sont accessibles au thérapeute."
+        ],
+        "nominal": [
+          {
+            "text": "Préparer la séance.",
+            "actions": [
+              "Se connecter à l'espace professionnel.",
+              "Consulter le planning du jour.",
+              "Identifier le rendez-vous concerné.",
+              "Vérifier le statut de la réservation."
+            ]
+          },
+          {
+            "text": "Consulter les informations du patient.",
+            "actions": [
+              "Ouvrir le dossier autorisé.",
+              "Consulter l'historique pertinent des séances.",
+              "Relire les notes précédentes auxquelles le thérapeute a accès.",
+              "Préparer les éléments utiles à la consultation."
+            ]
+          },
+          {
+            "text": "Démarrer la consultation.",
+            "actions": [
+              "Accéder à la salle virtuelle si la séance est à distance.",
+              "Vérifier la connexion et les équipements.",
+              "Rejoindre la séance à l'heure prévue.",
+              "Vérifier que le patient peut également accéder à la consultation."
+            ]
+          },
+          {
+            "text": "Réaliser la séance.",
+            "actions": [
+              "Conduire la consultation.",
+              "Consulter les informations nécessaires pendant la séance.",
+              "Prendre des notes si nécessaire.",
+              "Préserver la confidentialité des échanges."
+            ]
+          },
+          {
+            "text": "Documenter la consultation.",
+            "actions": [
+              "Rédiger les notes professionnelles.",
+              "Enregistrer les informations de suivi.",
+              "Rédiger le résumé destiné au patient.",
+              "Sauvegarder les données de manière sécurisée."
+            ]
+          },
+          {
+            "text": "Clôturer la séance.",
+            "actions": [
+              "Mettre à jour le statut du rendez-vous.",
+              "Ajouter la séance à l'historique.",
+              "Finaliser les notes nécessaires.",
+              "Déclencher les actions de suivi autorisées."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.3.5",
+      "ref": "C5",
+      "type": "tache",
+      "title": "Rédiger des notes de séance",
+      "description": "Enregistrer des observations professionnelles dans un espace privé et sécurisé.",
+      "frequency": "Après chaque séance",
+      "priority": "Haute",
+      "parent": "T2.3",
+      "source": "§ 5.1.2 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-C5",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Il reprend un brouillon enregistré précédemment."
+        ],
+        "exceptions": [
+          "4a. La sauvegarde échoue : le texte saisi est conservé et le thérapeute est averti, sans perte des données."
+        ],
+        "preconditions": [
+          "Le thérapeute est connecté.",
+          "La séance a eu lieu ou est en cours."
+        ],
+        "postconditions": [
+          "Les notes sont enregistrées dans un espace privé et sécurisé, associées au bon dossier."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre l'espace de notes de la séance."
+          },
+          {
+            "text": "Il rédige ses observations."
+          },
+          {
+            "text": "Il enregistre."
+          },
+          {
+            "text": "Le système sauvegarde les notes de manière sécurisée."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.3.6",
+      "ref": "C6",
+      "type": "tache",
+      "title": "Consulter l'historique des séances",
+      "description": "Retrouver les consultations précédentes et les notes auxquelles il est autorisé à accéder.",
+      "frequency": "Régulière",
+      "priority": "Haute",
+      "parent": "T2.3",
+      "source": "§ 5.1.2 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-C6",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "3a. Aucune séance passée n'existe : le système l'indique."
+        ],
+        "exceptions": [
+          "4a. Une note ne lui est pas autorisée : elle n'est pas affichée."
+        ],
+        "preconditions": [
+          "Le thérapeute a accès au dossier du patient."
+        ],
+        "postconditions": [
+          "Les consultations précédentes et les notes autorisées sont affichées."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre le dossier du patient."
+          },
+          {
+            "text": "Il choisit l'historique des séances."
+          },
+          {
+            "text": "Le système affiche les séances passées."
+          },
+          {
+            "text": "Il ouvre une séance pour en lire les notes autorisées."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.3.7",
+      "ref": "C7",
+      "type": "tache",
+      "title": "Clôturer une séance",
+      "description": "Enregistrer la fin de la consultation et mettre à jour son statut dans l'historique.",
+      "frequency": "Après chaque séance",
+      "priority": "Haute",
+      "parent": "T2.3",
+      "source": "§ 5.1.2 C",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-C7",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Le patient ne s'est pas présenté : le thérapeute enregistre l'absence."
+        ],
+        "exceptions": [
+          "2b. La séance a été interrompue : elle n'est pas marquée automatiquement comme terminée."
+        ],
+        "preconditions": [
+          "La séance a eu lieu."
+        ],
+        "postconditions": [
+          "Le statut de la séance est mis à jour.",
+          "La séance est ajoutée à l'historique."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre la séance terminée."
+          },
+          {
+            "text": "Il confirme la fin de la consultation."
+          },
+          {
+            "text": "Le système met à jour le statut de la séance."
+          },
+          {
+            "text": "Le système ajoute la séance à l'historique."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.4",
+      "ref": "Module 4",
+      "type": "module",
+      "title": "Communication avec les patients",
+      "group": "D. Communication et gestion de la relation patient",
+      "description": "Tâches du groupe « D. Communication et gestion de la relation patient ».",
+      "parent": "T2",
+      "source": "§ 5.1.2 D, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "useCases": [
+        "Consulter et envoyer des messages",
+        "Recevoir les notifications",
+        "Identifier les demandes en attente",
+        "Gérer les préférences de communication"
+      ]
+    },
+    {
+      "id": "T2.4.1",
+      "ref": "D1",
+      "type": "tache",
+      "title": "Consulter les messages",
+      "description": "Lire les messages reçus des patients.",
+      "frequency": "Quotidienne",
+      "priority": "Moyenne",
+      "parent": "T2.4",
+      "source": "§ 5.1.2 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-D1",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Aucun nouveau message : le système l'indique."
+        ],
+        "exceptions": [
+          "2b. La messagerie ne peut pas être chargée : un message invite à réessayer."
+        ],
+        "preconditions": [
+          "Le thérapeute est connecté."
+        ],
+        "postconditions": [
+          "Les messages reçus sont lus."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre la messagerie."
+          },
+          {
+            "text": "Le système affiche les conversations."
+          },
+          {
+            "text": "Il ouvre une conversation."
+          },
+          {
+            "text": "Le système marque les messages comme lus."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.4.2",
+      "ref": "D2",
+      "type": "tache",
+      "title": "Répondre aux patients",
+      "description": "Envoyer des réponses par la messagerie sécurisée.",
+      "frequency": "Quotidienne",
+      "priority": "Moyenne",
+      "parent": "T2.4",
+      "source": "§ 5.1.2 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-D2",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [
+          "Patient"
+        ],
+        "alternatives": [
+          "2a. Il enregistre un brouillon pour répondre plus tard."
+        ],
+        "exceptions": [
+          "3a. L'envoi échoue : la réponse est conservée et peut être renvoyée."
+        ],
+        "preconditions": [
+          "Une conversation existe avec le patient."
+        ],
+        "postconditions": [
+          "La réponse est envoyée par la messagerie sécurisée et le patient est notifié."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre la conversation."
+          },
+          {
+            "text": "Il rédige sa réponse."
+          },
+          {
+            "text": "Il l'envoie."
+          },
+          {
+            "text": "Le système transmet la réponse et notifie le patient."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.4.3",
+      "ref": "D3",
+      "type": "tache",
+      "title": "Recevoir des notifications",
+      "description": "Être informé des nouvelles demandes, annulations et modifications de rendez-vous.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.4",
+      "source": "§ 5.1.2 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-D3",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "3a. Ce type de notification est désactivé : la notification reste visible dans l'espace professionnel."
+        ],
+        "exceptions": [
+          "3b. Le service de notification est temporairement indisponible : la notification est conservée et envoyée plus tard."
+        ],
+        "preconditions": [
+          "Les notifications du thérapeute sont configurées."
+        ],
+        "postconditions": [
+          "Le thérapeute est informé des nouvelles demandes, des annulations et des modifications de rendez-vous."
+        ],
+        "nominal": [
+          {
+            "text": "Un événement se produit : nouvelle demande, annulation ou modification."
+          },
+          {
+            "text": "Le système crée la notification."
+          },
+          {
+            "text": "Il l'envoie selon les préférences du thérapeute."
+          },
+          {
+            "text": "Le thérapeute ouvre la notification et accède à l'élément concerné."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.4.4",
+      "ref": "D4",
+      "type": "tache",
+      "title": "Suivre les demandes en attente",
+      "description": "Identifier les demandes nécessitant une réponse ou une action.",
+      "frequency": "Quotidienne",
+      "priority": "Haute",
+      "parent": "T2.4",
+      "source": "§ 5.1.2 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-D4",
+        "nature": "concret",
+        "origin": "proposé",
+        "actor": "Thérapeute",
+        "secondary": [],
+        "alternatives": [
+          "2a. Aucune demande n'est en attente : le système l'indique."
+        ],
+        "exceptions": [
+          "3a. La demande a déjà été traitée : le système actualise la liste."
+        ],
+        "preconditions": [
+          "Le thérapeute est connecté."
+        ],
+        "postconditions": [
+          "Les demandes nécessitant une réponse ou une action sont identifiées."
+        ],
+        "nominal": [
+          {
+            "text": "Le thérapeute ouvre son tableau de bord."
+          },
+          {
+            "text": "Le système affiche les demandes en attente."
+          },
+          {
+            "text": "Il sélectionne une demande."
+          },
+          {
+            "text": "Il la traite dans « Gérer les demandes de rendez-vous »."
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2.4.5",
+      "ref": "D5",
+      "type": "tache",
+      "title": "Gérer les préférences de communication",
+      "description": "Configurer les notifications et les paramètres de confidentialité disponibles.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T2.4",
+      "source": "§ 5.1.2 D",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-D5",
+        "nature": "abstrait"
+      }
+    },
+    {
+      "id": "T2.5",
+      "ref": "Module 5",
+      "type": "module",
+      "title": "Compte et paramètres",
+      "group": "E. Paramètres du compte",
+      "description": "Tâches du groupe « E. Paramètres du compte ».",
+      "parent": "T2",
+      "source": "§ 5.1.2 E, § 5.2",
+      "status": "todo",
+      "dependsOn": [],
+      "useCases": [
+        "Modifier les paramètres du compte",
+        "Gérer les préférences de confidentialité"
+      ]
+    },
+    {
+      "id": "T2.5.1",
+      "ref": "E1",
+      "type": "tache",
+      "title": "Gérer son compte",
+      "description": "Modifier ses informations personnelles et ses paramètres de connexion.",
+      "frequency": "Occasionnelle",
+      "priority": "Moyenne",
+      "parent": "T2.5",
+      "source": "§ 5.1.2 E",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-E1",
+        "nature": "abstrait"
+      }
+    },
+    {
+      "id": "T2.5.2",
+      "ref": "E2",
+      "type": "tache",
+      "title": "Gérer la confidentialité",
+      "description": "Consulter les règles d'accès aux données et protéger les informations des patients.",
+      "frequency": "Occasionnelle",
+      "priority": "Haute",
+      "parent": "T2.5",
+      "source": "§ 5.1.2 E",
+      "status": "todo",
+      "dependsOn": [],
+      "usecase": {
+        "code": "UC-T-E2",
+        "nature": "abstrait"
+      }
+    },
+    {
+      "id": "T1.3.1.1",
+      "ref": "Étape 1",
+      "type": "etape",
+      "title": "Rechercher un thérapeute",
+      "description": "Rechercher un thérapeute.",
+      "parent": "T1.3.1",
+      "source": "§ 5.3.1",
+      "status": "todo",
+      "dependsOn": [],
+      "actions": [
+        "Accéder à la page de recherche.",
+        "Lancer la recherche à partir de son questionnaire d'accueil.",
+        "Consulter les résultats disponibles.",
+        "Ouvrir le profil d'un thérapeute."
+      ]
+    },
+    {
+      "id": "T1.3.1.2",
+      "ref": "Étape 2",
+      "type": "etape",
+      "title": "Sélectionner un professionnel et un créneau",
+      "description": "Sélectionner un professionnel et un créneau.",
+      "parent": "T1.3.1",
+      "source": "§ 5.3.1",
+      "status": "todo",
+      "dependsOn": [
+        "T1.3.1.1"
+      ],
+      "actions": [
+        "Examiner les qualifications, les approches et les tarifs.",
+        "Consulter les prochaines disponibilités.",
+        "Choisir le mode de consultation.",
+        "Sélectionner une date et une heure.",
+        "Vérifier que le créneau est toujours disponible."
+      ]
+    },
+    {
+      "id": "T1.3.1.3",
+      "ref": "Étape 3",
+      "type": "etape",
+      "title": "Vérifier la réservation",
+      "description": "Vérifier la réservation.",
+      "parent": "T1.3.1",
+      "source": "§ 5.3.1",
+      "status": "todo",
+      "dependsOn": [
+        "T1.3.1.2"
+      ],
+      "actions": [
+        "S'authentifier si nécessaire.",
+        "Consulter le récapitulatif de la séance.",
+        "Vérifier le tarif et les conditions d'annulation.",
+        "Confirmer les informations avant de poursuivre."
+      ]
+    },
+    {
+      "id": "T1.3.1.4",
+      "ref": "Étape 4",
+      "type": "etape",
+      "title": "Confirmer et notifier",
+      "description": "Confirmer et notifier.",
+      "parent": "T1.3.1",
+      "source": "§ 5.3.1",
+      "status": "todo",
+      "dependsOn": [
+        "T1.3.1.3"
+      ],
+      "actions": [
+        "Enregistrer le rendez-vous selon les règles de confirmation.",
+        "Afficher le statut de la réservation.",
+        "Envoyer une confirmation au patient et au thérapeute.",
+        "Programmer les rappels."
+      ]
+    },
+    {
+      "id": "T2.3.4.1",
+      "ref": "Étape 1",
+      "type": "etape",
+      "title": "Préparer la séance",
+      "description": "Préparer la séance.",
+      "parent": "T2.3.4",
+      "source": "§ 5.3.2",
+      "status": "todo",
+      "dependsOn": [],
+      "actions": [
+        "Se connecter à l'espace professionnel.",
+        "Consulter le planning du jour.",
+        "Identifier le rendez-vous concerné.",
+        "Vérifier le statut de la réservation."
+      ]
+    },
+    {
+      "id": "T2.3.4.2",
+      "ref": "Étape 2",
+      "type": "etape",
+      "title": "Consulter les informations du patient",
+      "description": "Consulter les informations du patient.",
+      "parent": "T2.3.4",
+      "source": "§ 5.3.2",
+      "status": "todo",
+      "dependsOn": [
+        "T2.3.4.1"
+      ],
+      "actions": [
+        "Ouvrir le dossier autorisé.",
+        "Consulter l'historique pertinent des séances.",
+        "Relire les notes précédentes auxquelles le thérapeute a accès.",
+        "Préparer les éléments utiles à la consultation."
+      ]
+    },
+    {
+      "id": "T2.3.4.3",
+      "ref": "Étape 3",
+      "type": "etape",
+      "title": "Démarrer la consultation",
+      "description": "Démarrer la consultation.",
+      "parent": "T2.3.4",
+      "source": "§ 5.3.2",
+      "status": "todo",
+      "dependsOn": [
+        "T2.3.4.2"
+      ],
+      "actions": [
+        "Accéder à la salle virtuelle si la séance est à distance.",
+        "Vérifier la connexion et les équipements.",
+        "Rejoindre la séance à l'heure prévue.",
+        "Vérifier que le patient peut également accéder à la consultation."
+      ]
+    },
+    {
+      "id": "T2.3.4.4",
+      "ref": "Étape 4",
+      "type": "etape",
+      "title": "Réaliser la séance",
+      "description": "Réaliser la séance.",
+      "parent": "T2.3.4",
+      "source": "§ 5.3.2",
+      "status": "todo",
+      "dependsOn": [
+        "T2.3.4.3"
+      ],
+      "actions": [
+        "Conduire la consultation.",
+        "Consulter les informations nécessaires pendant la séance.",
+        "Prendre des notes si nécessaire.",
+        "Préserver la confidentialité des échanges."
+      ]
+    },
+    {
+      "id": "T2.3.4.5",
+      "ref": "Étape 5",
+      "type": "etape",
+      "title": "Documenter la consultation",
+      "description": "Documenter la consultation.",
+      "parent": "T2.3.4",
+      "source": "§ 5.3.2",
+      "status": "todo",
+      "dependsOn": [
+        "T2.3.4.4"
+      ],
+      "actions": [
+        "Rédiger les notes professionnelles.",
+        "Enregistrer les informations de suivi.",
+        "Rédiger le résumé destiné au patient.",
+        "Sauvegarder les données de manière sécurisée."
+      ]
+    },
+    {
+      "id": "T2.3.4.6",
+      "ref": "Étape 6",
+      "type": "etape",
+      "title": "Clôturer la séance",
+      "description": "Clôturer la séance.",
+      "parent": "T2.3.4",
+      "source": "§ 5.3.2",
+      "status": "todo",
+      "dependsOn": [
+        "T2.3.4.5"
+      ],
+      "actions": [
+        "Mettre à jour le statut du rendez-vous.",
+        "Ajouter la séance à l'historique.",
+        "Finaliser les notes nécessaires.",
+        "Déclencher les actions de suivi autorisées."
+      ]
+    },
+    {
+      "id": "T1.5.1.1",
+      "ref": "Étape 1",
+      "type": "etape",
+      "title": "Accéder au chatbot",
+      "description": "Accéder à l'interface du chatbot.",
+      "parent": "T1.5.1",
+      "source": "§ 5.3.3",
+      "status": "todo",
+      "dependsOn": []
+    },
+    {
+      "id": "T1.5.1.2",
+      "ref": "Étape 2",
+      "type": "etape",
+      "title": "Décrire sa préoccupation",
+      "description": "Saisir une question ou décrire sa préoccupation.",
+      "parent": "T1.5.1",
+      "source": "§ 5.3.3",
+      "status": "todo",
+      "dependsOn": [
+        "T1.5.1.1"
+      ]
+    },
+    {
+      "id": "T1.5.1.3",
+      "ref": "Étape 3",
+      "type": "etape",
+      "title": "Envoyer le message",
+      "description": "Envoyer le message.",
+      "parent": "T1.5.1",
+      "source": "§ 5.3.3",
+      "status": "todo",
+      "dependsOn": [
+        "T1.5.1.2"
+      ]
+    },
+    {
+      "id": "T1.5.1.4",
+      "ref": "Étape 4",
+      "type": "etape",
+      "title": "Analyser la demande",
+      "description": "Analyser la demande et récupérer, si nécessaire, les informations pertinentes depuis la base documentaire du système.",
+      "parent": "T1.5.1",
+      "source": "§ 5.3.3",
+      "status": "todo",
+      "dependsOn": [
+        "T1.5.1.3"
+      ]
+    },
+    {
+      "id": "T1.5.1.5",
+      "ref": "Étape 5",
+      "type": "etape",
+      "title": "Générer une réponse",
+      "description": "Générer une réponse adaptée à partir des informations disponibles.",
+      "parent": "T1.5.1",
+      "source": "§ 5.3.3",
+      "status": "todo",
+      "dependsOn": [
+        "T1.5.1.4"
+      ]
+    },
+    {
+      "id": "T1.5.1.6",
+      "ref": "Étape 6",
+      "type": "etape",
+      "title": "Afficher la réponse",
+      "description": "Afficher la réponse au patient.",
+      "parent": "T1.5.1",
+      "source": "§ 5.3.3",
+      "status": "todo",
+      "dependsOn": [
+        "T1.5.1.5"
+      ]
+    },
+    {
+      "id": "T1.5.1.7",
+      "ref": "Étape 7",
+      "type": "etape",
+      "title": "Poursuivre l’échange",
+      "description": "Permettre au patient de poursuivre l'échange ou de consulter les ressources proposées.",
+      "parent": "T1.5.1",
+      "source": "§ 5.3.3",
+      "status": "todo",
+      "dependsOn": [
+        "T1.5.1.6"
+      ]
+    },
+    {
+      "id": "T1.5.1.8",
+      "ref": "Étape 8",
+      "type": "etape",
+      "title": "Déclencher l’orientation",
+      "description": "Déclencher le parcours d'orientation prévu si la demande révèle un besoin d'assistance urgente.",
+      "parent": "T1.5.1",
+      "source": "§ 5.3.3",
+      "status": "todo",
+      "dependsOn": [
+        "T1.5.1.7"
+      ]
+    },
+    {
+      "id": "T2.2.4.1",
+      "ref": "Étape 1",
+      "type": "etape",
+      "title": "Consulter les notifications",
+      "description": "Consulter les notifications relatives aux nouvelles demandes.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": []
+    },
+    {
+      "id": "T2.2.4.2",
+      "ref": "Étape 2",
+      "type": "etape",
+      "title": "Ouvrir les demandes en attente",
+      "description": "Ouvrir la liste des demandes en attente.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T2.2.4.1"
+      ]
+    },
+    {
+      "id": "T2.2.4.3",
+      "ref": "Étape 3",
+      "type": "etape",
+      "title": "Consulter le rendez-vous",
+      "description": "Consulter les informations du rendez-vous.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T2.2.4.2"
+      ]
+    },
+    {
+      "id": "T2.2.4.4",
+      "ref": "Étape 4",
+      "type": "etape",
+      "title": "Vérifier la disponibilité",
+      "description": "Vérifier la disponibilité du créneau et les contraintes du calendrier.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T2.2.4.3"
+      ]
+    },
+    {
+      "id": "T2.2.4.5",
+      "ref": "Étape 5",
+      "type": "etape",
+      "title": "Accepter, refuser ou proposer",
+      "description": "Accepter, refuser ou proposer un autre créneau, selon les règles définies.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T2.2.4.4"
+      ]
+    },
+    {
+      "id": "T2.2.4.6",
+      "ref": "Étape 6",
+      "type": "etape",
+      "title": "Mettre à jour le statut",
+      "description": "Mettre à jour le statut de la demande.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T2.2.4.5"
+      ]
+    },
+    {
+      "id": "T2.2.4.7",
+      "ref": "Étape 7",
+      "type": "etape",
+      "title": "Actualiser les disponibilités",
+      "description": "Actualiser les disponibilités concernées.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T2.2.4.6"
+      ]
+    },
+    {
+      "id": "T2.2.4.8",
+      "ref": "Étape 8",
+      "type": "etape",
+      "title": "Notifier le patient",
+      "description": "Notifier le patient du résultat.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T2.2.4.7"
+      ]
+    },
+    {
+      "id": "T2.2.4.9",
+      "ref": "Étape 9",
+      "type": "etape",
+      "title": "Tracer dans l’historique",
+      "description": "Conserver une trace de l'opération dans l'historique du rendez-vous.",
+      "parent": "T2.2.4",
+      "source": "§ 5.3.4",
+      "status": "todo",
+      "dependsOn": [
+        "T2.2.4.8"
+      ]
+    }
+  ]
+}

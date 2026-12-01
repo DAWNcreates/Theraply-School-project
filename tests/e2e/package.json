@@ -1,0 +1,15 @@
+{
+  "name": "theraply-e2e",
+  "private": true,
+  "description": "Tests système et d'acceptation Theraply (Playwright, Page Object Model)",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "report": "playwright show-report rapports/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "allure-playwright": "3.13.0"
+  }
+}

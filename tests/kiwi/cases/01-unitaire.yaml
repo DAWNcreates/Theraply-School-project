@@ -1,0 +1,486 @@
+# Niveau 1 — Unitaire. Champs : voir tests/kiwi/README.md.
+- id: TC-UNIT-PAT-001
+  titre: Créneaux d'une règle hebdomadaire en heure locale, renvoyés en UTC
+  description: "Vérifie que le calcul des créneaux convertit une règle hebdomadaire exprimée en heure locale du thérapeute en instants UTC justes, en hiver comme en été."
+  exigences: [REQ-PAT-13]
+  type: Fonctionnel
+  technique: Partitions d'équivalence
+  condition: "Une règle hebdomadaire valide, sur des dates sans changement d'heure, produit des créneaux à la bonne heure UTC."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: SlotCalculatorTest
+  donnees: "Règle lundi 09:00–12:00, créneaux de 50 min + 10 min de pause, zone Europe/Paris ; dates 2026-01-12 (hiver, UTC+1) et 2026-07-13 (été, UTC+2)."
+  etapes:
+    - Règle lundi 09:00–12:00, créneaux de 50 min + 10 min de pause, thérapeute en Europe/Paris
+    - Calculer les créneaux d'un lundi d'hiver puis d'un lundi d'été
+  attendu: 3 créneaux par jour, à 08:00/09:00/10:00 UTC en hiver et 07:00/08:00/09:00 UTC en été.
+  postconditions: "Aucune : calcul en mémoire, rien n'est persisté."
+
+- id: TC-UNIT-PAT-002
+  titre: Heure locale inexistante au passage à l'heure d'été ignorée, jamais décalée
+  description: "Vérifie qu'une heure locale qui n'existe pas (passage à l'heure d'été) est ignorée et qu'une heure doublée (retour à l'heure d'hiver) ne crée pas de doublon."
+  exigences: [REQ-PAT-13]
+  type: Fonctionnel
+  technique: Valeurs limites
+  condition: "Règle tombant sur l'heure sautée ou répétée d'un changement d'heure."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: SlotCalculatorTest
+  donnees: "Europe/Paris : 2026-03-29 02:00–03:00 et 2026-10-25 01:00–03:00 ; America/New_York : 2026-03-08 02:00–03:00 et 2026-11-01 01:00–02:00."
+  etapes:
+    - Règle à 02:00–03:00 locale le jour du passage à l'heure d'été (Europe/Paris, America/New_York)
+    - Règle à 01:00–02:00 locale le jour du retour à l'heure d'hiver
+  attendu: Aucun créneau n'est produit pour l'heure inexistante ; l'heure doublée produit un seul créneau, sans doublon.
+  postconditions: "Aucune : calcul en mémoire, rien n'est persisté."
+
+- id: TC-UNIT-PAT-003
+  titre: "Créneaux : exceptions BLOCK, EXTRA et rendez-vous existants"
+  description: "Vérifie la combinaison des règles, des exceptions et des rendez-vous existants dans le calcul des créneaux."
+  exigences: [REQ-PAT-13, REQ-THE-03]
+  type: Fonctionnel
+  technique: Table de décision
+  condition: "Chaque combinaison de la table de décision (règle, BLOCK, EXTRA, rendez-vous actif, rendez-vous annulé) donne le bon ensemble de créneaux."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: SlotCalculatorTest
+  donnees: "Règle mardi 14:00–17:00 (3 créneaux) ; BLOCK 15:00–16:00 ; EXTRA 18:00–19:00 ; rendez-vous CONFIRMED à 14:00 ; rendez-vous CANCELLED à 16:00."
+  etapes:
+    - "Combiner : règle seule ; règle + BLOCK ; règle + EXTRA ; règle + rendez-vous CONFIRMED ; règle + rendez-vous CANCELLED"
+  attendu: BLOCK retire, EXTRA ajoute, un rendez-vous actif retire son créneau, un rendez-vous annulé le libère.
+  postconditions: "Aucune : calcul en mémoire, rien n'est persisté."
+
+- id: TC-UNIT-PAT-004
+  titre: Table de transitions des rendez-vous (autorisées et interdites)
+  description: "Vérifie la table de transitions des rendez-vous : chaque transition autorisée passe, chaque transition interdite est refusée."
+  exigences: [REQ-PAT-15, REQ-THE-04]
+  type: Fonctionnel
+  technique: Transitions d'état
+  condition: "Les 36 couples (source, cible) des 6 statuts sont confrontés à la table du BRIEF §5.6."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: AppointmentStatusTransitionTest
+  donnees: "Statuts REQUESTED, CONFIRMED, CANCELLED, COMPLETED, NO_SHOW, RESCHEDULED (produit cartésien 6 × 6)."
+  etapes:
+    - Pour chaque couple (état source, état cible) des 6 statuts, appeler canTransitionTo
+  attendu: Seules REQUESTED→CONFIRMED/CANCELLED/RESCHEDULED et CONFIRMED→CANCELLED/RESCHEDULED/COMPLETED/NO_SHOW sont vraies ; les 4 états finaux n'ont aucune sortie.
+  postconditions: "Aucune : calcul en mémoire, rien n'est persisté."
+
+- id: TC-UNIT-PAT-005
+  titre: "Politique de réservation : préavis, fenêtre d'annulation, nombre de reports"
+  description: "Vérifie les bornes de la politique de réservation : préavis minimum, fenêtre d'annulation du patient et nombre maximum de reports."
+  exigences: [REQ-PAT-14, REQ-PAT-15]
+  type: Fonctionnel
+  technique: Valeurs limites
+  condition: "Valeurs juste avant, sur et juste après chaque borne de la politique par défaut."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5 + Mockito
+  existant: BookingPolicyBoundariesTest
+  donnees: "Politique par défaut (préavis 12 h, fenêtre 24 h, 3 reports) ; horloge fixe 2026-11-02T10:00Z ; débuts à +11 h 59, +12 h 00, +23 h 59, +24 h 00 ; compteurs de reports 2 et 3."
+  etapes:
+    - "Préavis : réserver à 11 h 59 puis à 12 h 00 du début"
+    - "Annulation patient : à 23 h 59 puis à 24 h 00 du début ; annulation thérapeute à 1 h"
+    - "Reports : 3e puis 4e report du même rendez-vous"
+  attendu: 11 h 59 refusé, 12 h 00 accepté ; 23 h 59 refusé, 24 h 00 accepté, thérapeute toujours accepté ; 3e report accepté, 4e refusé.
+  postconditions: "Aucune : services isolés par Mockito, rien n'est persisté."
+
+- id: TC-UNIT-PAT-006
+  titre: Séries récurrentes jusqu'à l'horizon, conflits ignorés et signalés
+  description: "Vérifie la génération des occurrences d'une série récurrente et le traitement des occurrences en conflit."
+  exigences: [REQ-PAT-16]
+  type: Fonctionnel
+  technique: Partitions d'équivalence
+  condition: "Série hebdomadaire et bimensuelle, bornée par date ou par nombre, avec une occurrence en conflit."
+  priorite: P3
+  mode: Automatisé
+  outil: JUnit 5
+  existant: AppointmentSeriesTest
+  donnees: "Début 2026-11-03 10:00 Europe/Paris ; hebdomadaire jusqu'au 2026-12-29 ; bimensuelle 6 occurrences ; rendez-vous existant le 2026-11-17 10:00."
+  etapes:
+    - Générer une série hebdomadaire et une bimensuelle bornées par date et par nombre
+    - Placer un rendez-vous existant sur une occurrence
+  attendu: Occurrences correctes jusqu'à l'horizon de 120 jours ; l'occurrence en conflit est sautée et listée.
+  postconditions: "Aucune : calcul en mémoire, rien n'est persisté."
+
+- id: TC-UNIT-PAT-007
+  titre: Export ICS sans nom ni détail clinique, caractères échappés
+  description: "Vérifie que l'export ICS est conforme à la RFC 5545 et ne divulgue aucun nom ni détail clinique."
+  exigences: [REQ-PAT-17]
+  type: Fonctionnel
+  technique: Partitions d'équivalence
+  condition: "Rendez-vous dont les champs contiennent des caractères spéciaux ICS."
+  priorite: P3
+  mode: Automatisé
+  outil: JUnit 5
+  existant: IcsWriterTest
+  donnees: "Rendez-vous fictif avec note « Rappel, important; ligne 1\\nligne 2 », patient « Test Patient TC-UNIT-PAT-007 »."
+  etapes:
+    - Générer l'ICS d'un rendez-vous dont les champs contiennent virgules, points-virgules et retours ligne
+  attendu: ICS valide (RFC 5545), échappements corrects, aucun nom de patient ni motif de consultation.
+  postconditions: "Aucune : génération en mémoire."
+
+- id: TC-UNIT-PAT-008
+  titre: Relation de soin — fin, portées par défaut, révocation
+  description: "Vérifie le cycle de vie d'une relation de soin : portées par défaut à la création, fin unique et datée."
+  exigences: [REQ-PAT-11]
+  type: Fonctionnel
+  technique: Transitions d'état
+  condition: "Création puis fin, puis tentative de seconde fin."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: CareRelationshipTest
+  donnees: "Patient et thérapeute fictifs (UUID aléatoires), portées par défaut de la configuration, motif de fin PATIENT_REQUEST."
+  etapes:
+    - Créer une relation avec les portées par défaut, la terminer, tenter de la terminer à nouveau
+  attendu: Portées par défaut de la configuration ; ACTIVE→ENDED avec date et auteur ; seconde fin refusée.
+  postconditions: "Aucune : agrégat en mémoire."
+
+- id: TC-UNIT-PAT-009
+  titre: "Statuts de compte : qui peut se connecter"
+  description: "Vérifie quels statuts de compte autorisent la connexion et qu'un compte effacé ne peut plus être réactivé."
+  exigences: [REQ-PAT-03, REQ-THE-02]
+  type: Fonctionnel
+  technique: Partitions d'équivalence
+  condition: "Chaque statut de compte (partitions PENDING, ACTIVE, SUSPENDED, DELETED)."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: UserTest
+  donnees: "Comptes en mémoire dans chacun des 4 statuts ; un compte anonymisé."
+  etapes:
+    - Évaluer canSignIn pour PENDING, ACTIVE, SUSPENDED, DELETED ; anonymiser un compte
+  attendu: PENDING et ACTIVE oui, SUSPENDED et DELETED non ; un compte DELETED ne peut ni être réactivé ni se reconnecter.
+  postconditions: "Aucune : objets en mémoire."
+
+- id: TC-UNIT-PAT-010
+  titre: Demande de changement de thérapeute — machine à états
+  description: "Vérifie la machine à états d'une demande de changement de thérapeute et la confidentialité de sa raison."
+  exigences: [REQ-PAT-12]
+  type: Fonctionnel
+  technique: Transitions d'état
+  condition: "Transitions créer → sélectionner, créer → annuler, et sélection d'une demande annulée."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: TherapistChangeRequestTest
+  donnees: "Demande avec raison « raison-confidentielle-TC-UNIT-PAT-010 »."
+  etapes:
+    - Créer, sélectionner, annuler une demande ; tenter de sélectionner une demande annulée
+  attendu: Transitions conformes ; la raison n'apparaît dans aucune représentation textuelle.
+  postconditions: "Aucune : objets en mémoire."
+
+- id: TC-UNIT-PAT-011
+  titre: Signature des webhooks de paiement sur le corps brut
+  description: "Vérifie que la signature d'un webhook de paiement est contrôlée sur les octets bruts reçus."
+  exigences: [REQ-PAT-29]
+  type: Fonctionnel
+  technique: Partitions d'équivalence
+  condition: "Corps intact, corps altéré, corps re-sérialisé, signature absente."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: WebhookSignatureTest
+  donnees: "Corps JSON d'événement fictif evt_TC_UNIT_PAT_011, secret HMAC de test, signature calculée sur le corps brut."
+  etapes:
+    - Vérifier un corps signé, un corps altéré d'un octet, un corps re-sérialisé, une signature absente
+  attendu: Seul le corps brut d'origine est accepté.
+  postconditions: "Aucune : vérification en mémoire."
+
+- id: TC-UNIT-THE-001
+  titre: Séance — table de transitions
+  description: "Vérifie la table de transitions des séances de thérapie."
+  exigences: [REQ-PAT-21, REQ-THE-09]
+  type: Fonctionnel
+  technique: Transitions d'état
+  condition: "Tous les couples d'états des 7 statuts de séance."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: SessionStatusTest
+  donnees: "Statuts SCHEDULED, WAITING, IN_PROGRESS, COMPLETED, MISSED, CANCELLED, TECH_FAILURE (7 × 7)."
+  etapes:
+    - Parcourir tous les couples d'états SCHEDULED, WAITING, IN_PROGRESS, COMPLETED, MISSED, CANCELLED, TECH_FAILURE
+  attendu: Seules les transitions de la table sont acceptées ; les états finaux n'ont aucune sortie.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-THE-002
+  titre: Règles « patient nécessitant attention » et leurs seuils
+  description: "Vérifie que chaque règle d'attention du tableau de bord se déclenche exactement à son seuil et porte sa raison."
+  exigences: [REQ-THE-06]
+  type: Fonctionnel
+  technique: Valeurs limites
+  condition: "Pour chaque règle, valeurs seuil − 1, seuil, seuil + 1."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: AttentionRulesTest
+  donnees: "Seuils de configuration (check-ins manquants N jours, baisse d'humeur sur M check-ins, absence de contact X jours) ; historiques fictifs construits pour chaque valeur."
+  etapes:
+    - Pour chaque règle (incident ouvert, fiche en retard, check-ins manquants, baisse d'humeur, absence de contact), tester seuil − 1, seuil, seuil + 1
+  attendu: La règle se déclenche à partir du seuil et l'élément porte sa raison ; aucune règle n'utilise l'IA.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-IA-001
+  titre: "Matching : les filtres durs ne sont jamais violés"
+  description: "Vérifie que le moteur de matching n'enfreint jamais un filtre dur, quels que soient le profil et l'annuaire."
+  exigences: [REQ-IA-MATCH-01]
+  type: Fonctionnel
+  technique: Partitions d'équivalence (propriété)
+  condition: "Profils avec contraintes MUST (langue, genre) et formats variés face à des annuaires contenant des thérapeutes non éligibles."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: MatchingEngineTest
+  donnees: "200 combinaisons générées (graine fixe 42) : thérapeutes vérifiés ou non, actifs ou non, complets ou non, langues en/fr, genres, formats VIDEO/AUDIO/TEXT."
+  etapes:
+    - Générer des profils patients (langue/genre MUST, formats) et des annuaires variés
+    - Exécuter le moteur sur chaque combinaison
+  attendu: Aucun résultat non vérifié, inactif, complet, sans langue/genre exigés ou sans format commun.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-IA-002
+  titre: "Matching : poids, normalisation, départage déterministe"
+  description: "Vérifie le contrôle des poids de score, la normalisation des facteurs et la stabilité du départage."
+  exigences: [REQ-IA-MATCH-02, REQ-IA-MATCH-03]
+  type: Fonctionnel
+  technique: Valeurs limites
+  condition: "Somme des poids aux bornes et deux thérapeutes de score identique."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: MatchingEngineTest, MatchingPropertiesTest
+  donnees: "Jeux de poids de somme 0,99 / 1,00 / 1,01 ; deux thérapeutes fictifs identiques sauf disponibilité et identifiant."
+  etapes:
+    - Charger des poids dont la somme vaut 0,99, 1,00, 1,01
+    - Classer deux thérapeutes de score identique
+  attendu: Seule la somme 1 est acceptée ; chaque facteur est dans [0,1] ; égalité départagée par disponibilité puis id, à l'identique sur 10 exécutions.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-IA-003
+  titre: Découpage des textes en extraits
+  description: "Vérifie le découpage des textes en extraits destinés à l'index du RAG."
+  exigences: [REQ-IA-RAG-05]
+  type: Fonctionnel
+  technique: Valeurs limites
+  condition: "Longueurs de texte autour de la taille cible de 280 mots."
+  priorite: P3
+  mode: Automatisé
+  outil: JUnit 5
+  existant: ChunkerTest
+  donnees: "Textes de 0, 1, 280, 281 et 5 000 mots générés (« mot1 mot2 … »)."
+  etapes:
+    - Découper un texte vide, de 1 mot, de 280 mots, de 281 mots, de 5 000 mots
+  attendu: Aucun extrait pour le vide ; extraits ≤ 280 mots avec 40 mots de chevauchement.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-IA-004
+  titre: Vocabulaire contrôlé du journal intelligent
+  description: "Vérifie le filtrage d'une analyse de journal par le vocabulaire contrôlé."
+  exigences: [REQ-IA-JOURNAL-02]
+  type: Fonctionnel
+  technique: Partitions d'équivalence
+  condition: "Termes dans et hors liste, casse variée, intensités aux bornes."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: InsightVocabularyTest
+  donnees: "Émotions « anxious », « ANXIOUS », « depressed » (hors liste) ; thèmes « sleep », « diagnosis » (hors liste) ; intensités −0,1 / 0 / 1 / 1,1."
+  etapes:
+    - Filtrer des émotions et thèmes hors liste, en majuscules, avec intensités −0,1, 0, 1, 1,1
+  attendu: Termes hors liste écartés, casse normalisée, intensités hors [0,1] rejetées.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-IA-005
+  titre: Lexique de sécurité en anglais et en français
+  description: "Vérifie la couche déterministe de l'agent de sécurité en anglais et en français."
+  exigences: [REQ-IA-SAFE-01]
+  type: Fonctionnel
+  technique: Partitions d'équivalence
+  condition: "Termes du lexique écrits avec variations d'accents, de casse et de ponctuation, et textes neutres."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: RuleLayerTest
+  donnees: "Lexique de démo (marqueurs synthetic-risk-high, synthetic-risque-haut…) ; variantes « SYNTHETIC-RISQUE-HAUT ! », « synthétic » ; texte neutre « Belle journée au parc »."
+  etapes:
+    - Évaluer les termes du lexique en en et fr, avec accents, majuscules et ponctuation
+  attendu: Chaque terme donne son niveau ; accents et casse n'empêchent pas la détection ; texte neutre = NONE.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-NF-001
+  titre: Chiffrement AES-256-GCM des champs sensibles
+  description: "Vérifie le chiffrement AES-256-GCM des champs sensibles, y compris l'intégrité et la rotation des clés."
+  exigences: [REQ-NF-02]
+  type: Non fonctionnel
+  technique: Partitions d'équivalence
+  condition: "Aller-retour, unicité du vecteur d'initialisation, altération, ancienne clé."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: FieldEncryptorTest
+  donnees: "Texte « Entrée de journal TC-UNIT-NF-001 » ; deux clés de test de 32 octets (k1 active, k2 nouvelle)."
+  etapes:
+    - Chiffrer deux fois le même texte, déchiffrer, altérer un octet, déchiffrer avec une ancienne clé
+  attendu: Chiffrés différents (IV unique), aller-retour exact, altération détectée, rotation de clé prise en charge.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-NF-002
+  titre: Limiteur de débit — capacité et fenêtre
+  description: "Vérifie le comportement du limiteur de débit aux bornes de sa capacité et de sa fenêtre."
+  exigences: [REQ-NF-05]
+  type: Non fonctionnel
+  technique: Valeurs limites
+  condition: "Nombre de requêtes autour de la capacité, avant et après la fenêtre."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: RateLimiterTest
+  donnees: "Seau de test capacité 5 / fenêtre 1 min, horloge pilotable ; 4, 5, 6 requêtes puis +1 min."
+  etapes:
+    - Envoyer capacité − 1, capacité, capacité + 1 requêtes, puis avancer l'horloge d'une fenêtre
+  attendu: Refus à capacité + 1 seulement ; quota rétabli après la fenêtre.
+  postconditions: "Aucune : limiteur en mémoire."
+
+- id: TC-UNIT-NF-003
+  titre: Les types sensibles n'exposent aucun contenu dans toString
+  description: "Vérifie qu'aucun type marqué sensible ne révèle son contenu dans sa représentation texte."
+  exigences: [REQ-NF-04]
+  type: Structurel
+  technique: Boîte blanche
+  condition: "Toutes les classes @Sensitive du code, avec des valeurs marqueurs."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: SensitiveToStringGuardTest
+  donnees: "Valeur marqueur « SECRET-TC-UNIT-NF-003 » injectée dans chaque champ texte."
+  etapes:
+    - Parcourir toutes les classes annotées @Sensitive et appeler toString avec des valeurs marqueurs
+  attendu: Aucune valeur marqueur n'apparaît ; chaque type définit son propre toString.
+  postconditions: "Aucune : réflexion en mémoire."
+
+- id: TC-UNIT-NF-004
+  titre: Garde de production
+  description: "Vérifie que la garde de production refuse chaque configuration dangereuse, seule ou combinée."
+  exigences: [REQ-NF-10]
+  type: Non fonctionnel
+  technique: Table de décision
+  condition: "Table de décision des 4 conditions bloquantes."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: ProductionSafetyGuardTest
+  donnees: "Configurations simulées : adaptateur factice actif, clé de chiffrement de dev, amorçage démo activé, ressources non vérifiées servies."
+  etapes:
+    - Combiner adaptateur factice actif, clé de dev, amorçage démo, ressources non vérifiées servies
+  attendu: Chaque condition seule suffit à refuser le démarrage, avec un message qui la nomme.
+  postconditions: "Aucune : contrôles en mémoire."
+
+- id: TC-UNIT-NF-005
+  titre: Chaque code d'erreur a un titre et un détail en anglais et en français
+  description: "Vérifie que chaque code d'erreur de l'API a son titre et son détail traduits en anglais et en français."
+  exigences: [REQ-NF-06]
+  type: Structurel
+  technique: Boîte blanche
+  condition: "Ensemble des codes d'erreur déclarés dans le code."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5
+  existant: MessagesCompletenessTest
+  donnees: "messages.properties et messages_fr.properties du dépôt."
+  etapes:
+    - Comparer les clés problem.* de messages.properties et messages_fr.properties aux codes du code
+  attendu: Aucune clé manquante dans l'une ou l'autre langue.
+  postconditions: "Aucune : lecture de fichiers."
+
+- id: TC-UNIT-NF-006
+  titre: Frontières de modules et discipline d'horloge
+  description: "Vérifie que l'architecture respecte les frontières de modules et que le temps est toujours lu via l'horloge injectée."
+  exigences: [REQ-NF-14]
+  type: Structurel
+  technique: Boîte blanche
+  condition: "Graphe de dépendances des 19 modules et appels directs à l'horloge système."
+  priorite: P2
+  mode: Automatisé
+  outil: JUnit 5 (Spring Modulith, ArchUnit)
+  existant: ModularityTests, ClockDisciplineTest
+  donnees: "Code compilé de com.theraply.* (bytecode analysé)."
+  etapes:
+    - Vérifier le graphe de dépendances des 19 modules et l'absence d'appels Instant.now() directs
+  attendu: Aucun cycle, aucun accès à un package interne d'un autre module, temps toujours lu via Clock.
+  postconditions: "Aucune : analyse statique."
+
+- id: TC-UNIT-ADM-001
+  titre: Règle de masquage des petits effectifs (k = 5)
+  description: "Vérifie la règle de masquage des petits effectifs appliquée à toute statistique sortant de l'API."
+  exigences: [REQ-ADM-09]
+  type: Fonctionnel
+  technique: Valeurs limites
+  condition: "Effectifs autour du seuil k = 5, et cohorte de rétention sous le seuil."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: SuppressionRuleTest
+  donnees: "Effectifs 0, 1, 4, 5, 6 ; cohorte de rétention de 4 personnes sur 3 semaines."
+  etapes:
+    - Appliquer la règle aux effectifs 0, 1, 4, 5, 6 et à une cohorte de rétention de 4
+  attendu: 0 affiché ; 1 et 4 renvoyés null avec suppressed = true ; 5 et 6 affichés ; la cohorte de 4 est masquée en entier.
+  postconditions: "Aucune : calcul en mémoire."
+
+- id: TC-UNIT-ADM-002
+  titre: Dossier de vérification d'un thérapeute — transitions
+  description: "Vérifie la machine à états d'un dossier de vérification de thérapeute et l'activation du compte à l'approbation."
+  exigences: [REQ-ADM-02]
+  type: Fonctionnel
+  technique: Transitions d'état
+  condition: "Chaque action appliquée à chaque statut du dossier."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: VerificationCaseTest
+  donnees: "Statuts PENDING, IN_REVIEW, VERIFIED, REJECTED, EXPIRED, SUSPENDED ; actions démarrer, approuver, rejeter, suspendre, expirer."
+  etapes:
+    - Parcourir PENDING, IN_REVIEW, VERIFIED, REJECTED, EXPIRED, SUSPENDED et chaque action
+  attendu: Seules les transitions de la table passent ; approuver un dossier active le compte.
+  postconditions: "Aucune : objets en mémoire."
+
+- id: TC-UNIT-ADM-003
+  titre: Incident de sécurité — cycle de vie
+  description: "Vérifie le cycle de vie d'un incident de sécurité, horodatage compris."
+  exigences: [REQ-ADM-06]
+  type: Fonctionnel
+  technique: Transitions d'état
+  condition: "Chemin nominal, saut vers l'avant (faux positif clos directement) et retour en arrière."
+  priorite: P1
+  mode: Automatisé
+  outil: JUnit 5
+  existant: SafetyIncidentTest
+  donnees: "Incident fictif de niveau HIGH ; horloge fixe avançant d'une minute à chaque action."
+  etapes:
+    - Enchaîner OPEN→ACKNOWLEDGED→IN_REVIEW→RESOLVED ; résoudre directement un incident OPEN ; tenter IN_REVIEW→ACKNOWLEDGED et RESOLVED→IN_REVIEW
+  attendu: Chemin nominal horodaté à chaque étape ; résolution directe acceptée (BRIEF §6.4 ordonne les états sans interdire l'avance) ; tout retour en arrière refusé.
+  postconditions: "Aucune : objets en mémoire."
+
+- id: TC-UNIT-NF-007
+  titre: Horloge de démonstration — avance, réinitialisation, fuseaux
+  description: "Vérifie, en TDD, l'horloge de démonstration : temps réel par défaut, avances cumulées, refus de reculer ou de sauter plus d'un an, réinitialisation, copies par fuseau partageant l'avance."
+  exigences: [REQ-NF-16]
+  type: Fonctionnel
+  technique: Valeurs limites (TDD)
+  condition: "Avances nulle, négative, de 366 jours et de 367 jours ; avances successives."
+  priorite: P3
+  mode: Automatisé
+  outil: JUnit 5
+  existant: DemoClockTest
+  donnees: "Horloge de base fixée au 2026-10-18T09:00Z ; avances PT24H, PT30M, -PT1M, P367D ; fuseau Europe/Paris."
+  etapes:
+    - Lire l'instant sans avance
+    - Avancer de 24 h puis de 30 min
+    - Tenter -1 min, 0 et 367 jours
+    - Réinitialiser ; créer une copie Europe/Paris puis avancer de 2 h
+  attendu: Temps réel sans avance ; avances cumulées ; refus des avances invalides sans changer le décalage ; retour au temps réel ; la copie voit la même avance.
+  postconditions: "Aucune : objets en mémoire."

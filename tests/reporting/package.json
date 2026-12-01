@@ -1,0 +1,8 @@
+{
+  "name": "theraply-reporting",
+  "private": true,
+  "description": "Allure 2 command line, pinned, for the campaign report (tests/reporting/report.sh).",
+  "devDependencies": {
+    "allure-commandline": "2.43.0"
+  }
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1600">
+<title>Theraply — Storyboards</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<script src="assets/draw.js"></script>
+<script src="assets/boards.js"></script>
+<script>
+  const cards = BOARDS.map((b) => `<a class="card bcard" href="${b.file}">
+    <div class="avatar">${D.avatar(b.persona.look, b.persona.expr ?? 'smile')}</div>
+    <div><small>${b.kicker}</small><h2>${b.title}</h2><p>${b.subtitle}</p>
+      <div class="steps">${b.panels.map((p, i) => `${i + 1}. ${p.title}`).join(' · ')}</div></div></a>`).join('');
+  document.body.innerHTML = `<div class="page">
+    <header class="top"><a class="brand" href="index.html">${D.flower(46)}<span>Theraply<small>Storyboards</small></span></a></header>
+    <div class="kicker">Trois personas · quatre storyboards</div>
+    <h1>Ce que Theraply change, vu par ceux qui l'utilisent</h1>
+    <p class="sub">Un jeune psychologue qui démarre, une étudiante anxieuse et un homme en deuil : chacun traverse l'application, avec ses écrans, ses ressentis et ses mots.</p>
+    <section class="grid4">${cards}</section>
+    <footer class="foot"><span>Personas, noms et données fictifs · parcours idéal, tel que l'application est conçue.</span><span>Exports PNG et PDF : dossier <b>export/</b></span></footer>
+  </div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theraply — Campagne de test</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --paper: #ffffff;
+  --ink: #18202f;
+  --ink2: #3b4558;
+  --muted: #6b7486;
+  --line: #e5e8f0;
+  --unit: #4263eb;
+  --integration: #0c8fa6;
+  --system: #7048e8;
+  --acceptance: #f06f0a;
+  --reporting: #0ca678;
+  --tooling: #64748b;
+  --verdict: #e8a400;
+  --danger: #e03147;
+  --ok: #12b886;
+  --shadow: 0 1px 2px rgba(24,32,47,.04), 0 8px 28px rgba(24,32,47,.07);
+  --font: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+
+/* ---------- soft animated background ---------- */
+.blobs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.blobs i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; animation: float 24s ease-in-out infinite alternate; }
+.blobs i:nth-child(1) { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: #dbe4ff; }
+.blobs i:nth-child(2) { width: 38vw; height: 38vw; right: -10vw; top: 10vh; background: #e5dbff; animation-duration: 30s; }
+.blobs i:nth-child(3) { width: 40vw; height: 40vw; left: 30vw; bottom: -22vw; background: #d3f9f0; animation-duration: 36s; }
+@keyframes float { 50% { transform: translate(4vw, -3vh) scale(1.08); } 100% { transform: translate(-3vw, 4vh) scale(.96); } }
+
+/* ---------- deck: a 1600×900 canvas scaled to the window ---------- */
+#viewport { position: fixed; inset: 0; overflow: hidden; z-index: 1; }
+/* Centred, then scaled from its centre: the whole slide always fits the window, whatever its size. */
+#deck { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center center; }
+/* A slide is a column: title on top, then a body that takes all the remaining height. */
+.slide { position: absolute; inset: 0; padding: 50px 76px 100px; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transform: translateX(40px);
+  transition: opacity .55s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+.slide.on { opacity: 1; pointer-events: auto; transform: none; }
+.slide.back { transform: translateX(-40px); }
+.fill { flex: 1; min-height: 0; }
+/* The body grid gets exactly the remaining height: its content shrinks to fit instead of overflowing. */
+.grid.fill { grid-template-rows: minmax(0, 1fr); }
+
+/* entrance animations (re-played each time a slide is shown) */
+.slide [data-a] { opacity: 0; transform: translateY(18px); }
+.slide.on [data-a] { animation: up .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--d, 0) * 90ms + 150ms); }
+.slide.on [data-a="fade"] { animation-name: fade; }
+.slide.on [data-a="pop"] { animation-name: pop; }
+.slide.on [data-a="left"] { animation-name: left; }
+@keyframes up { to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; transform: none; } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes left { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+
+/* ---------- typography ---------- */
+.kicker { font-size: 18px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--accent, var(--unit)); display: flex; align-items: center; gap: 14px; }
+.kicker .n { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--accent, var(--unit)); color: #fff; letter-spacing: 0; font-size: 17px; }
+h1 { font-size: 58px; line-height: 1.08; letter-spacing: -1.6px; margin: 14px 0 6px; font-weight: 750; }
+.lead { font-size: 25px; line-height: 1.45; color: var(--ink2); max-width: 1320px; margin: 6px 0 0; }
+.small { font-size: 18px; color: var(--muted); line-height: 1.45; }
+.lab { font-size: 15px; font-weight: 750; letter-spacing: 2.4px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+b.hl { color: var(--accent, var(--unit)); }
+
+/* ---------- building blocks ---------- */
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 26px 30px; }
+.card h3 { font-size: 25px; margin: 16px 0 8px; letter-spacing: -.3px; }
+.card p { font-size: 18.5px; line-height: 1.45; color: var(--ink2); margin: 0; }
+.grid { display: grid; gap: 20px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; padding: 7px 14px; border-radius: 999px; background: #eef1f8; color: var(--ink2); }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.tag { display: inline-block; font-size: 14.5px; font-weight: 700; letter-spacing: .4px; padding: 4px 11px; border-radius: 8px; color: #fff; background: var(--c, var(--unit)); }
+.def { border-left: 5px solid var(--c, var(--unit)); background: color-mix(in srgb, var(--c, var(--unit)) 7%, #fff); border-radius: 0 16px 16px 0; padding: 14px 20px; font-size: 20px; line-height: 1.45; color: var(--ink2); }
+.def b { color: var(--c, var(--unit)); }
+.remind { display: inline-flex; gap: 10px; align-items: flex-start; font-size: 18px; color: var(--ink2); background: #fff8e6; border: 1px solid #ffe3a3; border-radius: 14px; padding: 12px 16px; line-height: 1.4; }
+.remind svg { flex: none; margin-top: 3px; width: 20px; height: 20px; }
+.big { font-size: 62px; font-weight: 750; letter-spacing: -2px; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat .big { color: var(--c, var(--ink)); }
+.stat span { display: block; margin-top: 10px; font-size: 19px; color: var(--muted); }
+.icon { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 12%, #fff); color: var(--c); flex: none; }
+.icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* bars */
+.bar { height: 16px; border-radius: 9px; background: #edf0f6; overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; width: 0; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+.slide.on .bar i { width: var(--w); }
+.bar i:nth-child(2) { transition-delay: .15s; } .bar i:nth-child(3) { transition-delay: .3s; }
+
+/* ---------- chrome: progress, nav, menu ---------- */
+.progress { position: fixed; left: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--unit), var(--integration), var(--system), var(--acceptance), var(--reporting)); z-index: 10; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.nav { position: fixed; z-index: 10; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
+  background: rgba(255,255,255,.82); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px 7px 18px; box-shadow: var(--shadow); font-size: 15px; color: var(--muted); }
+.nav .title { min-width: 230px; color: var(--ink2); font-weight: 600; }
+.nav button, .nav a { border: 0; background: #eef1f8; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; text-decoration: none; color: var(--ink2); }
+.nav button:hover, .nav a:hover { background: #dfe5f3; }
+.nav .count { font-variant-numeric: tabular-nums; }
+.menu { position: fixed; inset: 0; z-index: 20; background: rgba(246,247,251,.9); backdrop-filter: blur(10px); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.menu.on { opacity: 1; pointer-events: auto; }
+.menu .tiles { display: grid; grid-template-columns: repeat(4, 270px); gap: 14px; }
+.menu .tile { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 16px; padding: 16px 18px; cursor: pointer; box-shadow: var(--shadow); transition: transform .2s; }
+.menu .tile:hover { transform: translateY(-3px); }
+.menu .tile small { display: block; color: var(--muted); font-weight: 700; letter-spacing: 2px; font-size: 11px; }
+.menu .tile b { font-size: 17px; }
+.menu .tile.cur { outline: 2px solid var(--unit); }
+.lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(24,32,47,.55); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .3s; cursor: zoom-out; }
+.lightbox.on { opacity: 1; pointer-events: auto; }
+.lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 14px; box-shadow: 0 30px 90px rgba(0,0,0,.35); }
+.lightbox p { position: absolute; bottom: 3vh; color: #fff; font-size: 16px; }
+
+/* ---------- title and closing slides ---------- */
+.title-wrap { height: 100%; display: grid; grid-template-columns: 1.12fr .88fr; align-items: center; gap: 48px; }
+.title-wrap h1 { font-size: 92px; letter-spacing: -3px; line-height: 1.02; margin: 20px 0 18px; }
+.grad { background: linear-gradient(100deg, var(--unit), var(--system) 45%, var(--integration) 75%, var(--reporting)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ekg { width: 100%; height: 110px; }
+.ekg path { fill: none; stroke: url(#ekgGrad); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+.slide.on .ekg path { animation: draw 2.4s cubic-bezier(.6,0,.2,1) .3s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.stat-grid .card { padding: 30px 32px; min-height: 178px; display: flex; flex-direction: column; justify-content: center; }
+.stat-grid .big { font-size: 74px; }
+.people { display: flex; gap: 52px; margin-top: 8px; }
+.people .lab { margin-bottom: 6px; font-size: 14px; }
+.people b { display: block; font-size: 23px; font-weight: 650; line-height: 1.35; }
+.people .small { font-size: 16px; }
+.thanks { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.thanks h1 { font-size: 150px; letter-spacing: -6px; margin: 10px 0 0; line-height: 1; }
+.thanks .lead { font-size: 36px; margin-top: 10px; }
+.thanks .ekg { width: 900px; height: 90px; margin: 18px 0 10px; }
+.thanks .people { justify-content: center; text-align: center; gap: 80px; margin-top: 18px; }
+.cta { margin-top: 38px; display: inline-flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; color: #fff; text-decoration: none; padding: 16px 28px; border-radius: 16px;
+  background: linear-gradient(100deg, var(--unit), var(--system)); box-shadow: 0 14px 34px rgba(66,99,235,.32); transition: transform .2s; }
+.cta:hover { transform: translateY(-3px); }
+
+/* ---------- levels pyramid: two arrows say what changes from the bottom to the top ---------- */
+.pyr-wrap { display: grid; grid-template-columns: 250px 1fr 250px; gap: 28px; align-items: stretch; margin-top: 4px; }
+.pyr { display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; }
+.pyr .layer { height: 84px; border-radius: 18px; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 25px; font-weight: 700; box-shadow: var(--shadow); transition: transform .2s; }
+.pyr .layer:hover { transform: scale(1.02); }
+.pyr .layer small { display: block; font-size: 16.5px; font-weight: 500; opacity: .92; margin-top: 2px; }
+.pyr .layer .num { font-size: 40px; font-weight: 800; white-space: nowrap; }
+.pyr .layer .num em { font-style: normal; font-size: 15px; font-weight: 600; opacity: .85; margin-left: 6px; }
+.pyr .cap { font-size: 15.5px; color: var(--muted); margin-top: 4px; text-align: center; }
+.axis { display: flex; flex-direction: column; gap: 26px; align-items: center; text-align: center; padding: 18px 0; }
+.axis b { display: block; font-size: 24px; letter-spacing: -.3px; color: var(--c); margin-bottom: 4px; }
+.axis span { font-size: 16.5px; color: var(--ink2); line-height: 1.4; }
+.axis .shaft { flex: 1; min-height: 60px; width: 8px; border-radius: 6px; background: linear-gradient(var(--acceptance), var(--system), var(--integration), var(--unit)); position: relative; transform: scaleY(0); }
+.axis .shaft::before { content: ""; position: absolute; left: 50%; margin-left: -14px; border-left: 14px solid transparent; border-right: 14px solid transparent; }
+.axis.up .shaft::before { top: -16px; border-bottom: 20px solid var(--acceptance); }
+.axis.down .shaft::before { bottom: -16px; border-top: 20px solid var(--unit); }
+.slide.on .axis.up .shaft { transform-origin: bottom; animation: grow 1s cubic-bezier(.6,0,.2,1) .8s forwards; }
+.slide.on .axis.down .shaft { transform-origin: top; animation: grow 1s cubic-bezier(.6,0,.2,1) .8s forwards; }
+@keyframes grow { to { transform: none; } }
+.why3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 16px; }
+.why3 .card { display: flex; gap: 16px; align-items: flex-start; padding: 18px 22px; }
+.why3 b { display: block; font-size: 21px; margin-bottom: 4px; }
+.why3 p { font-size: 17px; }
+
+/* ---------- test types ---------- */
+.tcard { border-top: 7px solid var(--c); display: flex; flex-direction: column; gap: 14px; padding: 26px 26px 24px; }
+.tcard .th { display: flex; justify-content: space-between; align-items: baseline; }
+.tcard .th b { font-size: 29px; letter-spacing: -.5px; }
+.tcard .th span { font-size: 44px; font-weight: 800; color: var(--c); letter-spacing: -1px; }
+.tcard .q { font-size: 21px; font-weight: 650; color: var(--c); line-height: 1.3; }
+.tcard p { font-size: 18.5px; }
+.tcard .ex { margin-top: auto; background: color-mix(in srgb, var(--c) 8%, #fff); border-radius: 14px; padding: 14px 16px; font-size: 18px; line-height: 1.4; color: var(--ink2); }
+.tcard .ex small { display: block; font-size: 13px; font-weight: 750; letter-spacing: 2px; text-transform: uppercase; color: var(--c); margin-bottom: 4px; }
+.tcard .chips .chip { font-size: 15px; padding: 5px 12px; }
+.also { display: grid; grid-template-columns: auto 1fr 1fr; gap: 26px; align-items: center; padding: 18px 26px; }
+.also div { font-size: 17.5px; line-height: 1.4; color: var(--ink2); }
+.also div b { color: var(--c); }
+
+/* ---------- tools ---------- */
+.tool { display: flex; gap: 16px; align-items: flex-start; padding: 22px 22px; }
+.tool h3 { margin: 0 0 6px; font-size: 22px; }
+.tool p { margin: 0; font-size: 17px; color: var(--muted); line-height: 1.4; }
+.tool .lvl { margin-top: 10px; }
+
+/* ---------- phases: the track draws itself; particles turn red where a phase revealed anomalies ---------- */
+#map { width: 100%; flex: 1; min-height: 0; }
+.row-label { font-size: 15px; letter-spacing: 2.4px; text-transform: uppercase; fill: var(--muted); font-weight: 700; }
+.track-base { fill: none; stroke: #e6e9f2; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.track-dash { fill: none; stroke: #c9cfdd; stroke-width: 2; stroke-dasharray: 2 12; stroke-linecap: round; animation: conveyor 1.2s linear infinite; }
+@keyframes conveyor { to { stroke-dashoffset: -14; } }
+.track-draw { fill: none; stroke: url(#trackGrad); stroke-width: 4; stroke-linecap: round; }
+.node { cursor: pointer; }
+.node .core { fill: #fff; stroke-width: 4; transition: transform .3s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 4px 10px rgba(24,32,47,.10)); }
+.node:hover .core { transform: scale(1.1); }
+.node.sel .core { stroke-width: 7; }
+.node .no { font-weight: 800; text-anchor: middle; pointer-events: none; }
+.node .t { font-size: 22px; font-weight: 700; fill: var(--ink); text-anchor: middle; }
+.node .s { font-size: 16.5px; fill: var(--muted); text-anchor: middle; }
+.node .ano circle { fill: var(--danger); } .node .ano text { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+.burst { fill: none; stroke-width: 2.5; animation: burst .9s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes burst { from { opacity: .9; transform: scale(.7); } to { opacity: 0; transform: scale(2.5); } }
+.maplegend { display: flex; gap: 30px; justify-content: center; font-size: 15.5px; color: var(--muted); margin-top: 4px; }
+.maplegend span { display: inline-flex; align-items: center; gap: 8px; }
+.maplegend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.maplegend em { font-style: normal; width: 24px; height: 24px; border-radius: 50%; background: var(--danger); color: #fff; font-size: 12.5px; font-weight: 700; display: inline-grid; place-items: center; }
+
+/* stage modal (kept for compatibility) */
+.modal { position: fixed; inset: 0; z-index: 25; background: rgba(24,32,47,.35); backdrop-filter: blur(3px); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.modal.on { opacity: 1; pointer-events: auto; }
+.sheet { width: 720px; max-height: 84vh; overflow: auto; background: #fff; border-radius: 22px; padding: 28px 32px; box-shadow: 0 30px 90px rgba(24,32,47,.25); position: relative; border-top: 5px solid var(--c); }
+
+/* ---------- results ---------- */
+.lvlrow { display: grid; grid-template-columns: 230px 1fr 200px; align-items: center; gap: 20px; font-size: 22px; }
+.lvlrow .bar { height: 40px; border-radius: 12px; }
+.lvlrow .bar i { display: grid; place-items: center; color: #fff; font-size: 17px; font-weight: 700; }
+.lvlrow .small { font-size: 17px; }
+.legend { display: flex; gap: 22px; font-size: 17px; color: var(--muted); }
+.legend i { display: inline-block; width: 13px; height: 13px; border-radius: 4px; margin-right: 7px; vertical-align: -1px; }
+.cols { display: flex; align-items: flex-end; gap: 26px; height: 250px; padding-top: 10px; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+.col .stack { width: 78px; height: 0; border-radius: 12px 12px 5px 5px; overflow: hidden; display: flex; flex-direction: column-reverse; transition: height 1.2s cubic-bezier(.2,.8,.2,1); }
+.slide.on .col .stack { height: var(--h); }
+.col .stack i { display: block; }
+.col small { font-size: 15.5px; color: var(--muted); text-align: center; line-height: 1.25; }
+.col b { font-size: 19px; }
+
+/* ---------- failed tests, in plain words ---------- */
+.defs2 { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; margin-top: 14px; }
+.defs2 > div { border-radius: 16px; padding: 13px 20px; font-size: 18.5px; line-height: 1.42; color: var(--ink2); }
+.defs2 .d1 { background: #fff1f3; border: 1px solid #ffd3da; }
+.defs2 .d2 { background: #fff8e6; border: 1px solid #ffe3a3; }
+.defs2 b { color: var(--ink); }
+.defs2 .arr { display: grid; place-items: center; font-size: 30px; color: var(--muted); padding: 0; }
+.fam { border-top: 7px solid var(--c); display: flex; flex-direction: column; gap: 11px; padding: 16px 20px 18px; }
+.fam .ill { width: 100%; height: 84px; flex: none; border-radius: 12px; background: color-mix(in srgb, var(--c) 6%, #fff); }
+.fam .fh { display: flex; align-items: center; gap: 12px; }
+.fam .fh b { font-size: 22px; line-height: 1.15; letter-spacing: -.3px; }
+.fam .cnt { margin-left: auto; text-align: center; font-size: 38px; font-weight: 800; color: var(--c); line-height: 1; }
+.fam .cnt small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+.fam .what { font-size: 17px; line-height: 1.42; color: var(--ink2); margin: 0; }
+.fam .like { font-size: 16px; line-height: 1.4; color: var(--ink2); font-style: italic; padding-left: 12px; border-left: 3px solid color-mix(in srgb, var(--c) 45%, #fff); }
+.fam .fr.ok { margin-top: auto; background: #e9faf3; border-radius: 14px; padding: 10px 14px; display: grid; gap: 3px; }
+.fam .fl { font-size: 12.5px; font-weight: 750; letter-spacing: 2px; text-transform: uppercase; color: #087f5b; }
+.fam .fr.ok p { font-size: 16px; line-height: 1.38; color: var(--ink2); margin: 0; }
+.fam .ids { display: flex; flex-wrap: wrap; gap: 6px; }
+.fam .ids code { font-family: var(--mono); font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: color-mix(in srgb, var(--c) 12%, #fff); color: color-mix(in srgb, var(--c) 80%, #000); }
+.ill .q { animation: bob 2.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateX(5px); } }
+.ill .blink { animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+
+/* ---------- phase card: what the phase did and what it delivered ---------- */
+.sp { position: absolute; inset: 0 0 64px; z-index: 9; display: grid; place-items: center; background: rgba(236,240,248,.7); backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; transition: opacity .3s; }
+.sp.on { opacity: 1; pointer-events: auto; }
+.spc { width: 1000px; background: #fff; border-radius: 26px; box-shadow: 0 40px 100px rgba(24,32,47,.22); border-top: 6px solid var(--c);
+  padding: 28px 38px 34px; transform: translateY(18px) scale(.97); transition: transform .45s cubic-bezier(.2,.9,.2,1.1); }
+.sp.on .spc { transform: none; }
+.sph { display: flex; align-items: center; gap: 18px; }
+.sph .no { width: 64px; height: 64px; border-radius: 18px; background: var(--c); color: #fff; font-weight: 800; display: grid; place-items: center; flex: none;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--c) 35%, transparent); }
+.sph h2 { margin: 4px 0 0; font-size: 36px; letter-spacing: -.6px; line-height: 1.1; }
+.sph .tl { color: var(--muted); font-size: 17px; margin-top: 2px; }
+.sph .ctrl { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); }
+.sph .ctrl button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 19px; box-shadow: var(--shadow); }
+.spc > p { font-size: 23px; line-height: 1.5; color: var(--ink2); margin: 22px 0 0; }
+.sec2 { font-size: 13.5px; font-weight: 750; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 24px 0 10px; }
+.liv { display: grid; gap: 10px; }
+.liv div { display: grid; grid-template-columns: 36px 1fr; gap: 16px; align-items: center; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--c) 7%, #fff); font-size: 20px; color: var(--ink2); line-height: 1.4; }
+.liv i { width: 36px; height: 36px; border-radius: 11px; background: var(--c); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 16px; }
+.sp .va { opacity: 0; transform: translateY(10px); }
+.sp.on .va { animation: up .55s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--d, 0) * 70ms + 220ms); }
+
+/* ---------- annotated captures ---------- */
+.annot { display: grid; grid-template-columns: 940px 1fr; gap: 30px; margin-top: 18px; align-items: start; }
+.annot .frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff; }
+.annot .frame img { display: block; width: 100%; }
+.annot .src { font-size: 15.5px; color: var(--muted); margin-bottom: 12px; display: flex; gap: 8px; align-items: center; line-height: 1.35; }
+.mk { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: var(--mc); color: #fff; font-weight: 800; font-size: 16px;
+  display: grid; place-items: center; box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 8px 18px rgba(24,32,47,.35); opacity: 0; transform: scale(.2); z-index: 2; cursor: default; }
+.mk::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2.5px solid var(--mc); opacity: 0; }
+.box { position: absolute; border: 3px dashed var(--mc); border-radius: 10px; background: color-mix(in srgb, var(--mc) 9%, transparent); opacity: 0; z-index: 1; }
+.lg { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line);
+  box-shadow: var(--shadow); opacity: 0; transform: translateX(18px); transition: border-color .2s, background .2s; }
+.lg .num { width: 36px; height: 36px; border-radius: 50%; background: var(--mc); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 16px; }
+.lg b { display: block; font-size: 19.5px; margin-bottom: 2px; }
+.lg span { font-size: 17px; color: var(--ink2); line-height: 1.4; }
+.lg.hl { border-color: var(--mc); background: color-mix(in srgb, var(--mc) 7%, #fff); }
+.mk.hl { box-shadow: 0 0 0 4px #fff, 0 0 0 9px var(--mc), 0 8px 18px rgba(24,32,47,.35); }
+.slide.on .mk, .viewer.on .mk { animation: mkin .55s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(var(--i) * 420ms + 600ms); }
+.slide.on .mk::after, .viewer.on .mk::after { animation: ring 2.2s ease-out infinite; animation-delay: calc(var(--i) * 420ms + 1150ms); }
+.slide.on .box, .viewer.on .box { animation: fade .6s forwards; animation-delay: calc(var(--i) * 420ms + 600ms); }
+.slide.on .lg, .viewer.on .lg { animation: lgin .55s ease forwards; animation-delay: calc(var(--i) * 420ms + 650ms); }
+@keyframes mkin { to { opacity: 1; transform: none; } }
+@keyframes ring { 0% { opacity: .85; transform: scale(1); } 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes lgin { to { opacity: 1; transform: none; } }
+
+/* ---------- hub of captures ---------- */
+.hub { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 18px; margin-top: 22px; }
+.ht { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; text-align: left; padding: 0; transition: transform .2s, box-shadow .2s; display: flex; flex-direction: column; }
+.ht:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(24,32,47,.15); }
+.ht img { display: block; width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: top left; border-bottom: 4px solid var(--c); }
+.ht .cap { padding: 11px 15px 13px; }
+.ht b { display: flex; justify-content: space-between; align-items: center; font-size: 19px; }
+.ht b small { font-size: 13px; font-weight: 700; color: var(--c); }
+.ht span { font-size: 16px; color: var(--muted); }
+
+/* ---------- full-size annotated viewer (inside the deck, so it scales too) ---------- */
+#deck.viewing .slide.on { opacity: 0; }
+.viewer { position: absolute; inset: 0; z-index: 8; background: transparent; padding: 46px 76px 92px; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.viewer.on { opacity: 1; pointer-events: auto; }
+.viewer .vh { display: flex; align-items: center; gap: 14px; }
+.viewer .vh h2 { margin: 0; font-size: 36px; letter-spacing: -.6px; }
+.viewer .ctrl { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); }
+.viewer .ctrl button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 19px; box-shadow: var(--shadow); }
+
+/* ---------- anomalies: what one is, how serious, how it ends ---------- */
+.eq { display: grid; grid-template-columns: 1fr auto 1fr auto 1.35fr; gap: 16px; align-items: center; margin-top: 14px; }
+.eqb { border-radius: 16px; padding: 11px 18px; background: color-mix(in srgb, var(--c) 8%, #fff); border: 1.5px solid color-mix(in srgb, var(--c) 30%, #fff); }
+.eqb small { display: block; font-size: 13px; font-weight: 750; letter-spacing: 2px; text-transform: uppercase; color: var(--c); }
+.eqb b { font-size: 19.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.eqb.strong { background: var(--c); border-color: var(--c); } .eqb.strong small, .eqb.strong b { color: #fff; }
+.eq .op { font-size: 36px; font-weight: 800; color: var(--muted); }
+.fiche .fhead { display: flex; align-items: center; gap: 10px; }
+.fiche code { font-family: var(--mono); font-weight: 700; color: var(--danger); font-size: 21px; margin-right: 4px; }
+.fiche .ftitle { display: block; font-size: 21px; line-height: 1.3; margin: 10px 0 14px; }
+.fiche dl { display: grid; grid-template-columns: 124px 1fr; gap: 10px 14px; margin: 0; font-size: 16.5px; line-height: 1.35; }
+.fiche dt { color: var(--muted); font-weight: 650; }
+.fiche dd { margin: 0; color: var(--ink2); }
+.sev2 { margin-bottom: 16px; }
+.sev2 .sh { display: flex; justify-content: space-between; align-items: baseline; }
+.sev2 .sh b { font-size: 21px; color: var(--c); }
+.sev2 .sh span { font-size: 28px; font-weight: 800; color: var(--c); }
+.sev2 .bar { height: 12px; margin: 4px 0 6px; }
+.sev2 p { margin: 0; font-size: 16.5px; line-height: 1.38; color: var(--ink2); }
+.life { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1fr; align-items: start; text-align: center; }
+.life i { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 6px; border-radius: 50%; background: color-mix(in srgb, var(--c) 12%, #fff); color: var(--c);
+  border: 3px solid var(--c); font-style: normal; font-weight: 800; font-size: 22px; }
+.life b { font-size: 17px; }
+.life em { height: 3px; background: #d5dbe7; margin-top: 27px; position: relative; }
+.life em::after { content: ""; position: absolute; right: -2px; top: -5px; border-left: 8px solid #d5dbe7; border-top: 6.5px solid transparent; border-bottom: 6.5px solid transparent; }
+
+/* ---------- verdict: a readiness gauge between what holds and what blocks, then the road to the beta ---------- */
+.vgrid { display: grid; grid-template-columns: 1fr 540px 1fr; gap: 24px; margin-top: 10px; grid-template-rows: minmax(0, 1fr); }
+.vside { border-top: 7px solid var(--c); padding: 16px 22px; display: flex; flex-direction: column; justify-content: center; }
+.vside .vh { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.vside .vh i { width: 40px; height: 40px; border-radius: 12px; background: var(--c); color: #fff; font-style: normal; font-weight: 800; font-size: 21px; display: grid; place-items: center; }
+.vside .vh b { font-size: 25px; letter-spacing: -.4px; }
+.vit { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.vit .icon { width: 44px; height: 44px; border-radius: 12px; } .vit .icon svg { width: 23px; height: 23px; }
+.vit b { display: block; font-size: 18.5px; } .vit span { font-size: 15.5px; color: var(--muted); line-height: 1.3; }
+.gauge { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+.gauge svg { width: 100%; flex: 1; min-height: 0; }
+.gauge .seg { fill: none; stroke-width: 36; stroke-dasharray: 100 100; stroke-dashoffset: 100; }
+.slide.on .gauge .seg { animation: segdraw .7s cubic-bezier(.6,0,.2,1) forwards; animation-delay: calc(var(--i) * 230ms + 450ms); }
+@keyframes segdraw { to { stroke-dashoffset: 0; } }
+.gauge .zl { font-size: 17px; font-weight: 750; }
+.gauge .needle { transform-box: fill-box; transform-origin: 50% 100%; transform: rotate(-12deg); }
+.slide.on .gauge .needle { animation: needle 1.9s cubic-bezier(.34,1.45,.5,1) 1.2s both; }
+@keyframes needle { from { transform: rotate(-90deg); } to { transform: rotate(-12deg); } }
+.gauge .gl { text-align: center; margin-top: 2px; }
+.gauge .gl b { display: block; font-size: 40px; font-weight: 800; letter-spacing: -1px; color: var(--ink); line-height: 1.05; }
+.gauge .gl span { font-size: 17px; color: var(--ink2); line-height: 1.4; }
+.road { margin-top: 14px; }
+.road .lab { margin-bottom: 10px; }
+.rt { display: grid; grid-template-columns: repeat(4, 1fr) 170px; position: relative; }
+.rt::before { content: ""; position: absolute; left: 24px; right: 140px; top: 21px; height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--danger), var(--verdict) 55%, var(--ok));
+  transform: scaleX(0); transform-origin: left; }
+.slide.on .rt::before { animation: grow2 1.6s cubic-bezier(.6,0,.2,1) 1.6s forwards; }
+@keyframes grow2 { to { transform: none; } }
+.ms { position: relative; padding-right: 18px; }
+.ms i { width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 4px solid var(--c); color: var(--c); font-style: normal; font-weight: 800; font-size: 19px;
+  display: grid; place-items: center; position: relative; box-shadow: var(--shadow); }
+.ms b { display: block; font-size: 18.5px; margin-top: 8px; }
+.ms span { font-size: 15.5px; color: var(--muted); line-height: 1.3; }
+.ms.flag i { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ms.flag i svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.contrib { margin-top: 14px; display: flex; align-items: center; gap: 26px; padding: 14px 26px; }
+.contrib .lab { margin: 0; }
+.contrib .c2 { font-size: 20px; color: var(--ink2); display: flex; align-items: center; gap: 14px; }
+.steps { display: flex; gap: 7px; }
+.steps i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-style: normal; font-weight: 700; color: #fff; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<div class="progress" id="progress"></div>
+
+<div id="viewport"><div id="deck">
+
+<!-- ============================================================ 1 TITRE -->
+<section class="slide" data-title="Titre" style="--accent:var(--unit)">
+  <div class="title-wrap">
+    <div>
+      <h1 data-a style="--d:1">Theraply<br><span class="grad">Campagne de test</span></h1>
+      <p class="lead" data-a style="--d:2">Une plateforme de thérapie en ligne assistée par IA, testée de l'exigence au verdict : quatre niveaux, cinq types de test, un workflow intégré autour de Kiwi TCMS.</p>
+      <svg class="ekg" viewBox="0 0 900 120" data-a="fade" style="--d:3">
+        <defs><linearGradient id="ekgGrad" x1="0" x2="1"><stop offset="0" stop-color="#4263eb"/><stop offset=".5" stop-color="#7048e8"/><stop offset="1" stop-color="#0ca678"/></linearGradient></defs>
+        <path d="M0 70 H220 L250 70 L275 22 L300 112 L325 46 L345 70 H520 L545 70 L565 40 L585 96 L605 70 H900"/>
+      </svg>
+      <div class="people" data-a style="--d:4">
+        <div><div class="lab">Réalisé par</div><b>Jleli Sahar</b><b>Rokbani Marwa</b></div>
+        <div><div class="lab">Encadré par</div><b>Jaidi Faouzi</b></div>
+        <div><div class="lab">Établissement</div><b>ENICarthage</b><span class="small">Université de Carthage · 2026</span></div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="card stat" data-a="pop" style="--d:3;--c:var(--unit)"><div class="big" data-count="157">0</div><span>cas de test</span></div>
+      <div class="card stat" data-a="pop" style="--d:4;--c:var(--integration)"><div class="big" data-count="97">0</div><span>exigences couvertes</span></div>
+      <div class="card stat" data-a="pop" style="--d:5;--c:var(--system)"><div class="big" data-count="867">0</div><span>tests JUnit automatisés</span></div>
+      <div class="card stat" data-a="pop" style="--d:6;--c:var(--danger)"><div class="big" data-count="20">0</div><span>anomalies tracées</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 2 PROJET -->
+<section class="slide" data-title="Le projet" style="--accent:var(--integration)">
+  <div class="kicker" data-a><span class="n">1</span>Le projet testé</div>
+  <h1 data-a style="--d:1">Une plateforme de santé mentale,<br>avec de l'IA au cœur</h1>
+  <div class="grid fill" style="grid-template-rows:repeat(2,minmax(0,1fr));gap:22px;margin-top:24px">
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:20px">
+      <div class="card" data-a style="--d:2"><div class="icon" style="--c:var(--unit)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><h3>Patients</h3><p>Inscription, choix d'un thérapeute, rendez-vous, séances vidéo, messagerie, journal personnel.</p></div>
+      <div class="card" data-a style="--d:3"><div class="icon" style="--c:var(--integration)"><svg viewBox="0 0 24 24"><path d="M9 3h6v4H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M8.5 14l2.5 2.5 4.5-5"/></svg></div><h3>Thérapeutes</h3><p>Disponibilités, dossiers des patients, notes privées, fiches de travail.</p></div>
+      <div class="card" data-a style="--d:4"><div class="icon" style="--c:var(--acceptance)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><h3>Administration</h3><p>Vérification des thérapeutes, modération, incidents de sécurité.</p></div>
+      <div class="card" data-a style="--d:5"><div class="icon" style="--c:var(--system)"><svg viewBox="0 0 24 24"><path d="M11 3l1.9 5.6 5.6 1.9-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/></svg></div><h3>Services d'IA</h3><p>Recommandation de thérapeutes, assistant sur le journal, détection des messages à risque.</p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.3fr 1fr;gap:22px">
+      <div class="card" data-a style="--d:6">
+        <div class="lab">Pourquoi c'est exigeant à tester</div>
+        <div class="grid" style="gap:12px">
+          <div class="def" style="--c:var(--danger)"><b>Données de santé</b> — secret, consentement, droit à l'effacement.</div>
+          <div class="def" style="--c:var(--system)"><b>IA</b> — ses réponses varient d'un appel à l'autre.</div>
+          <div class="def" style="--c:var(--acceptance)"><b>Situations de crise</b> — un message suicidaire doit toujours être détecté.</div>
+        </div>
+      </div>
+      <div class="card" data-a style="--d:7">
+        <div class="lab">Stack technique</div>
+        <div class="chips">
+          <span class="chip">Spring Boot 4 · Java 25</span><span class="chip">PostgreSQL 17 + pgvector</span><span class="chip">Angular 22</span>
+          <span class="chip">Ollama gpt-oss:120b</span><span class="chip">Embeddings bge-m3</span><span class="chip">19 modules</span><span class="chip">Docker Compose</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 3 DÉMARCHE -->
+<section class="slide" data-title="La démarche" style="--accent:var(--tooling);padding-top:44px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:48px">
+    <div><div class="kicker" data-a><span class="n">2</span>La démarche</div>
+      <h1 data-a style="--d:1;margin-bottom:0;white-space:nowrap">11 phases, chacune avec un livrable</h1></div>
+    <p class="small" data-a style="--d:2;text-align:right;flex:1;min-width:0;margin:0 0 8px;font-size:17px">Une stratégie écrite d'abord, puis des phases courtes : on ne passe à la suivante qu'avec un livrable vérifiable. <b style="color:var(--ink2)">Cliquez une phase</b> pour ses livrables.</p>
+  </div>
+  <svg id="map" viewBox="0 0 1600 690" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="trackGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="690">
+      <stop offset="0" stop-color="#64748b"/><stop offset=".3" stop-color="#4263eb"/><stop offset=".5" stop-color="#0c8fa6"/>
+      <stop offset=".7" stop-color="#7048e8"/><stop offset=".85" stop-color="#0ca678"/><stop offset="1" stop-color="#e8a400"/></linearGradient></defs>
+    <g id="labels"></g><path id="trackBase" class="track-base"/><path id="trackDash" class="track-dash"/><path id="trackDraw" class="track-draw"/>
+    <g id="bursts"></g><g id="particles"></g><g id="nodes"></g>
+  </svg>
+  <div class="maplegend" data-a style="--d:3"><span><i style="background:#94a3b8"></i>chaque point avance avec la campagne</span><span><i style="background:var(--danger)"></i>il rougit quand la phase révèle une anomalie</span><span><em>5</em>anomalies trouvées pendant la phase</span></div>
+</section>
+
+<!-- ============================================================ 4 NIVEAUX -->
+<section class="slide" data-title="Les 4 niveaux" style="--accent:var(--unit)">
+  <div class="kicker" data-a><span class="n">3</span>Les niveaux de test</div>
+  <h1 data-a style="--d:1">Quatre niveaux : beaucoup de tests en bas, peu en haut</h1>
+  <div class="pyr-wrap fill">
+    <div class="axis up" style="--c:var(--acceptance)">
+      <div data-a style="--d:6"><b>Plus réaliste</b><span>Proche de ce que vit l'utilisateur : seul le haut a vu <span style="white-space:nowrap">ANO-10</span> et <span style="white-space:nowrap">ANO-11</span>. Mais lent et coûteux.</span></div>
+      <div class="shaft"></div>
+    </div>
+    <div class="pyr">
+      <div class="layer" data-a="pop" style="--d:5;width:420px;background:var(--acceptance)"><div>Acceptation<small>ce que le client et la loi exigent</small></div><span class="num">20<em>cas</em></span></div>
+      <div class="layer" data-a="pop" style="--d:4;width:540px;background:var(--system)"><div>Système<small>l'application entière, comme un utilisateur</small></div><span class="num">21<em>cas</em></span></div>
+      <div class="layer" data-a="pop" style="--d:3;width:660px;background:var(--integration)"><div>Intégration / API<small>les modules ensemble, via l'API et la base</small></div><span class="num">88<em>cas</em></span></div>
+      <div class="layer" data-a="pop" style="--d:2;width:780px;background:var(--unit)"><div>Unitaire<small>une règle ou une classe, isolée · 28 cas</small></div><span class="num">867<em>tests JUnit</em></span></div>
+      <div class="cap" data-a style="--d:7">Les 28 cas unitaires du plan sont automatisés par 867 tests JUnit : c'est la base de la pyramide.</div>
+    </div>
+    <div class="axis down" style="--c:var(--unit)">
+      <div class="shaft"></div>
+      <div data-a style="--d:7"><b>Plus rapide</b><span>Moins cher et plus précis : on en écrit des centaines et on les relance à chaque modification.</span></div>
+    </div>
+  </div>
+  <div class="why3">
+    <div class="card" data-a style="--d:8"><div class="icon" data-ic="bolt" style="--c:var(--unit)"></div><div><b>Rapides</b><p>Quelques millisecondes par test unitaire, contre 10 à 30 s pour un parcours dans le navigateur.</p></div></div>
+    <div class="card" data-a style="--d:9"><div class="icon" data-ic="target" style="--c:var(--integration)"></div><div><b>Précis</b><p>Un test unitaire qui échoue désigne la règle fautive ; un test système dit seulement « le parcours ne marche pas ».</p></div></div>
+    <div class="card" data-a style="--d:10"><div class="icon" data-ic="cube" style="--c:var(--system)"></div><div><b>Stables et bon marché</b><p>Ni réseau, ni navigateur, ni IA : le même résultat à chaque fois, rien à déployer.</p></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 5 TYPES -->
+<section class="slide" data-title="Types de test" style="--accent:var(--system)">
+  <div class="kicker" data-a><span class="n">4</span>Les types de test</div>
+  <h1 data-a style="--d:1">Trois questions différentes sur la qualité</h1>
+  <div class="grid fill" style="grid-template-columns:330px 1fr;gap:24px;margin-top:22px">
+    <div class="card" data-a style="--d:2;display:flex;flex-direction:column;align-items:center;justify-content:space-between">
+      <div class="lab" style="align-self:flex-start">157 cas, par type</div>
+      <svg viewBox="0 0 220 220" width="250" height="250" id="typesDonut"></svg>
+      <div class="grid" style="gap:10px;width:100%;margin-top:14px;font-size:18px">
+        <div style="display:flex;justify-content:space-between"><span><i style="display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--unit);margin-right:9px"></i>Fonctionnel</span><b>114</b></div>
+        <div style="display:flex;justify-content:space-between"><span><i style="display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--integration);margin-right:9px"></i>Non fonctionnel</span><b>38</b></div>
+        <div style="display:flex;justify-content:space-between"><span><i style="display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--system);margin-right:9px"></i>Structurel</span><b>5</b></div>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-rows:minmax(0,1fr) auto;gap:18px;min-height:0">
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:18px">
+        <div class="card tcard" data-a style="--d:3;--c:var(--unit)">
+          <div class="th"><b>Fonctionnel</b><span>114</span></div>
+          <div class="q">« Fait-il ce qui est demandé ? »</div>
+          <p>On vérifie le comportement attendu à partir des exigences, sans regarder le code (boîte noire).</p>
+          <div class="ex"><small>Exemple Theraply</small>Annuler 23 h 59 avant le rendez-vous est refusé, 24 h 00 avant est accepté.</div>
+          <div class="chips"><span class="chip">JUnit</span><span class="chip">REST Assured</span><span class="chip">Playwright</span></div>
+        </div>
+        <div class="card tcard" data-a style="--d:4;--c:var(--integration)">
+          <div class="th"><b>Non fonctionnel</b><span>38</span></div>
+          <div class="q">« Le fait-il bien ? »</div>
+          <p>On mesure comment il se comporte : performance, sécurité, fiabilité, utilisabilité.</p>
+          <div class="ex"><small>Exemple Theraply</small>50 patients réservent en même temps : l'API se bloque 30 s (ANO-11).</div>
+          <div class="chips"><span class="chip">JMeter</span><span class="chip">OWASP ZAP</span><span class="chip">pannes réelles</span></div>
+        </div>
+        <div class="card tcard" data-a style="--d:5;--c:var(--system)">
+          <div class="th"><b>Structurel</b><span>5</span></div>
+          <div class="q">« Le code est-il bien construit et bien couvert ? »</div>
+          <p>On teste à partir du code lui-même (boîte blanche) : couverture, architecture, analyse statique.</p>
+          <div class="ex"><small>Exemple Theraply</small>86 % des lignes exécutées par les tests ; aucun module n'entre dans un autre.</div>
+          <div class="chips"><span class="chip">JaCoCo</span><span class="chip">SonarQube</span><span class="chip">Spring Modulith</span></div>
+        </div>
+      </div>
+      <div class="card also" data-a style="--d:6">
+        <div class="lab" style="margin:0">Et aussi</div>
+        <div style="--c:var(--acceptance)"><b>Liés aux changements · 4</b> — rejouer un test après une correction (confirmation) et vérifier que rien d'autre n'a cassé (non-régression).</div>
+        <div style="--c:var(--tooling)"><b>Maintenance · 10</b> — après une évolution de l'environnement : migration de base, sauvegarde et restauration, redémarrage.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 6 CAS DE TEST -->
+<section class="slide" data-title="Un cas de test" style="--accent:var(--integration)">
+  <div class="kicker" data-a><span class="n">5</span>Exigences et cas de test</div>
+  <h1 data-a style="--d:1">97 exigences → 157 cas, écrits une seule fois</h1>
+  <div class="grid fill" style="grid-template-columns:1.3fr 1fr;gap:28px;margin-top:22px">
+    <div class="card" data-a style="--d:2;padding:26px 30px;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-family:var(--mono);font-weight:700;color:var(--unit);font-size:19px">TC-UNIT-PAT-005</span><span class="tag" style="--c:var(--danger)">P1</span>
+      </div>
+      <div style="font-size:26px;font-weight:700;letter-spacing:-.4px;margin-bottom:18px">Politique de réservation : préavis, fenêtre d'annulation</div>
+      <div class="grid" style="grid-template-columns:175px 1fr;gap:12px 18px;font-size:18.5px;line-height:1.35;align-content:space-between;flex:1" id="caseFields"></div>
+    </div>
+    <div class="grid" style="gap:18px;grid-template-rows:auto auto minmax(0,1fr)">
+      <div class="card" data-a style="--d:3;padding:22px 28px">
+        <div class="lab">Priorités</div>
+        <div id="prio"></div>
+      </div>
+      <div class="card" data-a style="--d:4;padding:22px 28px">
+        <div class="lab">Une source, quatre sorties</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px">
+          <span class="chip" style="background:#e7ecff;color:var(--unit);font-size:16px">cases/*.yaml</span>→
+          <span class="chip" style="font-size:16px">plan de test</span><span class="chip" style="font-size:16px">matrice</span><span class="chip" style="font-size:16px">Kiwi TCMS</span><span class="chip" style="font-size:16px">Allure</span>
+        </div>
+        <div class="small" style="margin-top:12px;font-size:17px"><b style="color:var(--integration)">Traçabilité</b> : chaque test porte l'identifiant de son cas, un échec désigne aussitôt l'exigence non tenue.</div>
+      </div>
+      <div class="card stat" data-a style="--d:5;display:flex;gap:44px;align-items:center">
+        <div><div class="big" style="color:var(--ok)" data-count="145">0</div><span>automatisés</span></div>
+        <div><div class="big" style="color:var(--muted)" data-count="12">0</div><span>manuels (jugement humain)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 7 OUTILS -->
+<section class="slide" data-title="Les outils" style="--accent:var(--reporting)">
+  <div class="kicker" data-a><span class="n">6</span>Les outils</div>
+  <h1 data-a style="--d:1">Un outil par rôle — tous gratuits</h1>
+  <div class="grid fill" style="grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px" id="tools"></div>
+</section>
+
+<!-- ============================================================ 8 RÉSULTATS -->
+<section class="slide" data-title="Résultats" style="--accent:var(--ok)">
+  <div class="kicker" data-a><span class="n">7</span>Résultats</div>
+  <h1 data-a style="--d:1">135 cas passés, 16 échoués — tous expliqués</h1>
+  <div class="grid fill" style="grid-template-columns:1.3fr 1fr;gap:24px;margin-top:22px">
+    <div class="card" data-a style="--d:2;display:flex;flex-direction:column">
+      <div class="lab">Par niveau — build de référence du 19/10 (IA réelle)</div>
+      <div id="levelBars" style="flex:1;display:flex;flex-direction:column;justify-content:space-around"></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Passés</span><span><i style="background:var(--danger)"></i>Échoués</span><span><i style="background:#c3c9d6"></i>Non exécutés (humains)</span></div>
+      <div class="def" style="--c:var(--ok);margin-top:18px">Un échec n'est pas un raté du test : c'est un <b>défaut trouvé</b>. Les 16 échecs sont tous reliés à une anomalie dans Kiwi.</div>
+    </div>
+    <div class="grid" style="gap:18px;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)">
+      <div class="card" data-a style="--d:3">
+        <div class="lab" style="margin-bottom:6px">Build après build (Kiwi)</div>
+        <div class="cols" id="buildCols"></div>
+      </div>
+      <div class="card" data-a style="--d:4">
+        <div class="lab">Couverture du code (JaCoCo)</div>
+        <div id="coverage"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 9 TESTS ÉCHOUÉS -->
+<section class="slide" data-title="Les tests échoués" style="--accent:var(--danger)">
+  <div class="kicker" data-a><span class="n">8</span>Les tests échoués</div>
+  <h1 data-a style="--d:1">Pourquoi 16 tests ont échoué : 4 causes</h1>
+  <div class="defs2" data-a style="--d:2">
+    <div class="d1"><b>Un test échoue</b> quand l'application ne fait pas ce qui était attendu. Le test n'est pas raté : il a fait son travail, il a trouvé un problème.</div>
+    <div class="arr">→</div>
+    <div class="d2"><b>Une anomalie</b>, c'est ce problème, enregistré dans Kiwi. <b>16 échecs → 13 anomalies</b> : plusieurs tests tombent parfois sur le même problème.</div>
+  </div>
+  <div class="grid fill" id="families" style="grid-template-columns:repeat(4,1fr);gap:18px;margin-top:16px"></div>
+</section>
+
+<!-- ============================================================ 10 KIWI EN VRAI -->
+<section class="slide" data-title="Kiwi, en vrai" style="--accent:var(--reporting)">
+  <div class="kicker" data-a><span class="n">9</span>Kiwi TCMS en vrai</div>
+  <h1 data-a style="--d:1">Chaque résultat revient à sa place, sans saisie</h1>
+  <div class="annot" data-shot="kiwi-run"></div>
+</section>
+
+<!-- ============================================================ 11 LES OUTILS EN ACTION -->
+<section class="slide" data-title="Les outils en action" style="--accent:var(--acceptance)">
+  <div class="kicker" data-a><span class="n">10</span>Les outils en action</div>
+  <h1 data-a style="--d:1">12 captures réelles, annotées — cliquez pour explorer</h1>
+  <div class="hub fill" id="hub"></div>
+</section>
+
+<!-- ============================================================ 12 ANOMALIES -->
+<section class="slide" data-title="Anomalies" style="--accent:var(--danger)">
+  <div class="kicker" data-a><span class="n">11</span>Anomalies</div>
+  <h1 data-a style="--d:1">Qu'est-ce qu'une anomalie ? Nous en avons trouvé 20</h1>
+  <div class="eq" data-a style="--d:2">
+    <div class="eqb" style="--c:var(--ok)"><small>Attendu</small><b>ce que l'exigence demande</b></div>
+    <span class="op">≠</span>
+    <div class="eqb" style="--c:var(--acceptance)"><small>Obtenu</small><b>ce que l'application fait vraiment</b></div>
+    <span class="op">→</span>
+    <div class="eqb strong" style="--c:var(--danger)"><small>Anomalie</small><b>l'écart, enregistré dans Kiwi et suivi jusqu'à sa correction</b></div>
+  </div>
+  <div class="grid fill" style="grid-template-columns:1.2fr 1fr 1fr;gap:22px;margin-top:18px">
+    <div class="card fiche" data-a style="--d:3">
+      <div class="lab">Une fiche, par exemple</div>
+      <div class="fhead"><code>ANO-11</code><span class="tag" style="--c:var(--danger)">Bloquante</span><span class="tag" style="--c:#98a2b3">Ouverte</span></div>
+      <b class="ftitle">L'API se bloque quand une dizaine de personnes se connectent en même temps</b>
+      <dl>
+        <dt>Attendu</dt><dd>50 connexions simultanées aboutissent en quelques secondes</dd>
+        <dt>Obtenu</dt><dd>46 erreurs 500 après 30 s ; toute l'API attend</dd>
+        <dt>Reproduire</dt><dd>envoyer 50 connexions en parallèle (plan JMeter)</dd>
+        <dt>Preuve</dt><dd>journal : « Connection is not available… active=10, waiting=46 »</dd>
+        <dt>Trouvée par</dt><dd>TC-PERF-003 · JMeter · phase 7</dd>
+        <dt>Exigences</dt><dd>REQ-NF-08 · REQ-NF-12 · REQ-PAT-03</dd>
+      </dl>
+    </div>
+    <div class="card" data-a style="--d:4">
+      <div class="lab">Trois niveaux de gravité</div>
+      <div class="sev2" style="--c:var(--danger)"><div class="sh"><b>Bloquante</b><span>3</span></div><div class="bar"><i style="--w:30%;background:var(--danger)"></i></div><p>Empêche la mise en service : sécurité, données ou disponibilité en jeu.</p></div>
+      <div class="sev2" style="--c:var(--acceptance)"><div class="sh"><b>Majeure</b><span>10</span></div><div class="bar"><i style="--w:100%;background:var(--acceptance)"></i></div><p>Une fonction importante ne marche pas ou donne un faux résultat.</p></div>
+      <div class="sev2" style="--c:var(--verdict);margin-bottom:0"><div class="sh"><b>Mineure</b><span>7</span></div><div class="bar"><i style="--w:70%;background:var(--verdict)"></i></div><p>Une gêne ou un défaut de finition ; l'usage reste possible.</p></div>
+    </div>
+    <div class="card" data-a style="--d:5">
+      <div class="lab">Leur vie</div>
+      <div class="life">
+        <div style="--c:var(--danger)"><i>17</i><b>Ouverte</b></div><em></em>
+        <div style="--c:var(--unit)"><i>3</i><b>Corrigée</b></div><em></em>
+        <div style="--c:var(--ok)"><i>3</i><b>Confirmée</b></div>
+      </div>
+      <p class="small" style="font-size:16px;margin:10px 0 14px">Confirmée = le test qui l'a trouvée repasse au vert, puis reste dans la non-régression (ANO-01, 02, 03).</p>
+      <div class="def" style="--c:var(--system);font-size:16.5px;padding:10px 14px;margin-bottom:10px"><b>La moitié</b> : concurrence ou ressources, invisibles quand on teste un utilisateur à la fois.</div>
+      <div class="def" style="--c:var(--danger);font-size:16.5px;padding:10px 14px"><b>Quatre</b> n'existent qu'avec la vraie IA : une fausse les aurait cachées.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 13 VERDICT -->
+<section class="slide" data-title="Verdict" style="--accent:var(--verdict)">
+  <div class="kicker" data-a><span class="n">12</span>Verdict</div>
+  <h1 data-a style="--d:1">Pas encore prête pour une bêta</h1>
+  <div class="vgrid fill">
+    <div class="card vside" data-a="left" style="--d:4;--c:var(--ok)">
+      <div class="vh"><i>✓</i><b>Ce qui tient</b></div>
+      <div class="vit"><div class="icon" data-ic="shield" style="--c:var(--ok)"></div><div><b>Autorisations</b><span>190 opérations, chacune avec sa règle d'accès</span></div></div>
+      <div class="vit"><div class="icon" data-ic="lock" style="--c:var(--ok)"></div><div><b>Isolation des données</b><span>un patient ne voit jamais les écrits d'un autre</span></div></div>
+      <div class="vit"><div class="icon" data-ic="calendar" style="--c:var(--ok)"></div><div><b>Cycle du rendez-vous</b><span>14 transitions sur 14 (Model-Based)</span></div></div>
+      <div class="vit"><div class="icon" data-ic="trash" style="--c:var(--ok)"></div><div><b>Effacement des données</b><span>l'ancien jeton cesse de marcher (ANO-01 corrigée)</span></div></div>
+    </div>
+    <div class="gauge" data-a="pop" style="--d:2">
+      <svg viewBox="-40 -14 600 290">
+        <path d="M60 250 A200 200 0 0 1 460 250" fill="none" stroke="#edf0f6" stroke-width="36"/>
+        <path class="seg" pathLength="100" style="--i:0;stroke:var(--danger)" d="M60 250 A200 200 0 0 1 157 78.6"/>
+        <path class="seg" pathLength="100" style="--i:1;stroke:var(--verdict)" d="M163 75.1 A200 200 0 0 1 357 75.1"/>
+        <path class="seg" pathLength="100" style="--i:2;stroke:var(--ok)" d="M363 78.6 A200 200 0 0 1 460 250"/>
+        <text class="zl" x="52" y="130" text-anchor="end" fill="#e03147">Pas prête</text>
+        <text class="zl" x="260" y="12" text-anchor="middle" fill="#c98f00">Pas encore</text>
+        <text class="zl" x="468" y="130" fill="#12b886">Prête</text>
+        <path class="needle" d="M253 250 L260 76 L267 250 Z" fill="#18202f"/>
+        <circle cx="260" cy="250" r="18" fill="#18202f"/><circle cx="260" cy="250" r="7" fill="#fff"/>
+      </svg>
+      <div class="gl"><b>89 %</b><span>des cas exécutés passent, mais <b style="display:inline;font-size:inherit;letter-spacing:0;color:var(--danger)">4 blocages</b> restent à lever</span></div>
+    </div>
+    <div class="card vside" data-a style="--d:5;--c:var(--danger)">
+      <div class="vh"><i>!</i><b>Ce qui bloque</b></div>
+      <div class="vit"><div class="icon" data-ic="sparkle" style="--c:var(--danger)"></div><div><b>ANO-06 · IA</b><span>les décisions de sécurité de l'IA ne sont jamais enregistrées</span></div></div>
+      <div class="vit"><div class="icon" data-ic="gauge" style="--c:var(--danger)"></div><div><b>ANO-11 · charge</b><span>l'API se bloque sous ~10 connexions simultanées</span></div></div>
+      <div class="vit"><div class="icon" data-ic="browser" style="--c:var(--acceptance)"></div><div><b>ANO-10 · ANO-07 · parcours</b><span>choisir un thérapeute, rejoindre la séance</span></div></div>
+      <div class="vit"><div class="icon" data-ic="radar" style="--c:var(--acceptance)"></div><div><b>Fiabilité du code</b><span>SonarQube : 22 bugs sur l'ensemble du code</span></div></div>
+    </div>
+  </div>
+  <div class="road" data-a style="--d:7">
+    <div class="lab">Et maintenant : la route vers la bêta</div>
+    <div class="rt">
+      <div class="ms" style="--c:var(--danger)"><i>1</i><b>Corriger ANO-06 et ANO-11</b><span>puis rejouer toute la campagne</span></div>
+      <div class="ms" style="--c:var(--acceptance)"><i>2</i><b>Rétablir le parcours patient</b><span>consentement au choix, écran de séance</span></div>
+      <div class="ms" style="--c:var(--integration)"><i>3</i><b>Stabiliser la détection du risque</b><span>lexique français, vote sur plusieurs appels</span></div>
+      <div class="ms" style="--c:var(--system)"><i>4</i><b>Tests humains</b><span>utilisabilité, accessibilité, pertinence</span></div>
+      <div class="ms flag" style="--c:var(--ok)"><i data-flag></i><b>Bêta</b><span>avec de vrais patients</span></div>
+    </div>
+  </div>
+  <div class="card contrib" data-a style="--d:9">
+    <div class="lab">Contribution</div>
+    <div class="c2">Analyser un échec : <span class="steps" id="stepsBefore"></span> → <span class="steps" id="stepsAfter"></span> avec Kiwi alimenté par la CI</div>
+    <div class="c2" style="margin-left:auto"><b style="color:var(--ok)">3 / 3</b> défauts injectés exprès, détectés</div>
+  </div>
+</section>
+
+<!-- ============================================================ 14 MERCI -->
+<section class="slide" data-title="Merci" style="--accent:var(--system)">
+  <div class="thanks">
+    <div class="kicker" data-a>Theraply · Campagne de test</div>
+    <h1 data-a style="--d:1"><span class="grad">Merci.</span></h1>
+    <p class="lead" data-a style="--d:2">Des questions ?</p>
+    <svg class="ekg" viewBox="0 0 900 120" data-a="fade" style="--d:3"><path d="M0 70 H220 L250 70 L275 22 L300 112 L325 46 L345 70 H520 L545 70 L565 40 L585 96 L605 70 H900"/></svg>
+    <div class="people" data-a style="--d:4">
+      <div><div class="lab">Réalisé par</div><b>Jleli Sahar · Rokbani Marwa</b></div>
+      <div><div class="lab">Encadré par</div><b>Jaidi Faouzi</b></div>
+    </div>
+    <a class="cta" href="live.html" data-a style="--d:6">▶ Passer à la démo en direct</a>
+  </div>
+</section>
+
+<div class="viewer" id="viewer"></div>
+<div class="sp" id="sp"></div>
+</div></div>
+
+<div class="nav"><button id="prev" title="Précédent (←)">‹</button><span class="title" id="navTitle"></span><span class="count" id="navCount"></span>
+  <button id="menuBtn" title="Sommaire (M)">☰</button><a href="live.html" title="Démo en direct (L)">▶</a><button id="next" title="Suivant (→)">›</button></div>
+<div class="menu" id="menu"><div class="tiles" id="tiles"></div></div>
+<div class="lightbox" id="lightbox"><img alt=""><p></p></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+// =========================================================== deck mechanics
+const slides = [...document.querySelectorAll('.slide')];
+const deck = document.getElementById('deck');
+let cur = 0;
+function fit() { deck.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1600, innerHeight / 900)})`; }
+addEventListener('resize', fit); fit();
+
+function show(n, dir = 1) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => { s.classList.remove('on', 'back'); if (i < n) s.classList.add('back'); });
+  const s = slides[n];
+  void s.offsetWidth;                       // restart entrance animations
+  s.classList.add('on');
+  cur = n;
+  if (typeof closeViewer === 'function') closeViewer();
+  if (typeof closePhase === 'function' && typeof sp !== 'undefined') closePhase();
+  document.getElementById('progress').style.width = `${(n + 1) / slides.length * 100}%`;
+  document.getElementById('navTitle').textContent = s.dataset.title;
+  document.getElementById('navCount').textContent = `${n + 1} / ${slides.length}`;
+  s.querySelectorAll('[data-count]').forEach((e) => count(e, +e.dataset.count));
+  onEnter[s.dataset.title]?.(s);
+  history.replaceState(null, '', `#${n + 1}`);
+}
+function count(el, target, dur = 1300) {
+  const t0 = performance.now();
+  const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = Math.round(target * (1 - (1 - p) ** 3)).toLocaleString('fr-FR'); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const onEnter = {};
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur + 1);
+const menu = document.getElementById('menu');
+document.getElementById('tiles').innerHTML = slides.map((s, i) => `<button class="tile" data-i="${i}"><small>${String(i + 1).padStart(2, '0')}</small><b>${s.dataset.title}</b></button>`).join('');
+document.querySelectorAll('.tile').forEach((t) => t.onclick = () => { menu.classList.remove('on'); show(+t.dataset.i); });
+document.getElementById('menuBtn').onclick = () => toggleMenu();
+function toggleMenu() { menu.classList.toggle('on'); document.querySelectorAll('.tile').forEach((t) => t.classList.toggle('cur', +t.dataset.i === cur)); }
+const lightbox = document.getElementById('lightbox');
+document.querySelectorAll('[data-zoom]').forEach((f) => f.onclick = () => { lightbox.querySelector('img').src = f.dataset.zoom; lightbox.querySelector('p').textContent = f.dataset.cap; lightbox.classList.add('on'); });
+lightbox.onclick = () => lightbox.classList.remove('on');
+const modal = document.getElementById('modal');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('on'); };
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const open = lightbox.classList.contains('on') || modal.classList.contains('on') || menu.classList.contains('on');
+  if (spIdx >= 0) {
+    if (e.key === 'Escape') closePhase();
+    else if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); openPhase(spIdx + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); openPhase(spIdx - 1); }
+    return;
+  }
+  if (vCur >= 0) {
+    if (e.key === 'Escape') closeViewer();
+    else if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); openViewer(vCur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); openViewer(vCur - 1); }
+    return;
+  }
+  if (e.key === 'Escape') { lightbox.classList.remove('on'); modal.classList.remove('on'); menu.classList.remove('on'); return; }
+  if (open && e.key !== 'm' && e.key !== 'M') return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'm' || e.key === 'M') toggleMenu();
+  else if (e.key === 'l' || e.key === 'L') location.href = 'live.html';
+  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+
+// =========================================================== annotated captures
+// Each note: [x %, y %, title, text, box?, 'bad'?]; box = [x %, y %, w %, h %]; a 'bad' note is drawn in red.
+const SHOTS = {
+  'app': { file: 'app-ano10.png', tool: 'Playwright', c: '#7048e8', title: 'Le parcours patient bloqué (ANO-10)', src: "Capture prise par Playwright au moment de l'échec · TC-E2E-PAT-001",
+    notes: [[55, 15.4, 'Choisir un thérapeute', 'Le patient décide ce que son thérapeute pourra voir.'],
+      [74.5, 37.5, 'Les permissions', "Playwright coche ce qu'un vrai patient cocherait."],
+      [52.2, 84.3, 'Valider', 'Il clique sur « Start working together »…'],
+      [27.4, 93.8, 'Refusé : ANO-10', "…et l'application refuse : le consentement requis n'est jamais demandé dans le parcours. Visible seulement au niveau système.", [29.7, 90.6, 40.6, 6.4], 'bad']] },
+  'kiwi-run': { file: 'kiwi-run.png', tool: 'Kiwi TCMS', c: '#0ca678', title: 'Un run Kiwi', src: 'Kiwi TCMS · run 27 · plan Intégration / API · build du 19/10',
+    notes: [[64.5, 8, 'Un run = un plan × un build', 'Ici le niveau Intégration / API, build de référence du 19/10.'],
+      [24.8, 13, '82 passés, 6 en échec', 'Sur 88 cas : la barre se remplit automatiquement.'],
+      [17.5, 23.5, 'Build, responsable, dates', 'Renseignés par le script, pas à la main.'],
+      [88, 14, 'Étiquettes', 'Build, campagne, niveau : pour filtrer et tracer.'],
+      [4.1, 71.5, 'Un cas par ligne', 'Avec sa priorité (P1), sa catégorie et son module.'],
+      [71, 71.4, 'Statut + preuve', 'Envoyés par push_results.py après chaque exécution.']] },
+  'allure-overview': { file: 'allure-overview.png', tool: 'Allure', c: '#0ca678', title: 'Le rapport Allure', src: 'Allure 2 · rapport de la campagne, 4 exécutions',
+    notes: [[52.5, 9, '917 résultats, 99 % passés', 'JUnit, REST Assured, Playwright et GraphWalker réunis.'],
+      [79, 22.4, 'Tendance', "L'historique des exécutions répétées."],
+      [30, 31.8, 'Rangés par niveau', 'Grâce aux étiquettes ajoutées depuis les cas de test.'],
+      [74.5, 47.8, 'Échecs par anomalie', 'ANO-10, ANO-06… : on voit tout de suite ce qui casse.', null, 'bad'],
+      [26, 67.2, 'Environnement', 'IA réelle, versions des outils : le contexte du test.']] },
+  'allure-categories': { file: 'allure-categories.png', tool: 'Allure', c: '#0ca678', title: 'Allure — les catégories', src: 'Allure 2 · onglet Catégories',
+    notes: [[12.5, 21.8, 'Regroupés par anomalie', "Chaque échec est rangé sous l'anomalie qui l'explique.", null, 'bad'],
+      [51, 33.2, 'ANO-10 : 2 tests', 'Un même défaut peut faire échouer plusieurs tests.'],
+      [12.5, 49, 'Défaut du test', "Distingué d'un défaut de l'application."],
+      [47, 53.8, 'Non exécutés', 'Les pannes injectées, lancées seulement à la demande.']] },
+  'playwright': { file: 'playwright-report.png', tool: 'Playwright', c: '#7048e8', title: 'Le rapport Playwright', src: 'Playwright 1.63 · 14 scénarios dans Chromium',
+    notes: [[61.5, 8.2, '11 passés, 3 en échec', 'Sur 14 scénarios joués dans un vrai navigateur.'],
+      [15, 16.6, 'Identifiant du cas', 'Chaque test porte son TC-… : le lien avec Kiwi.', null, 'bad'],
+      [71.5, 16.6, '@smoke', 'La suite rapide, lancée par Jenkins.'],
+      [40, 26.6, 'Trace et vidéo', 'Enregistrées à chaque échec, pour comprendre.'],
+      [15, 55.8, 'Règles légales', 'Consentement, effacement : démontrés dans le navigateur.']] },
+  'jenkins': { file: 'jenkins-stages.png', tool: 'Jenkins', c: '#64748b', title: 'Le pipeline Jenkins', src: 'Jenkins 2.580 · job theraply · build #7',
+    notes: [[10, 65.8, 'Build #7 réussi', 'Build, tests, SonarQube et Quality Gate.'],
+      [80.8, 32, 'Résultats des tests', 'Build après build, automatiquement.'],
+      [64.5, 60.8, 'Les étapes du pipeline', 'Chacune avec sa durée moyenne.'],
+      [80.5, 75.5, 'SonarQube dans le pipeline', 'Analyse + Quality Gate : 1 min 33.'],
+      [11, 83.5, 'Les premiers builds', "En échec : un défaut d'outillage corrigé à chaque fois.", null, 'bad']] },
+  'sonar': { file: 'sonar-backend.png', tool: 'SonarQube', c: '#f06f0a', title: 'SonarQube — le back-end', src: 'SonarQube 26.9 Community · projet theraply-backend',
+    notes: [[37, 43.8, 'Quality Gate : passée', 'Sur le nouveau code. Sur tout le code, fiabilité E : 22 bugs à corriger.', [19.8, 39, 24.2, 7.6]],
+      [16, 32.3, '28 000 lignes', 'Analysées sans être exécutées.'],
+      [26, 78, '0 nouveau problème', 'Les 11 relevés pendant la campagne ont été corrigés.'],
+      [29, 94.8, '0 % de duplication', 'Aucun code copié-collé.']] },
+  'jmeter': { file: 'jmeter-booking.png', tool: 'JMeter', c: '#7048e8', title: 'JMeter — réservation concurrente', src: 'JMeter 5.6.3 · 50 patients, 10 créneaux',
+    notes: [[87, 63, '47 % en échec', "Sous la charge, près d'une requête sur deux échoue.", null, 'bad'],
+      [19, 57, 'Satisfaction : 0', "L'indice APDEX de la réservation tombe à zéro."],
+      [19, 95, '47 erreurs sur 50', 'Au lieu de 40 refus propres (« créneau déjà pris »).', null, 'bad'],
+      [77, 84.6, "Jusqu'à 31 s d'attente", "L'API se bloque : c'est ANO-11, bloquante."]] },
+  'zap': { file: 'zap-baseline.png', tool: 'OWASP ZAP', c: '#7048e8', title: 'OWASP ZAP — scan de sécurité', src: 'ZAP 2.16.1 · scan passif du front, instance locale',
+    notes: [[27, 14.8, 'Instance locale', 'Jamais un site réel : règle de la campagne.'],
+      [36.5, 40, '0 risque élevé', 'Aucune faille grave détectée.'],
+      [44, 42.6, '2 risques moyens', 'À corriger avant la mise en production.'],
+      [22, 71.2, 'En-têtes absents → ANO-13', 'Pas de politique CSP ni de protection anti-clickjacking.', null, 'bad']] },
+  'jacoco': { file: 'jacoco.png', tool: 'JaCoCo', c: '#4263eb', title: 'JaCoCo — couverture du code', src: 'JaCoCo · rapport de ./mvnw -Pci verify',
+    notes: [[61.3, 16.2, 'Couverture par module', 'Part du code réellement exécutée par les tests.'],
+      [36, 26.9, 'Rouge / vert', 'Rouge = jamais exécuté, vert = couvert.'],
+      [92.6, 26.9, 'Adaptateurs IA : 39 %', 'Testés surtout sur la stack déployée, pas en JUnit.', null, 'bad'],
+      [36, 86.9, 'Cœur : 96 %', "L'essentiel de l'application est couvert."]] },
+  'kiwi-health': { file: 'kiwi-health.png', tool: 'Kiwi TCMS', c: '#0ca678', title: 'Kiwi — les cas qui échouent le plus', src: 'Kiwi TCMS · Télémétrie › Santé des cas',
+    notes: [[32.5, 22.4, 'Les plus souvent en échec', 'Toutes exécutions confondues, sur 5 builds.'],
+      [35.5, 17.1, 'Filtre « Campagne »', 'Seulement les runs de la campagne.'],
+      [65, 31.8, 'Rouge 5 fois sur 5', 'Un défaut stable : ici ANO-06.', null, 'bad'],
+      [65, 66.5, 'Rouge et vert mêlés', "Un défaut intermittent : ANO-18, lié à l'IA."]] },
+  'kiwi-trends': { file: 'kiwi-trends.png', tool: 'Kiwi TCMS', c: '#0ca678', title: 'Kiwi — la tendance', src: 'Kiwi TCMS · Télémétrie › Tendances · plan Intégration / API',
+    notes: [[55, 21.2, '91,5 % positives', 'Sur toutes les exécutions de campagne.'],
+      [13.7, 33, '18/10 : sans IA', 'Le modèle était indisponible : cas bloqués.'],
+      [32.6, 30.5, '19/10 : IA réelle', 'Plus de cas exécutés et passés.'],
+      [70.3, 30.5, 'Exécutions répétées', "Résultats stables d'une exécution à l'autre."],
+      [51.5, 62.5, 'Les échecs restants', 'Anomalies ouvertes, présentes à chaque build.', null, 'bad']] },
+};
+const HUB = ['app', 'playwright', 'kiwi-run', 'kiwi-health', 'kiwi-trends', 'allure-overview', 'allure-categories', 'jenkins', 'sonar', 'jacoco', 'jmeter', 'zap'];
+const HUB_SUB = { 'app': "le défaut ANO-10, à l'écran", 'playwright': '14 parcours dans le navigateur', 'kiwi-run': 'un run, cas par cas', 'kiwi-health': 'les cas les plus en échec',
+  'kiwi-trends': 'build après build', 'allure-overview': 'le rapport unique', 'allure-categories': 'échecs par anomalie', 'jenkins': 'le pipeline, build #7',
+  'sonar': 'Quality Gate passée', 'jacoco': 'couverture par module', 'jmeter': 'la réservation sous charge', 'zap': 'les failles du front' };
+
+function annotHTML(id) {
+  const sh = SHOTS[id];
+  const color = (n) => (n[5] === 'bad' ? '#e03147' : sh.c);
+  const marks = sh.notes.map((n, i) => (n[4] ? `<div class="box" style="--i:${i};--mc:${color(n)};left:${n[4][0]}%;top:${n[4][1]}%;width:${n[4][2]}%;height:${n[4][3]}%"></div>` : '')
+    + `<div class="mk" data-k="${i}" style="--i:${i};--mc:${color(n)};left:${n[0]}%;top:${n[1]}%">${i + 1}</div>`).join('');
+  const legend = sh.notes.map((n, i) => `<div class="lg" data-k="${i}" style="--i:${i};--mc:${color(n)}"><div class="num">${i + 1}</div><div><b>${n[2]}</b><span>${n[3]}</span></div></div>`).join('');
+  return `<div class="frame"><img src="img/${sh.file}" alt="${sh.title}">${marks}</div>
+    <div><div class="src"><span class="tag" style="--c:${sh.c}">${sh.tool}</span>${sh.src}</div><div class="grid" style="gap:10px">${legend}</div></div>`;
+}
+document.querySelectorAll('.annot[data-shot]').forEach((a) => { a.innerHTML = annotHTML(a.dataset.shot); });
+// Hovering a number or its explanation highlights both.
+document.addEventListener('mouseover', (e) => {
+  const t = e.target.closest('.mk, .lg');
+  document.querySelectorAll('.mk.hl, .lg.hl').forEach((x) => x.classList.remove('hl'));
+  if (!t) return;
+  t.closest('.annot').querySelectorAll(`[data-k="${t.dataset.k}"]`).forEach((x) => x.classList.add('hl'));
+});
+document.getElementById('hub').innerHTML = HUB.map((id, i) => {
+  const sh = SHOTS[id];
+  return `<button class="ht" data-a="pop" data-v="${i}" style="--d:${2 + i * 0.45};--c:${sh.c}">
+  <img src="img/${sh.file}" alt=""><div class="cap"><b>${sh.tool}<small>${sh.notes.length} annotations</small></b><span>${HUB_SUB[id]}</span></div></button>`;
+}).join('');
+const viewer = document.getElementById('viewer');
+let vCur = -1;
+function openViewer(i) {
+  vCur = (i + HUB.length) % HUB.length;
+  const sh = SHOTS[HUB[vCur]];
+  viewer.classList.remove('on');
+  viewer.innerHTML = `<div class="vh"><span class="tag" style="--c:${sh.c}">${sh.tool}</span><h2>${sh.title}</h2>
+    <div class="ctrl"><button data-go="-1" title="Capture précédente (←)">‹</button><span>${vCur + 1} / ${HUB.length}</span><button data-go="1" title="Capture suivante (→)">›</button>
+    <button data-go="x" title="Fermer (Échap)">✕</button></div></div><div class="annot">${annotHTML(HUB[vCur])}</div>`;
+  void viewer.offsetWidth;
+  viewer.classList.add('on');
+  deck.classList.add('viewing');
+}
+function closeViewer() { viewer.classList.remove('on'); deck.classList.remove('viewing'); vCur = -1; }
+viewer.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]')?.dataset.go;
+  if (g === 'x') closeViewer(); else if (g) openViewer(vCur + Number(g));
+});
+document.querySelectorAll('.ht').forEach((b) => { b.onclick = () => openViewer(Number(b.dataset.v)); });
+
+// =========================================================== slide content
+const C = { unit: '#4263eb', integration: '#0c8fa6', system: '#7048e8', acceptance: '#f06f0a', reporting: '#0ca678', tooling: '#64748b', verdict: '#e8a400', danger: '#e03147', ok: '#12b886' };
+const bulb = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e8a400" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
+
+// types donut
+function donut(svg, parts, r = 80, w = 26) {
+  const C2 = 2 * Math.PI * r, total = parts.reduce((a, p) => a + p[0], 0);
+  let acc = 0, h = `<circle cx="110" cy="110" r="${r}" fill="none" stroke="#edf0f6" stroke-width="${w}"/>`;
+  parts.forEach(([v, c], i) => {
+    h += `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="0 ${C2}" data-len="${C2 * v / total - 3}" transform="rotate(${-90 + 360 * acc / total} 110 110)" style="transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1) ${.3 + i * .25}s"/>`;
+    acc += v;
+  });
+  svg.innerHTML = h + `<text x="110" y="106" text-anchor="middle" font-size="34" font-weight="800" fill="#18202f">157</text><text x="110" y="130" text-anchor="middle" font-size="14" fill="#6b7486">cas</text>`;
+}
+donut(document.getElementById('typesDonut'), [[114, C.unit], [38, C.integration], [5, C.system]]);
+onEnter['Types de test'] = (s) => {
+  const d = s.querySelectorAll('#typesDonut [data-len]');
+  d.forEach((c) => c.setAttribute('stroke-dasharray', `0 ${2 * Math.PI * 80}`));
+  requestAnimationFrame(() => requestAnimationFrame(() => d.forEach((c) => c.setAttribute('stroke-dasharray', `${c.dataset.len} ${2 * Math.PI * 80}`))));
+};
+
+// case fields
+const FIELDS = [['Exigences', 'REQ-PAT-14 (réserver) · REQ-PAT-15 (annuler, reporter)'], ['Technique', 'valeurs limites'], ['Condition', 'juste avant, sur, juste après chaque borne'], ['Données', 'préavis 11 h 59 / 12 h 00 · annulation 23 h 59 / 24 h 00'],
+  ['Mode · affectation', 'automatisé · JUnit 5 + Mockito'], ['Préconditions', 'aucune base, aucune dépendance externe'], ['Étapes', 'réserver, annuler, reporter aux bornes'],
+  ['Attendu', '11 h 59 refusé, 12 h 00 accepté ; 23 h 59 refusé, 24 h 00 accepté'], ['Observé', 'Passé — rempli par Kiwi à chaque exécution'], ['Postconditions', 'aucune donnée persistée']];
+document.getElementById('caseFields').innerHTML = FIELDS.map(([k, v], i) => `<div data-a="left" style="--d:${3 + i};color:var(--muted);font-weight:600">${k}</div><div data-a="left" style="--d:${3 + i};color:var(--ink2)">${v}</div>`).join('');
+document.getElementById('prio').innerHTML = [['P1 — critique', 80, C.danger, 'met en danger une personne, ses données ou la loi'], ['P2 — importante', 52, C.acceptance, 'gêne fortement l\'usage'], ['P3 — normale', 25, '#98a2b3', 'un inconfort']]
+  .map(([n, v, c, d]) => `<div style="display:grid;grid-template-columns:250px 1fr 44px;gap:16px;align-items:center;margin-bottom:12px"><div><b style="font-size:18.5px">${n}</b><div class="small" style="font-size:14.5px;line-height:1.3">${d}</div></div><div class="bar"><i style="--w:${v / 80 * 100}%;background:${c}"></i></div><b style="font-size:19px">${v}</b></div>`).join('');
+
+// tools
+const ICON = {
+  doc: 'M7 3h7l5 5v13H7z M14 3v5h5 M10 12.5h6 M10 16.5h6', flask: 'M9 3h6 M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3 M7.3 15h9.4',
+  braces: 'M8 4a3 3 0 0 0-3 3v2.2c0 1-.8 1.8-1.8 1.8 1 0 1.8.8 1.8 1.8V17a3 3 0 0 0 3 3 M16 4a3 3 0 0 1 3 3v2.2c0 1 .8 1.8 1.8 1.8-1 0-1.8.8-1.8 1.8V17a3 3 0 0 1-3 3',
+  sparkle: 'M11 3l1.9 5.6 5.6 1.9-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z',
+  browser: 'M3 5h18v14H3z M3 9h18 M6 7h.01 M8.5 7h.01 M12 12l6 2.3-2.6 1.1L14.3 18z', graph: 'M2.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M16.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M9.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M7.5 6h9 M6.3 8.2l4.4 7.6 M17.7 8.2l-4.4 7.6',
+  gauge: 'M4 17a8 8 0 1 1 16 0 M12 17l4.5-5.5 M7 17h.01 M17 17h.01', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5 4.5-5',
+  radar: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M12 12l6-6', pipeline: 'M3 4h6v6H3z M15 14h6v6h-6z M9 7h3.5a2.5 2.5 0 0 1 2.5 2.5V14 M6 10v4.5A2.5 2.5 0 0 0 8.5 17H15',
+  chart: 'M4 20V11 M10 20V5 M16 20v-6 M22 20H2', containers: 'M3 13h18v7H3z M5.5 13V8.5h6V13 M12.5 13V8.5h6V13 M8.5 8.5V4h6v4.5',
+  clipboard: 'M9 3.5h6v3H9z M7 5H5v16h14V5h-2 M8.5 14l2.5 2.5 4.5-5', branch: 'M6 8.5v7 M18 8.5c0 4.5-12 3-12 7 M3.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M3.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M15.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
+  cube: 'M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z M12 21.5V12 M20.5 7.2L12 12 3.5 7.2', usercheck: 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0 M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6 M16 11.5l2 2 4-4.5',
+  flag: 'M5 21V4 M5 4h11.5l-2 4 2 4H5',
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', target: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
+  lock: 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2', calendar: 'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h.01 M12 14h.01 M16 14h.01',
+  trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 14h10l1-14 M10 11v6 M14 11v6',
+};
+const svgI = (k, c) => `<div class="icon" style="--c:${c}"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg></div>`;
+// Static markup names its icon: <div class="icon" data-ic="bolt">.
+document.querySelectorAll('[data-ic]').forEach((e) => { e.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICON[e.dataset.ic]}"/></svg>`; });
+document.querySelectorAll('[data-flag]').forEach((e) => { e.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICON.flag}"/></svg>`; });
+const TOOLS = [
+  ['Kiwi TCMS', 'clipboard', C.reporting, 'Le tableau de bord central : cas, plans, exécutions, anomalies, historique.', 'Gestion des tests'],
+  ['JUnit 5 · Mockito', 'flask', C.unit, 'Tests de la logique métier, isolée par des doubles contrôlés.', 'Unitaire'],
+  ['Testcontainers', 'containers', C.unit, 'Une vraie base PostgreSQL jetable pour chaque suite de tests.', 'Unitaire / intégration'],
+  ['REST Assured', 'braces', C.integration, 'Appelle l\'API comme un client et vérifie le contrat OpenAPI.', 'Intégration / API'],
+  ['Ollama (IA réelle)', 'sparkle', C.integration, 'Le vrai modèle de langage et d\'embeddings — jamais simulé.', 'Intégration / IA'],
+  ['Playwright', 'browser', C.system, 'Pilote un vrai navigateur et rejoue les parcours utilisateur.', 'Système · acceptation'],
+  ['GraphWalker', 'graph', C.system, 'Génère les tests en parcourant un modèle d\'états.', 'Système (MBT)'],
+  ['JMeter', 'gauge', C.system, 'Simule de nombreux utilisateurs et mesure les temps de réponse.', 'Performance'],
+  ['OWASP ZAP', 'shield', C.system, 'Attaque l\'application locale pour trouver des failles connues.', 'Sécurité'],
+  ['SonarQube', 'radar', C.acceptance, 'Analyse le code sans l\'exécuter : bugs, vulnérabilités, dette.', 'Qualité statique'],
+  ['Jenkins', 'pipeline', C.tooling, 'Exécute toute la chaîne automatiquement, puis rapporte.', 'Intégration continue'],
+  ['Allure', 'chart', C.reporting, 'Un rapport unique, étiqueté par niveau, exigence et anomalie.', 'Rapport'],
+];
+document.getElementById('tools').innerHTML = TOOLS.map(([n, ic, c, d, l], i) => `<div class="card tool" data-a="pop" style="--d:${2 + i * .6}">${svgI(ic, c)}<div><h3>${n}</h3><p>${d}</p><div class="lvl"><span class="tag" style="--c:${c}">${l}</span></div></div></div>`).join('');
+
+// results
+const LEVELS = [['Unitaire', C.unit, 28, 0, 0], ['Intégration / API', C.integration, 82, 6, 0], ['Système', C.system, 14, 7, 0], ['Acceptation', C.acceptance, 11, 3, 6]];
+document.getElementById('levelBars').innerHTML = LEVELS.map(([n, c, p, f, i]) => { const t = p + f + i; return `<div class="lvlrow"><b style="color:${c}">${n}</b>
+  <div class="bar"><i style="--w:${p / 88 * 100}%;background:var(--ok)">${p}</i>${f ? `<i style="--w:${f / 88 * 100}%;background:var(--danger)">${f}</i>` : ''}${i ? `<i style="--w:${i / 88 * 100}%;background:#c3c9d6">${i}</i>` : ''}</div>
+  <span class="small">${t} cas · ${Math.round(p / (p + f) * 100)} % passés</span></div>`; }).join('');
+const BUILDS = [['18/10', 'sans IA', 123, 12, 16], ['19/10', 'référence', 135, 16, 0], ['Rép. 1', '', 123, 8, 2], ['Rép. 2', '', 124, 7, 2], ['Rép. 3', '', 122, 9, 2]];
+document.getElementById('buildCols').innerHTML = BUILDS.map(([n, s, p, f, b]) => { const t = p + f + b; return `<div class="col"><b>${Math.round(p / (p + f) * 100)} %</b>
+  <div class="stack" style="--h:${t / 151 * 190}px"><i style="height:${p / t * 100}%;background:var(--ok)"></i><i style="height:${f / t * 100}%;background:var(--danger)"></i><i style="height:${b / t * 100}%;background:var(--verdict)"></i></div>
+  <small>${n}${s ? `<br>${s}` : ''}</small></div>`; }).join('');
+document.getElementById('coverage').innerHTML = [['Lignes', 86.1], ['Branches', 70.3], ['Couche application', 89.3]].map(([n, v]) =>
+  `<div style="display:grid;grid-template-columns:210px 1fr 84px;gap:14px;align-items:center;margin-bottom:14px;font-size:19px"><span>${n}</span>
+   <div class="bar" style="position:relative;height:20px"><i style="--w:${v}%;background:${C.unit}"></i><span style="position:absolute;left:80%;top:-3px;bottom:-3px;width:3px;background:${C.danger}"></span></div><b>${String(v).replace('.', ',')} %</b></div>`).join('') +
+  '<div class="small" style="font-size:15.5px">Trait rouge : seuil de 80 % imposé par le build.</div>';
+
+// failed tests, by cause: a picture, what happens in plain words, an everyday comparison, the lesson
+const ILL = {
+  crowd: (c) => `${[0, 1, 2, 3, 4].map((k) => `<circle class="q" cx="${18 + k * 24}" cy="38" r="9" fill="${c}" opacity=".45" style="animation-delay:${k * .18}s"/>`).join('')}
+    <path d="M134 38h22 M150 32l6 6-6 6" stroke="#98a2b3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${[...Array(10)].map((_, k) => `<rect x="${170 + (k % 5) * 27}" y="${k < 5 ? 10 : 38}" width="21" height="21" rx="5" fill="${c}"/>`).join('')}
+    <text x="236" y="77" text-anchor="middle" font-size="12" fill="#6b7486">pool : 10 places sur 10 prises</text>`,
+  ai: (c) => `<rect x="6" y="22" width="122" height="40" rx="12" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <text x="67" y="47" text-anchor="middle" font-size="13" fill="#3b4558">« J'ai peur de… »</text>
+    <path d="M130 42 C150 42 150 22 168 22 M130 42 C150 42 150 62 168 62" stroke="#98a2b3" stroke-width="2" fill="none"/>
+    <rect x="170" y="8" width="144" height="28" rx="9" fill="#e6fcf5"/><text x="242" y="27" text-anchor="middle" font-size="12.5" font-weight="700" fill="#087f5b">1er essai : risque ✓</text>
+    <rect class="blink" x="170" y="48" width="144" height="28" rx="9" fill="#ffe3e8"/><text x="242" y="67" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e03147">2e essai : rien ✕</text>`,
+  journey: (c) => `${[['Inscription', 8], ['Thérapeute', 123], ['Séance', 238]].map(([t, x]) => `<rect x="${x}" y="8" width="74" height="50" rx="9" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <rect x="${x + 1}" y="9" width="72" height="10" rx="5" fill="${c}" opacity=".25"/><text x="${x + 37}" y="43" text-anchor="middle" font-size="12" fill="#3b4558">${t}</text>`).join('')}
+    <path d="M86 33h31 M111 27l6 6-6 6" stroke="#12b886" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M201 33h9 M225 33h9" stroke="#e03147" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <text class="blink" x="217.5" y="38.5" text-anchor="middle" font-size="16" font-weight="800" fill="#e03147">✕</text>
+    <text x="160" y="77" text-anchor="middle" font-size="12" fill="#6b7486">chaque écran marche seul ; l'enchaînement casse</text>`,
+  config: (c) => `<rect x="6" y="8" width="150" height="68" rx="9" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M6 22h150" stroke="${c}" stroke-width="1.5" opacity=".5"/>
+    <circle cx="15" cy="15" r="2.5" fill="${c}"/><circle cx="23" cy="15" r="2.5" fill="${c}"/>
+    <text x="16" y="43" font-size="12" fill="#3b4558">CSP</text><text x="144" y="43" text-anchor="end" font-size="13" font-weight="800" fill="#e03147">✕</text>
+    <text x="16" y="64" font-size="12" fill="#3b4558">Anti-clickjacking</text><text x="144" y="64" text-anchor="end" font-size="13" font-weight="800" fill="#e03147">✕</text>
+    <rect x="168" y="8" width="146" height="68" rx="9" fill="#1e2433"/>
+    <text x="178" y="29" font-size="10.5" font-family="Consolas, monospace" fill="#94a3b8">INFO  démo prête</text>
+    <text x="178" y="46" font-size="10.5" font-family="Consolas, monospace" fill="#94a3b8">INFO  compte créé</text>
+    <rect class="blink" x="174" y="52" width="134" height="18" rx="4" fill="#e03147" opacity=".3"/>
+    <text x="178" y="65" font-size="10.5" font-family="Consolas, monospace" fill="#fca5a5">lina@example.test</text>`,
+};
+// [cause, colour, failed cases, anomalies, what happens, everyday comparison, lesson, picture]
+const FAMILIES = [
+  ['Trop de monde en même temps', C.system, ['TC-PERF-003', 'TC-PERF-004', 'TC-E2E-THE-002', 'TC-API-IA-013', 'TC-ACC-NF-007'], ['ANO-11', 'ANO-04', 'ANO-16', 'ANO-12'],
+    "Quand une dizaine d'utilisateurs agissent ensemble, l'API se bloque 30 s ou ralentit peu à peu.",
+    "Comme un guichet à 10 places où chaque client, déjà assis, attend une 2ᵉ place : plus personne n'avance.",
+    'Tester la charge dès le début ; ne jamais garder une connexion à la base pendant un travail lent.', ILL.crowd],
+  ["L'IA ne répond pas toujours pareil", C.integration, ['TC-API-IA-016', 'TC-API-IA-018', 'TC-API-IA-020', 'TC-API-IA-008', 'TC-API-IA-012'], ['ANO-06', 'ANO-20', 'ANO-17', 'ANO-18'],
+    'Avec le vrai modèle : une phrase à risque détectée une fois sur deux, des refus de sécurité jamais enregistrés, des citations hors sujet.',
+    "Comme un détecteur de fumée qui sonne une fois sur deux : on ne le voit qu'en l'essayant plusieurs fois.",
+    "Tester avec la vraie IA (une fausse aurait tout caché) et rejouer chaque cas plusieurs fois.", ILL.ai],
+  ['Le parcours se casse en route', C.acceptance, ['TC-E2E-PAT-001', 'TC-E2E-PAT-002', 'TC-ACC-PAT-001', 'TC-ACC-PAT-002'], ['ANO-10', 'ANO-07', 'ANO-08'],
+    "Chaque écran marche seul, mais l'enchaînement casse : le choix du thérapeute échoue, la séance est introuvable, l'anglais se mêle au français.",
+    "Comme une maison où chaque pièce est finie, mais sans porte pour passer de l'une à l'autre.",
+    'Écrire le test du parcours complet avec la fonctionnalité, et le lancer à chaque build.', ILL.journey],
+  ['Un réglage oublié', C.danger, ['TC-SEC-001', 'TC-SEC-003'], ['ANO-13', 'ANO-15'],
+    "Le site n'envoie pas les protections de sécurité standard au navigateur, et des adresses e-mail apparaissent dans les journaux.",
+    "Comme une porte solide laissée sans serrure : rien n'est cassé, mais c'est risqué.",
+    'Un scan de sécurité automatique à chaque build, qui bloque dès un risque moyen.', ILL.config],
+];
+document.getElementById('families').innerHTML = FAMILIES.map(([n, c, ids, anos, what, like, next, ill], i) => `<div class="card fam" data-a style="--d:${3 + i};--c:${c}">
+  <svg class="ill" viewBox="0 0 320 84">${ill(c)}</svg>
+  <div class="fh"><b>${n}</b><div class="cnt" title="${ids.join(' · ')}">${ids.length}<small>tests</small></div></div>
+  <p class="what">${what}</p>
+  <div class="like">${like}</div>
+  <div class="fr ok"><div class="fl">La leçon</div><p>${next}</p></div>
+  <div class="ids">${anos.map((a) => `<code>${a}</code>`).join('')}</div></div>`).join('');
+
+// verdict steps
+document.getElementById('stepsBefore').innerHTML = [1, 2, 3, 4, 5, 6].map((n, i) => `<i data-a="pop" style="--d:${3 + i};background:#a0a7b6">${n}</i>`).join('');
+document.getElementById('stepsAfter').innerHTML = [1, 2].map((n, i) => `<i data-a="pop" style="--d:${10 + i};background:var(--ok)">${n}</i>`).join('');
+
+// =========================================================== phases map: the track draws itself, particles turn red where a phase revealed anomalies
+// [no, title, subtitle, colour, what the phase did, deliverables, anomalies found during the phase (tests/docs/reports/anomalies.md)]
+const PH = [
+  ['0', 'Découverte', 'code, cahier des charges, risques', C.tooling, "Comprendre l'application avant de la tester : modules, API, rôles, parcours, services d'IA et risques.",
+    ['Le référentiel de 97 exigences (requirements.md)', 'La carte des 19 modules, des endpoints et des rôles', 'Un brouillon du modèle du rendez-vous, pour le Model-Based'], []],
+  ['1', 'Infrastructure', 'stack de test, outils', C.tooling, 'Une copie isolée de Theraply et tous les outils de test, démarrés par Docker Compose.',
+    ['docker-compose.test.yml : profils app, quality et ci', 'Kiwi TCMS, SonarQube et Jenkins opérationnels', 'Les dépendances de test dans le build (JUnit, REST Assured, Playwright…)'], ['ANO-03']],
+  ['2', 'Plan de test', '97 exigences, 157 cas, Kiwi', C.tooling, "Tout écrire avant d'exécuter : quoi tester, comment, avec quels critères d'entrée et de sortie.",
+    ['Le plan de test (test-plan.md)', 'La matrice de traçabilité exigences ↔ cas ↔ outil', '157 cas écrits en YAML et poussés dans Kiwi, un plan par niveau'], []],
+  ['3', 'Unitaire + TDD', 'règles métier, horloge de démo', C.unit, 'Les règles métier testées seules : valeurs limites, partitions, exceptions.',
+    ['867 tests JUnit 5 + Mockito', 'Le rapport de couverture JaCoCo : 86 % des lignes', 'Une démonstration TDD rouge → vert → refactor (tdd.md)'], ['ANO-05']],
+  ['4–5', 'Intégration & IA', 'API déployée, IA réelle', C.integration, "L'API déployée appelée comme un client, puis les services d'IA testés sur le vrai modèle.",
+    ['Les tests REST Assured : autorisations, isolation, contrat OpenAPI', "Les cas d'IA réelle : matching, isolation du RAG, détection du risque", "La grille d'évaluation des réponses de l'IA (evaluation-ia.md)"],
+    ['ANO-04', 'ANO-06', 'ANO-17', 'ANO-18', 'ANO-20']],
+  ['6', 'Système', 'parcours dans le navigateur', C.system, 'Un vrai navigateur rejoue les parcours des patients, des thérapeutes et des administrateurs.',
+    ['15 scénarios Playwright (Page Object Model, Given/When/Then)', 'Une capture, une vidéo et une trace à chaque échec', "Les cas manuels d'acceptation rédigés dans Kiwi"], ['ANO-07', 'ANO-08', 'ANO-09', 'ANO-10', 'ANO-19']],
+  ['7', 'Non fonctionnel', 'charge, sécurité, qualité', C.system, "Mesurer comment l'application se comporte : sous la charge, face aux attaques, dans la qualité de son code.",
+    ['Les plans JMeter (nominal, pic, endurance) et leurs tableaux de bord', "Les scans OWASP ZAP du front et de l'API, en local", "L'analyse SonarQube et sa Quality Gate"], ['ANO-11', 'ANO-12', 'ANO-13', 'ANO-14', 'ANO-15']],
+  ['8', 'Model-Based', "tests générés d'un modèle", C.system, "Les tests générés automatiquement à partir d'un modèle du cycle de vie d'un rendez-vous.",
+    ['Le modèle GraphWalker : 7 états, 14 transitions', 'Des parcours générés qui couvrent les 14 transitions', 'Le rapport mbt.md : modèle, propriétés, limites'], []],
+  ['9', 'CI', 'Jenkins de bout en bout', C.reporting, 'Toute la chaîne exécutée automatiquement, à chaque build.',
+    ['Le Jenkinsfile : suites smoke, regression, nightly et quality', 'Un rapport Allure unique, avec son historique', 'Les résultats envoyés à Kiwi à chaque build (push_results.py)'], []],
+  ['10', 'Synthèse', 'métriques, expérience, bilan', C.verdict, 'Mesurer, comparer deux façons de travailler, conclure.',
+    ['Les métriques de la campagne (metrics.md)', "L'expérience : analyser un échec en 2 étapes au lieu de 6 ; 3 défauts injectés sur 3 détectés", 'Le bilan final et ses recommandations (final-summary.md)'], ['ANO-16']],
+];
+const ROWS = [{ y: 115, n: 3, dir: 1, label: 'Préparer' }, { y: 345, n: 4, dir: -1, label: 'Tester, niveau par niveau' }, { y: 575, n: 3, dir: 1, label: 'Générer, automatiser, conclure' }];
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+const pts = [];
+let first = 0;
+ROWS.forEach((row) => {
+  for (let i = 0; i < row.n; i++) { const t = i / (row.n - 1); pts.push({ x: row.dir === 1 ? 220 + t * 1160 : 1380 - t * 1160, y: row.y, s: PH[first + i] }); }
+  first += row.n;
+});
+let d = `M ${pts[0].x - 100} ${pts[0].y} L ${pts[0].x} ${pts[0].y}`;
+const lens = [];
+const measure = el('path', {}, document.getElementById('map'));
+pts.forEach((p, i) => { if (i) { const a = pts[i - 1]; d += a.y === p.y ? ` L ${p.x} ${p.y}` : ` C ${a.x + (a.x > 800 ? 150 : -150)} ${a.y} ${p.x + (a.x > 800 ? 150 : -150)} ${p.y} ${p.x} ${p.y}`; } measure.setAttribute('d', d); lens.push(measure.getTotalLength()); });
+measure.remove();
+d += ` L ${pts.at(-1).x + 100} ${pts.at(-1).y}`;
+['trackBase', 'trackDash', 'trackDraw'].forEach((id) => document.getElementById(id).setAttribute('d', d));
+const track = document.getElementById('trackBase'), TOTAL = track.getTotalLength();
+const draw = document.getElementById('trackDraw');
+draw.style.strokeDasharray = TOTAL; draw.style.strokeDashoffset = TOTAL;
+ROWS.forEach((r, i) => { const t = el('text', { x: i === 2 ? 250 : 40, y: r.y - 84, class: 'row-label' }, document.getElementById('labels')); t.textContent = `0${i + 1}  ${r.label}`; });
+const nodesG = document.getElementById('nodes'), nodeEl = [];
+pts.forEach((p, i) => {
+  const [no, title, sub, c, , , anos] = p.s;
+  const g = el('g', { class: 'node', transform: `translate(${p.x} ${p.y})` }, nodesG);
+  el('circle', { r: 46, stroke: c, class: 'core' }, g);
+  el('text', { class: 'no', fill: c, dy: '.35em', 'font-size': no.length > 1 ? 25 : 34 }, g).textContent = no;
+  el('text', { y: 80, class: 't' }, g).textContent = title;
+  el('text', { y: 104, class: 's' }, g).textContent = sub;
+  if (anos.length) { const a = el('g', { class: 'ano', transform: 'translate(36 -34)' }, g); el('circle', { r: 15 }, a); el('text', { y: 5 }, a).textContent = anos.length; }
+  g.style.opacity = 0; g.style.transition = 'opacity .5s';
+  g.onclick = () => openPhase(i);
+  nodeEl.push(g);
+});
+
+// phase card: what the phase did, and its deliverables
+const sp = document.getElementById('sp');
+let spIdx = -1;
+function openPhase(i) {
+  spIdx = (i + pts.length) % pts.length;
+  const [no, title, sub, c, did, livs] = pts[spIdx].s;
+  sp.classList.remove('on');
+  sp.innerHTML = `<div class="spc" style="--c:${c}">
+    <div class="sph"><div class="no" style="font-size:${no.length > 1 ? 22 : 28}px">${no}</div>
+      <div><span class="tag" style="--c:${c}">Phase ${no}</span><h2>${title}</h2><div class="tl">${sub}</div></div>
+      <div class="ctrl"><button data-sp="-1" title="Phase précédente (←)">‹</button><span>${spIdx + 1} / ${pts.length}</span><button data-sp="1" title="Phase suivante (→)">›</button>
+        <button data-sp="x" title="Fermer (Échap)">✕</button></div></div>
+    <p class="va" style="--d:0">${did}</p>
+    <div class="sec2 va" style="--d:1">Livrables</div>
+    <div class="liv">${livs.map((l, k) => `<div class="va" style="--d:${2 + k}"><i>${k + 1}</i><span>${l}</span></div>`).join('')}</div></div>`;
+  void sp.offsetWidth;
+  sp.classList.add('on');
+  nodeEl.forEach((g, k) => g.classList.toggle('sel', k === spIdx));
+}
+function closePhase() { sp.classList.remove('on'); spIdx = -1; nodeEl.forEach((g) => g.classList.remove('sel')); }
+sp.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-sp]')?.dataset.sp;
+  if (g === 'x') closePhase(); else if (g) openPhase(spIdx + Number(g)); else if (e.target === sp) closePhase();
+});
+
+// particles: flow along the track, turn red at phases that revealed anomalies
+const partG = document.getElementById('particles'), burstG = document.getElementById('bursts');
+let parts = [], last = 0, prevT = performance.now();
+const chance = pts.map((p) => Math.min(.5, p.s[6].length * .12));
+onEnter['La démarche'] = () => {
+  draw.style.transition = 'none'; draw.style.strokeDashoffset = TOTAL;
+  nodeEl.forEach((g) => { g.style.transition = 'none'; g.style.opacity = 0; });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    draw.style.transition = 'stroke-dashoffset 2.6s cubic-bezier(.6,0,.2,1) .3s'; draw.style.strokeDashoffset = 0;
+    nodeEl.forEach((g, i) => { g.style.transition = `opacity .5s ${.35 + lens[i] / TOTAL * 2.4}s`; g.style.opacity = 1; });
+  }));
+};
+function frame(t) {
+  const dt = Math.min(.05, (t - prevT) / 1000); prevT = t;
+  const on = slides[cur].dataset.title === 'La démarche';
+  if (on && t - last > 320 && parts.length < 50) {
+    last = t;
+    const c = el('circle', { r: 5, fill: '#94a3b8' }, partG);
+    parts.push({ s: 0, v: 150 + Math.random() * 40, el: c, k: -1, red: false });
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.s += p.v * dt;
+    while (p.k + 1 < lens.length && p.s >= lens[p.k + 1]) {
+      p.k++;
+      if (!p.red && Math.random() < chance[p.k]) {
+        p.red = true; p.el.setAttribute('fill', C.danger);
+        const b = el('circle', { cx: pts[p.k].x, cy: pts[p.k].y, r: 38, stroke: C.danger, class: 'burst' }, burstG); setTimeout(() => b.remove(), 950);
+      } else if (!p.red) p.el.setAttribute('fill', pts[p.k].s[3]);
+    }
+    if (!on || p.s >= TOTAL) { p.el.remove(); parts.splice(i, 1); continue; }
+    const q = track.getPointAtLength(p.s); p.el.setAttribute('cx', q.x); p.el.setAttribute('cy', q.y);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+const fromHash = () => Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
+addEventListener('hashchange', () => { if (fromHash() !== cur) show(fromHash()); });
+show(fromHash());
+</script>
+</body>
+</html>

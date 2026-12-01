@@ -1,0 +1,68 @@
+# Production: every secret comes from the environment. A missing variable fails startup on purpose.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+theraply:
+  demo:
+    seeding-enabled: false
+  # Real adapters must be named explicitly; any value other than "fake" disables the fake bean.
+  # ProductionSafetyGuard refuses to start if a fake is still active.
+  integrations:
+    otp-sender: ${THERAPLY_OTP_SENDER:none}
+    identity-token-verifier: ${THERAPLY_IDENTITY_TOKEN_VERIFIER:none}
+    # Local disk is a demo convenience; production needs object storage.
+    file-storage: ${THERAPLY_FILE_STORAGE:none}
+    # Until a real scanner is named, uploads are marked FAILED and never served (fail closed).
+    scanner: ${THERAPLY_SCANNER:none}
+    notification-sender: ${THERAPLY_NOTIFICATION_SENDER:none}
+    video: ${THERAPLY_VIDEO:none}
+    payment: ${THERAPLY_PAYMENT:none}
+    # Until a real classifier is named, AI paths stay blocked (fail closed); humans are unaffected.
+    risk-classifier: ${THERAPLY_RISK_CLASSIFIER:none}
+    # No model and no embeddings means the AI features fail closed; everything else works.
+    llm: ${THERAPLY_LLM:none}
+    embeddings: ${THERAPLY_EMBEDDINGS:none}
+  safety:
+    # Only resources a named person verified are ever shown in production (section 6.4).
+    serve-unverified-resources: false
+  crypto:
+    provider: env
+    # THERAPLY_CRYPTO_ACTIVE_KEY_ID and THERAPLY_CRYPTO_KEYS_<id> (Base64, 32 bytes)
+    active-key-id: ${THERAPLY_CRYPTO_ACTIVE_KEY_ID}
+  security:
+    jwt:
+      source: pem
+      issuer: ${THERAPLY_JWT_ISSUER:theraply}
+      key-id: ${THERAPLY_JWT_KEY_ID}
+      private-key-pem: ${THERAPLY_JWT_PRIVATE_KEY_PEM}
+      public-key-pem: ${THERAPLY_JWT_PUBLIC_KEY_PEM}
+    cors:
+      allowed-origins: ${THERAPLY_CORS_ALLOWED_ORIGINS}
+  audit:
+    ip-hash-salt: ${THERAPLY_AUDIT_IP_HASH_SALT}
+  identity:
+    bootstrap-admin:
+      email: ${THERAPLY_ADMIN_EMAIL:}
+      password: ${THERAPLY_ADMIN_PASSWORD:}
+  ai:
+    ollama:
+      base-url: ${THERAPLY_OLLAMA_BASE_URL:https://ollama.com}
+      api-key: ${THERAPLY_OLLAMA_API_KEY:}
+      think: ${THERAPLY_OLLAMA_THINK:}
+    anthropic:
+      base-url: ${THERAPLY_ANTHROPIC_BASE_URL:https://api.anthropic.com}
+      api-key: ${THERAPLY_ANTHROPIC_API_KEY:}
+    embeddings:
+      url: ${THERAPLY_EMBEDDINGS_URL:}
+      api-key: ${THERAPLY_EMBEDDINGS_API_KEY:}
+      model: ${THERAPLY_EMBEDDINGS_MODEL:}
+      dimension: ${THERAPLY_EMBEDDINGS_DIMENSION:0}

@@ -1,0 +1,279 @@
+/* ============================================================================
+   Theraply — maquette : jetons de design et styles de base.
+
+   Le calme d'origine est conservé — beaucoup de blanc, une couleur d'accent —
+   mais la lavande gagne de la profondeur (un dégradé lavande → rose), les
+   surfaces de la matière (verre dépoli, lumière douce) et l'interface un
+   mouvement qui a toujours une fonction : orienter, confirmer, relier.
+
+   Trois réglages de confort s'appliquent à la racine : taille du texte
+   (data-text), thème (data-theme) et animations (data-motion).
+   ========================================================================= */
+
+:root {
+  --bg: #ffffff;
+  --bg-sunken: #f8f5fd;
+  --surface: #ffffff;
+  --surface-hover: #f6f1fc;
+  --surface-sunken: #f1ebf9;
+  --glass: rgba(255, 255, 255, 0.72);
+
+  --line: #e8e0f4;
+  --line-strong: #d4c9e8;
+
+  --ink: #241b3f;
+  --ink-secondary: #5c5475;
+  --ink-tertiary: #8e86a6;
+  --ink-inverse: #ffffff;
+
+  /* The storyboard lavender: l500 #7E57C2, from l50 #FAF7FE to l900 #2F2257. */
+  --accent: #7e57c2;
+  --accent-hover: #6d4bb3;
+  --accent-active: #5b3e9e;
+  --accent-tint: #efe8fa;
+  --accent-wash: #faf7fe;
+  --accent-line: #ddd3f1;
+  --accent-ink: #5b3e9e;
+  --lav-300: #bba5e6;
+  --lav-400: #9c7fd6;
+  /* Rose keeps one meaning only: urgent help. */
+  --rose: #e26d85;
+  --mint: #3fbf8a;
+  --sun: #ffb84d;
+  --sky: #5aa9ff;
+  --grad: linear-gradient(135deg, #5b3e9e 0%, #7e57c2 50%, #9f82d8 100%);
+  --grad-soft: linear-gradient(135deg, #f1ebfb 0%, #f6f1fd 55%, #fbf8ff 100%);
+
+  --positive: #239e6b;
+  --positive-tint: #e6f7ef;
+  --caution: #b57614;
+  --caution-tint: #fdf3e2;
+  --critical: #d63f4f;
+  --critical-tint: #fdecef;
+  --critical-ink: #a72d3c;
+
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(59, 42, 107, 0.05), 0 1px 4px rgba(59, 42, 107, 0.04);
+  --shadow-md: 0 2px 8px rgba(59, 42, 107, 0.06), 0 12px 32px rgba(59, 42, 107, 0.08);
+  --shadow-lg: 0 6px 16px rgba(59, 42, 107, 0.08), 0 30px 70px rgba(59, 42, 107, 0.15);
+  --shadow-glow: 0 10px 30px rgba(126, 87, 194, 0.32);
+  --ring: 0 0 0 4px rgba(126, 87, 194, 0.22);
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  --font: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+
+  --t-caption: 12.5px;
+  --t-small: 13.5px;
+  --t-body: 15px;
+  --t-lead: 17.5px;
+  --t-title: 23px;
+  --t-display: 34px;
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fast: 150ms;
+  --base: 240ms;
+  --slow: 420ms;
+
+  --nav-w: 264px;
+  --page-max: 1180px;
+  color-scheme: light;
+}
+
+/* --- dark: the same calm, at night ------------------------------------- */
+:root[data-theme='dark'] {
+  --bg: #14121d;
+  --bg-sunken: #100e18;
+  --surface: #1c1928;
+  --surface-hover: #252136;
+  --surface-sunken: #221e31;
+  --glass: rgba(28, 25, 40, 0.72);
+  --line: #2e2942;
+  --line-strong: #3d3757;
+  --ink: #f1eefb;
+  --ink-secondary: #b5aecb;
+  --ink-tertiary: #857e9e;
+  --accent: #a98ee0;
+  --accent-hover: #b9a2e8;
+  --accent-active: #9578d4;
+  --accent-tint: #2d2450;
+  --accent-wash: #1f1a33;
+  --accent-line: #3e3368;
+  --accent-ink: #cdbbf3;
+  --lav-300: #7d66b0;
+  --lav-400: #8f75c8;
+  --grad: linear-gradient(135deg, #6d4bb3 0%, #8a68cc 50%, #a98ee0 100%);
+  --grad-soft: linear-gradient(135deg, #231d3b 0%, #251f40 55%, #2a2346 100%);
+  --positive-tint: #15322a;
+  --caution-tint: #33291a;
+  --critical-tint: #3a1d25;
+  --critical-ink: #ff9aab;
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.4), 0 30px 70px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* --- contrast: stronger lines and ink (WCAG AAA where possible) ------- */
+:root[data-theme='contrast'] {
+  --ink: #000000;
+  --ink-secondary: #2b2838;
+  --ink-tertiary: #4b4760;
+  --line: #8f89a8;
+  --line-strong: #4b4760;
+  --accent: #4a2f8a;
+  --accent-hover: #3b2a6b;
+  --accent-ink: #3b2a6b;
+  --accent-tint: #e6dcf7;
+  --surface-sunken: #ece9f6;
+  --bg-sunken: #ffffff;
+  --grad: linear-gradient(135deg, #3b2a6b, #5b3e9e);
+}
+
+/* --- text size: the whole interface grows, as with browser zoom ------- */
+:root[data-text='large'] body { zoom: 1.1; }
+:root[data-text='xlarge'] body { zoom: 1.22; }
+
+/* --- reset ----------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg-sunken);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background var(--slow) ease, color var(--slow) ease;
+}
+h1, h2, h3, h4, p, figure { margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.022em; line-height: 1.2; }
+h1 { font-size: var(--t-display); }
+h2 { font-size: var(--t-title); }
+h3 { font-size: var(--t-lead); }
+a { color: var(--accent-ink); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+/* A visible focus ring, always — it is the only way some people navigate. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: var(--r-xs); }
+::selection { background: var(--accent-tint); color: var(--accent-ink); }
+
+.skip { position: fixed; top: -60px; left: 16px; z-index: 200; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 650; transition: top var(--base) var(--ease); }
+.skip:focus { top: 12px; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--line-strong); border: 3px solid transparent; background-clip: content-box; border-radius: var(--r-pill); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* --- shared layout helpers ------------------------------------------- */
+.page { max-width: var(--page-max); margin: 0 auto; padding: var(--s-8) var(--s-8) var(--s-16); }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-6); }
+.page-head h1 { font-size: clamp(28px, 3.2vw, 38px); }
+.page-head p { color: var(--ink-secondary); margin-top: var(--s-2); font-size: var(--t-lead); max-width: 680px; }
+.eyebrow-row { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: var(--t-caption); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-ink); }
+.eyebrow-row::before { content: ''; width: 18px; height: 3px; border-radius: 3px; background: var(--grad); }
+
+.stack { display: flex; flex-direction: column; gap: var(--s-4); }
+.stack-sm { display: flex; flex-direction: column; gap: var(--s-2); }
+.stack-lg { display: flex; flex-direction: column; gap: var(--s-6); }
+.row { display: flex; align-items: center; gap: var(--s-3); }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.grid { display: grid; gap: var(--s-4); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+
+.muted { color: var(--ink-secondary); }
+.dim { color: var(--ink-tertiary); }
+.small { font-size: var(--t-small); }
+.caption { font-size: var(--t-caption); color: var(--ink-tertiary); }
+.lead { font-size: var(--t-lead); }
+.strong { font-weight: 650; }
+.mono { font-family: var(--font-mono); font-size: var(--t-small); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.center { text-align: center; }
+.gradient-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eyebrow { font-size: var(--t-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-tertiary); }
+.divider { height: 1px; background: var(--line); border: 0; margin: var(--s-5) 0; }
+
+kbd { font: 600 11.5px var(--font); padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--surface-sunken); color: var(--ink-secondary); }
+
+.notice { border: 1px solid var(--line); background: var(--bg-sunken); border-radius: var(--r-md); padding: var(--s-4); font-size: var(--t-small); color: var(--ink-secondary); display: flex; gap: var(--s-3); align-items: flex-start; }
+.notice-accent { border-color: var(--accent-line); background: var(--accent-wash); }
+.notice-caution { border-color: #f0dcb4; background: var(--caution-tint); color: #7a5310; }
+.notice-critical { border-color: #f4c8cf; background: var(--critical-tint); color: var(--critical-ink); }
+:root[data-theme='dark'] .notice-caution { color: #f3c77c; border-color: #4d3c1c; }
+
+/* A soft hero panel at the top of a page: gradient, light, a slowly drifting glow. */
+.hero {
+  position: relative; overflow: hidden; border-radius: var(--r-xl); padding: var(--s-8); background: var(--grad-soft); border: 1px solid var(--accent-line);
+  isolation: isolate;
+}
+.hero::before, .hero::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; filter: blur(40px); opacity: 0.65; animation: drift 18s ease-in-out infinite alternate; }
+.hero::before { width: 320px; height: 320px; right: -60px; top: -120px; background: radial-gradient(circle, #cdbdf0, transparent 70%); }
+.hero::after { width: 260px; height: 260px; left: 30%; bottom: -150px; background: radial-gradient(circle, #e6dcf7, transparent 70%); animation-duration: 23s; }
+
+.chip-soft { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--t-caption); font-weight: 650; background: var(--accent-tint); color: var(--accent-ink); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(63, 191, 138, 0.6); animation: live 1.8s ease-out infinite; flex: none; }
+
+/* --- motion: reveal, tilt, ripple ------------------------------------ */
+/* `backwards`, not `both`: once revealed, the element's own transform (tilt, hover lift) applies again. */
+.reveal:not(.in) { opacity: 0; transform: translateY(16px) scale(0.985); filter: blur(5px); }
+.reveal.in { animation: reveal 0.75s var(--ease-out) calc(var(--i, 0) * 70ms) backwards; }
+.tilt { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.45s var(--ease-out), box-shadow var(--base) var(--ease); transform-style: preserve-3d; position: relative; }
+.tilt::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.35), transparent 45%); opacity: 0; transition: opacity var(--base) ease; }
+.tilt:hover::after { opacity: 1; }
+.has-ripple { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: 0.2; transform: scale(0); animation: ripple 0.65s var(--ease-out) forwards; pointer-events: none; }
+.confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 150; pointer-events: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(16px) scale(0.985); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-40px, 30px) scale(1.15); } }
+@keyframes live { 70% { box-shadow: 0 0 0 8px rgba(63, 191, 138, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 191, 138, 0); } }
+@keyframes breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(226, 109, 133, 0.45); } 50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(226, 109, 133, 0); } }
+@keyframes float-y { 50% { transform: translateY(-6px); } }
+.rise { animation: rise var(--base) var(--ease) both; }
+
+/* --- page transitions (View Transitions API, enabled in the router) ---- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(page) { animation: vt-out 0.22s ease both; }
+::view-transition-new(page) { animation: vt-in 0.46s var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px) scale(0.995); filter: blur(4px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+
+/* --- reduced motion: from the system, or from the comfort panel -------- */
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
+:root[data-motion='reduced'] .reveal:not(.in) { opacity: 1; transform: none; filter: none; }
+:root[data-motion='reduced']::view-transition-group(*), :root[data-motion='reduced']::view-transition-old(*), :root[data-motion='reduced']::view-transition-new(*) { animation: none !important; }
