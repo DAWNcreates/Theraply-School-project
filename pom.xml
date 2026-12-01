@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.1</version>
+		<version>4.2.0</version>
 		<relativePath/>
 	</parent>
 	<groupId>com.theraply</groupId>
@@ -17,7 +17,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<spring-modulith.version>2.1.1</spring-modulith.version>
+		<spring-modulith.version>2.2.0</spring-modulith.version>
 		<springdoc.version>3.1.1</springdoc.version>
 		<spotless.version>3.10.2</spotless.version>
 		<google-java-format.version>1.36.1</google-java-format.version>
